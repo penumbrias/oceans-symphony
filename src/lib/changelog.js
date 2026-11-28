@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "November 28, 2026",
     changes: [
+      { type: "improve", text: "New house: example systems no longer change your colours or fonts, so testing shows your own look." },
       { type: "feature", text: "New house: the Resprite cream is the new look's default colours, and Display options → Look has a Theme choice to keep the dark Night look instead." },
     ],
   },

@@ -18,6 +18,14 @@ import { queryClientInstance } from "./query-client";
 import { setPreviewDb, clearPreviewDb, isPreviewDbActive } from "./localDb";
 import { PREVIEW_SYSTEMS_META, getPreviewSystemMeta } from "./previewMeta";
 import { resolveFontCss, initAccessibility } from "./useAccessibility";
+import { readHouseSwitch } from "./houseSwitch";
+
+// In the new house the example systems are test data only (owner,
+// 2026-11-28: "make a better dummy system for our testing"): they leave the
+// person's look alone, so what you test is what you'll see. No theme, font
+// or fronter-linked theme is applied; the backup/restore still runs, so
+// anything that does change during preview comes back on exit.
+const keepOwnLook = () => readHouseSwitch();
 
 // The example content (previewSystems.js + previewWiki.js — hundreds of KB of
 // bios and dataset generators) is LAZY-LOADED here so it lives in its own
@@ -157,9 +165,11 @@ export async function enterPreview(systemKey) {
   const { entities, meta } = splitBuildOutput(system.build());
   setPreviewDb(entities);
   localStorage.setItem(STORAGE_KEY, systemKey);
-  applyFont(system.font);
-  applyTheme({ theme: system.theme, themeMode: system.themeMode });
-  applyAlterCustomization(meta.themePresets, meta.alterThemeLinks);
+  if (!keepOwnLook()) {
+    applyFont(system.font);
+    applyTheme({ theme: system.theme, themeMode: system.themeMode });
+    applyAlterCustomization(meta.themePresets, meta.alterThemeLinks);
+  }
   window.dispatchEvent(new CustomEvent("symphony-theme-storage-change"));
   await queryClientInstance.invalidateQueries();
   notify();
@@ -201,7 +211,7 @@ export async function restorePreviewIfActive() {
   // Re-apply them against this build's ids so fronting a theme-showcase page
   // still swaps the app palette after a reload. (The user's originals are
   // preserved in the theme backup made at enterPreview and restored on exit.)
-  applyAlterCustomization(meta.themePresets, meta.alterThemeLinks);
+  if (!keepOwnLook()) applyAlterCustomization(meta.themePresets, meta.alterThemeLinks);
   notify();
 }
 
