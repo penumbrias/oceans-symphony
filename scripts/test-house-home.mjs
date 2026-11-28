@@ -169,7 +169,7 @@ test("house defaults are the mockups' look; the person's picks win", () => {
   assert.equal(picked.tokens.source.name, "cool");
   const t = R.houseTokens(p, { look: "pixel" });
   assert.equal(t.fonts.labelIsPixel, true);
-  assert.match(t.fonts.body, /^'Atkinson Hyperlegible'/);
+  assert.match(t.fonts.body, /^'DotGothic16'/, "pixel look: the pixel body font (owner, 2026-11-28)");
   const atk = R.houseTokens(T.translatePaint({}, { device: { fontFamily: "'Atkinson Hyperlegible', sans-serif" } }), { look: "pixel" });
   assert.equal(atk.fonts.labelIsPixel, true, "Atkinson pairs with the pixel labels, as in the mockups");
   const easy = R.houseTokens(T.translatePaint({}, { device: { fontFamily: "'Atkinson Hyperlegible', sans-serif", fontBeforeEasyRead: "inter" } }), { look: "pixel" });

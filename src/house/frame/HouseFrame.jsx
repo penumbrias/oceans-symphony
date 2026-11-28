@@ -56,6 +56,7 @@ import { isSupportRoute, resolvePlaces, placeIsCurrent } from "@/house/phone/pho
 import { lazyWhenOpen } from "@/lib/lazyWhenOpen";
 import { useHouseTokens } from "@/house/tokens/useHouseTokens";
 import { HouseScope } from "@/house/tokens/HouseRoot";
+import { oldRoomFontStyle } from "@/house/tokens/roles";
 import HouseSheets from "@/house/checkin/HouseSheets";
 import { Button } from "@/house/kit/Button";
 import { Sheet } from "@/house/kit/Sheet";
@@ -443,7 +444,7 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
 
   return (
     <HouseSheets tokens={tokens} size={size}>
-    <div className="hf" data-house-frame="" data-size={size} data-home-room={homeRoom || undefined}>
+    <div className="hf" data-house-frame="" data-size={size} data-home-room={homeRoom || undefined} style={oldRoomFontStyle(tokens?.fonts)}>
       <HouseScope {...scope()} className="hf-skips">
         <a href="#main-content" className="hf-skip">Skip to the page</a>
       </HouseScope>

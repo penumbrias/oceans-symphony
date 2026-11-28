@@ -45,6 +45,7 @@ import { activateHouseZones, useZoneItems } from "@/lib/houseZones";
 import { useAttentionSlot, ATTENTION } from "@/lib/attentionSlot";
 import { useHouseTokens } from "@/house/tokens/useHouseTokens";
 import { HouseScope } from "@/house/tokens/HouseRoot";
+import { oldRoomFontStyle } from "@/house/tokens/roles";
 import HouseSheets from "@/house/checkin/HouseSheets";
 import { Button, IconButton } from "@/house/kit/Button";
 import Menu from "@/house/kit/Menu";
@@ -357,7 +358,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
 
   return (
     <HouseSheets tokens={tokens} size="phone">
-    <div className="hp" data-house-frame="" data-house-phone="" data-size="phone">
+    <div className="hp" data-house-frame="" data-house-phone="" data-size="phone" style={oldRoomFontStyle(tokens?.fonts)}>
       <HouseScope {...scope()} className="hp-skips">
         <a href="#main-content" className="hp-skip">Skip to the page</a>
       </HouseScope>

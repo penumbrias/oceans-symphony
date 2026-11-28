@@ -184,21 +184,26 @@ test("CSS vars: every role and the shape and fonts, nothing else", () => {
 });
 
 // ── fonts ───────────────────────────────────────────────────────────────
-test("fonts: two roles; the pixel font only as a label, values always the body font", () => {
+test("fonts: pixel labels over a pixel body font unless the person chose their own; values follow the body font", () => {
   const f = (device, row = {}, look = "pixel") => R.houseTokens(P.translatePaint(row, { device }), { look }).fonts;
   const none = f({});
-  assert.equal(none.body, R.HOUSE_BODY_FONT);
+  assert.equal(none.body, R.PIXEL_BODY_FONT, "pixel look, no own font: the pixel body font");
   assert.equal(none.label, R.PIXEL_LABEL_FONT);
   assert.equal(none.value, none.body);
   assert.equal(none.labelIsPixel, true);
   assert.equal(f({}, {}, "smooth").label, R.HOUSE_BODY_FONT, "smooth: labels in the body font");
+  assert.equal(f({}, {}, "smooth").body, R.HOUSE_BODY_FONT, "smooth: the house body font");
+  assert.equal(f({}, { ui_pixel: { type: "plain" } }).body, R.HOUSE_BODY_FONT, "plain type: the house body font");
+  assert.equal(f({ fontFamily: "Lora, serif" }).body, "Lora, serif", "an own font keeps the body");
+  assert.deepEqual(R.oldRoomFontStyle(none), { "--font-sans": R.PIXEL_BODY_FONT, fontFamily: R.PIXEL_BODY_FONT, "--font-display": R.PIXEL_LABEL_FONT }, "old rooms get the same pair");
+  assert.equal(R.oldRoomFontStyle(f({ fontFamily: "Lora, serif" })), undefined, "an own font is left alone");
   assert.equal(f({}, { ui_pixel: { type: "plain" } }).label, R.HOUSE_BODY_FONT, "pixel with plain type");
   const dys = f({ fontFamily: "OpenDyslexic, 'Atkinson Hyperlegible', sans-serif" });
   assert.equal(dys.label, dys.body, "an easy-read body font takes the pixel font out (R2)");
   assert.equal(f({ fontFamily: "opendyslexic" }).labelIsPixel, false, "legacy key too");
   assert.equal(f({ fontFamily: "Lora, serif" }).label, R.PIXEL_LABEL_FONT, "another body font keeps pixel labels");
   assert.equal(f({ headingFont: "Lora, serif" }).label, "Lora, serif", "the person's heading font wins");
-  assert.equal(f({ fontFamily: "inter" }).body, R.HOUSE_BODY_FONT, "Inter is the unchosen default (decision 3)");
+  assert.equal(f({ fontFamily: "inter" }).body, R.PIXEL_BODY_FONT, "Inter is the unchosen default (decision 3)");
 });
 
 // ── the guard ───────────────────────────────────────────────────────────

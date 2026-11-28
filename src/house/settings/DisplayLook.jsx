@@ -155,7 +155,7 @@ function LookTab({ onTab }) {
     window.addEventListener(A11Y_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(A11Y_CHANGED_EVENT, refresh);
   }, []);
-  const bodyOptions = useMemo(() => houseBodyOptions(fontOptions), [fontOptions]);
+  const bodyOptions = useMemo(() => houseBodyOptions(fontOptions, look), [fontOptions, look]);
   const headingOptions = useMemo(() => houseHeadingOptions(fontOptions, look), [fontOptions, look]);
   const bodyValue = isUnchosenBody(a11y.fontFamily) ? HOUSE_BODY_DEFAULT_ID : a11y.fontFamily;
   const headingValue = a11y.headingFont || HOUSE_HEADING_DEFAULT_ID;

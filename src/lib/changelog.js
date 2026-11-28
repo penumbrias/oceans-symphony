@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "November 28, 2026",
     changes: [
+      { type: "improve", text: "New house: page text now uses a pixel font too (DotGothic16 under the Pixelify headings). A font you picked yourself still wins." },
       { type: "feature", text: "New house on a computer: the same Resprite layout as the phone, with the wave header, the logo as the File menu, a row of quick tools and your pages down the left." },
       { type: "feature", text: "New house on a phone: the Resprite layout, with your animated wave header (tap the logo for every page), a row of quick tools, the pages down the left with Support always there, and Edit page at the bottom left." },
       { type: "improve", text: "New house: example systems no longer change your colours or fonts, so testing shows your own look." },

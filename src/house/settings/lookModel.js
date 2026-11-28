@@ -22,10 +22,11 @@
 //   Penumblob       ui_pixel.guide (small | hidden)
 
 import { THEME_TO_SWATCH } from "@/house/paint/translate";
-import { PIXEL_LABEL_FONT } from "@/house/tokens/roles";
+import { PIXEL_LABEL_FONT, PIXEL_BODY_FONT } from "@/house/tokens/roles";
 
 // The pixel font's own name, from its one token.
 const PIXEL_FONT_NAME = (String(PIXEL_LABEL_FONT).match(/'([^']+)'/) || [])[1] || "the pixel font";
+const PIXEL_BODY_NAME = (String(PIXEL_BODY_FONT).match(/'([^']+)'/) || [])[1] || "the pixel body font";
 
 // Board 07's sixteen swatches, in its order, with its names.
 export const LOOK_SWATCHES = Object.freeze([
@@ -153,14 +154,15 @@ export function lookResetPatch(uiPixel = {}) {
 
 // The body-font list as the house offers it. Inter is the old house's
 // default and the house reads it as "not chosen", so in its place the list
-// offers the house's own default (Atkinson Hyperlegible).
+// offers the house's own default: the pixel body font in the pixel look,
+// Atkinson Hyperlegible in the smooth one.
 export const HOUSE_BODY_DEFAULT_ID = "__house_body";
 export const HOUSE_HEADING_DEFAULT_ID = "default";
 const UNCHOSEN_BODY = new Set(["", "inter", "'Inter', sans-serif", "Inter"]);
 export function isUnchosenBody(v) { return v == null || UNCHOSEN_BODY.has(String(v).trim()); }
-export function houseBodyOptions(options = []) {
+export function houseBodyOptions(options = [], look = "pixel") {
   return [
-    { id: HOUSE_BODY_DEFAULT_ID, label: "Atkinson Hyperlegible (house)" },
+    { id: HOUSE_BODY_DEFAULT_ID, label: look === "pixel" ? `${PIXEL_BODY_NAME} (house)` : "Atkinson Hyperlegible (house)" },
     ...options.filter((o) => !isUnchosenBody(o.id)),
   ];
 }

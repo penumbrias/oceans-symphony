@@ -16,9 +16,13 @@ import { mix } from "@/house/paint/translate";
 import { readableOnAll, onFill, roleFailures, worstRatio as worst } from "@/house/tokens/contrast";
 import { CONTRAST } from "@/house/tokens/scales";
 
-// The one place the pixel font is named (building code §7, §9). It is used
-// only in the label role, never below text-sm and never for values.
+// The one place the pixel font is named (building code §7, §9): the label
+// and heading font of the pixel look.
 export const PIXEL_LABEL_FONT = "'Pixelify Sans', 'Atkinson Hyperlegible', sans-serif";
+// The pixel look's body font (owner, 2026-11-28: "distinct header and body
+// fonts, but both a pixel style"): DotGothic16, roomy and clear in long
+// text and numbers, under the Pixelify labels.
+export const PIXEL_BODY_FONT = "'DotGothic16', 'Atkinson Hyperlegible', sans-serif";
 // The house's body font when the person hasn't chosen one (decision 3). The
 // approved mockups (board 01-Main, 08-Phone) set body text in Atkinson
 // Hyperlegible under Pixelify labels, so that pair is the house default.
@@ -138,9 +142,14 @@ function enforce(r) {
   return { roles: out, adjusted: [...new Set(adjusted)] };
 }
 function buildFonts(fonts, look, lookType) {
-  const body = fontCss(fonts?.body) || HOUSE_BODY_FONT;
+  const own = fontCss(fonts?.body);
   const heading = fontCss(fonts?.heading);
   const bodyIsEasyRead = !!fonts?.easyRead || EASY_READ.test(fonts?.body || "");
+  // Both pixel (owner, 2026-11-28): in the pixel look with no font of the
+  // person's own, body text is the pixel body font under the pixel labels.
+  // A font they chose, easy-read mode or the plain type keeps its own.
+  const allPixel = !own && !bodyIsEasyRead && look === "pixel" && lookType !== "plain";
+  const body = allPixel ? PIXEL_BODY_FONT : own || HOUSE_BODY_FONT;
   let label;
   if (heading) label = heading; // the person's own heading font wins
   else if (bodyIsEasyRead) label = body; // no pixel letters for an easy-read pick
@@ -149,7 +158,7 @@ function buildFonts(fonts, look, lookType) {
   return {
     body,
     label,
-    // Times, dates, numbers and codes: always the body font (board E4).
+    // Times, dates, numbers and codes: the body font (board E4).
     value: body,
     labelIsPixel: label === PIXEL_LABEL_FONT,
   };
@@ -194,4 +203,15 @@ export function houseTokens(paint, { look, highContrast = false } = {}) {
 
 function kebab(s) {
   return s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
+// The old rooms inside the frame are outside any house root, so they read
+// the app's own font variables. When the house draws everything in the
+// pixel fonts, the frame hands them the same pair (owner, 2026-11-28:
+// both pixel). A font the person chose is already theirs.
+export function oldRoomFontStyle(fonts) {
+  if (!fonts || fonts.body !== PIXEL_BODY_FONT) return undefined;
+  const style = { "--font-sans": fonts.body, fontFamily: fonts.body };
+  if (fonts.label === PIXEL_LABEL_FONT) style["--font-display"] = fonts.label;
+  return Object.keys(style).length ? style : undefined;
 }
