@@ -68,7 +68,7 @@
 [data-house].hcs-ci .px-ci-when {
   min-height: 2rem; max-width: 100%; padding: 0 var(--house-space-2);
   font-family: var(--house-font-label); font-size: var(--house-text-sm); color: var(--house-text);
-  background: var(--house-page); border: 0; border-radius: var(--house-corner-sm, 0); box-shadow: var(--hcs-sink);
+  background: var(--house-well); border: 0; border-radius: var(--house-corner-sm, 0); box-shadow: var(--hcs-sink);
   color-scheme: inherit;
 }
 [data-house].hcs-ci .px-ci-last { font-size: var(--house-text-xs); color: var(--house-muted); }
@@ -121,7 +121,7 @@
 [data-house].hcs-ci .px-ci-accent { color: var(--house-accent); }
 /* Fields inside the sections are sunken, as board 16 draws them. */
 [data-house].hcs-ci .hcs-ci-body :is(input:is([type="text"], [type="search"], [type="number"], :not([type])), textarea, select) {
-  background: var(--house-page); color: var(--house-text); border-color: transparent; border-radius: var(--house-corner-sm, 0);
+  background: var(--house-well); color: var(--house-text); border-color: transparent; border-radius: var(--house-corner-sm, 0);
   box-shadow: var(--hcs-sink);
 }
 [data-house].hcs-ci .hcs-ci-body :is(input, textarea)::placeholder { color: var(--house-muted); }
@@ -132,7 +132,7 @@
 [data-house].hcs-ci .os-rating-meter { gap: 0.25rem; border-radius: 0; }
 [data-house].hcs-ci .os-rating-meter > span {
   width: 1.875rem; height: 1.625rem; border-radius: 0; font-size: 0;
-  background: var(--house-page); color: var(--house-muted);
+  background: var(--house-well); color: var(--house-muted);
   border: var(--hcs-line) solid var(--house-outline); box-shadow: var(--hcs-sink);
 }
 [data-house].hcs-ci .os-rating-meter > span::before { content: attr(data-n); font-family: var(--house-font-label); font-size: var(--house-text-xs); }
@@ -217,7 +217,7 @@
 [data-house].hcs-who .px-who-search {
   width: 100%; min-height: max(2.25rem, var(--house-target)); padding: 0 var(--house-space-3);
   font: inherit; font-size: var(--house-text-sm); color: var(--house-text);
-  background: var(--house-page); border: 0; border-radius: var(--house-corner-sm, 0); box-shadow: var(--hcs-sink);
+  background: var(--house-well); border: 0; border-radius: var(--house-corner-sm, 0); box-shadow: var(--hcs-sink);
 }
 [data-house].hcs-who .px-who-search::placeholder { color: var(--house-muted); }
 [data-house].hcs-who .px-who-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--house-space-2); }
@@ -231,7 +231,7 @@
 [data-house].hcs-who .px-who-row.sel { background: color-mix(in srgb, var(--house-title) 75%, var(--house-accent) 10%); }
 [data-house].hcs-who .px-who-box {
   width: 1.625rem; height: 1.625rem; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
-  font-size: var(--house-text-sm); background: var(--house-page); box-shadow: var(--hcs-sink-thin); border: 1px solid var(--house-outline);
+  font-size: var(--house-text-sm); background: var(--house-well); box-shadow: var(--hcs-sink-thin); border: 1px solid var(--house-outline);
 }
 [data-house].hcs-who .px-who-row.sel .px-who-box { background: var(--house-accent); border-color: var(--house-accent); color: var(--house-on-accent); box-shadow: var(--hcs-on-thin); }
 [data-house].hcs-who .px-who-sw { width: 1.75rem; height: 1.75rem; flex: 0 0 auto; border: 1px solid var(--house-outline); box-shadow: none; }
@@ -280,7 +280,7 @@
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: var(--house-space-2); padding: var(--house-space-2) var(--house-space-3);
 }
-[data-house].hcs-sf .psh-ins { background: var(--house-page); color: var(--house-text); box-shadow: var(--hcs-sink); }
+[data-house].hcs-sf .psh-ins { background: var(--house-well); color: var(--house-text); box-shadow: var(--hcs-sink); }
 [data-house].hcs-sf .psh-searchrow { display: flex; align-items: stretch; gap: var(--house-space-1); }
 [data-house].hcs-sf .psh-search { flex: 1 1 auto; min-width: 0; min-height: max(2.25rem, var(--house-target)); display: flex; align-items: center; gap: var(--house-space-1); padding: 0 var(--house-space-2); }
 [data-house].hcs-sf .psh-search > input { flex: 1 1 auto; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--house-text); font: inherit; font-size: var(--house-text-sm); }
@@ -334,7 +334,7 @@
 [data-house].hcs-sf .psh-tick {
   width: 1.375rem; height: 1.375rem; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   font-size: var(--house-text-sm); color: var(--house-text);
-  background: var(--house-page); border: 1px solid var(--house-outline); outline: 0; border-radius: 0; box-shadow: var(--hcs-sink-thin);
+  background: var(--house-well); border: 1px solid var(--house-outline); outline: 0; border-radius: 0; box-shadow: var(--hcs-sink-thin);
 }
 [data-house].hcs-sf .psh-tick.y { background: var(--house-accent); border-color: var(--house-accent); color: var(--house-on-accent); box-shadow: var(--hcs-on-thin); }
 [data-house].hcs-sf .psh-now .psh-tick { width: 1.75rem; height: 1.75rem; cursor: pointer; }
@@ -362,7 +362,7 @@
    presence picker inside, its intro and buttons in the house's paint. */
 [data-house].hcs-sf [data-unsure-intro] {
   border: var(--hcs-line) solid var(--house-outline); border-radius: var(--house-corner-sm, 0);
-  background: var(--house-page); color: var(--house-text); box-shadow: var(--hcs-sink);
+  background: var(--house-well); color: var(--house-text); box-shadow: var(--hcs-sink);
 }
 [data-house].hcs-sf .psh-body :is(button.inline-flex, a.inline-flex) {
   border-radius: var(--house-corner-sm, 0); font-family: var(--house-font-label); font-weight: 400;

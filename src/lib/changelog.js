@@ -18,7 +18,14 @@
 
 export const CHANGELOG = [
   {
+    date: "November 28, 2026",
+    changes: [
+      { type: "feature", text: "New house: the Resprite cream is the new look's default colours, and Display options → Look has a Theme choice to keep the dark Night look instead." },
+    ],
+  },
+  {
     date: "November 26, 2026",
+    version: "0.398.0",
     changes: [
       { type: "feature", text: "New house: Polls is redrawn as cards you vote on right there, with an anonymous tally box and one sheet to change a poll or who's voting." },
       { type: "fix", text: "New house on a phone: the header no longer slides sideways after closing a sheet." },

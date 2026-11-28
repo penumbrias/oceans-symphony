@@ -35,7 +35,7 @@ import { usePixelLook } from "@/lib/uiLook";
 import { pickPrimarySystemSettings } from "@/lib/systemSettingsSingleton";
 import { readPixelLook } from "@/lib/pixelLook";
 import { houseLookFromRow } from "@/house/tokens/roles";
-import { themeColours, readDevicePaint } from "@/house/paint/translate";
+import { themeColours, readDevicePaint, HOUSE_DEFAULT_THEME, HOUSE_THEMES, houseThemeShowing } from "@/house/paint/translate";
 import { useFontOptions } from "@/lib/useFontOptions";
 import {
   getAccessibilitySettings, setAccessibilityFontFamily, setAccessibilityHeadingFont,
@@ -112,7 +112,7 @@ function LookTab({ onTab }) {
   const row = useSettingsRow();
   const px = readPixelLook(row);
   const look = houseLookFromRow(row);
-  const { customColors, updateCustomColorsFull, stashAndClearCustomColors } = useTheme();
+  const { customColors, updateCustomColorsFull, stashAndClearCustomColors, setSelectedTheme, setThemeMode, saveCustomPreset, clearCustomColors, userCustomPresets } = useTheme();
   const settle = useSettled();
   const [picking, setPicking] = useState(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -130,7 +130,7 @@ function LookTab({ onTab }) {
     if (target.kind === "theme") {
       let device = {};
       try { device = readDevicePaint((k) => localStorage.getItem(k)); } catch { /* storage blocked */ }
-      const base = themeColours(device, "pixel");
+      const base = themeColours(device, HOUSE_DEFAULT_THEME);
       const draft = themeDraft(customColors, base, variant, target.key, hex);
       updateCustomColorsFull(draft.light, draft.dark);
       announcePaintChanged();
@@ -205,11 +205,43 @@ function LookTab({ onTab }) {
   const homeField = useBoardField();
   const lookChoice = waveChoice(paint);
 
+  // ── Theme: Resprite (cream, the house's own) or Night ──
+  // A theme is paint only; the layout never changes with it. Picking one
+  // while own colours are set first saves those colours as a named preset
+  // of their own ("My colours", "My colours 2"…), so they are never lost
+  // and a second switch can't overwrite the first one's copy.
+  let deviceNow = {};
+  try { deviceNow = readDevicePaint((k) => localStorage.getItem(k)); } catch { /* storage blocked */ }
+  const themeShown = houseThemeShowing(deviceNow, HOUSE_DEFAULT_THEME) || "own";
+  const pickTheme = (id) => {
+    const t = HOUSE_THEMES.find((x) => x.id === id);
+    if (!t || id === themeShown) return;
+    if (customColors && (customColors.light || customColors.dark)) {
+      let name = "My colours";
+      for (let n = 2; userCustomPresets?.[name]; n++) name = `My colours ${n}`;
+      saveCustomPreset(name, { light: { ...(customColors.light || {}) }, dark: { ...(customColors.dark || {}) } });
+      clearCustomColors();
+      showToast({ message: "Theme changed.", detail: `Your own colours are kept under Styles as “${name}”.` });
+    }
+    setSelectedTheme(t.id);
+    setThemeMode(t.variant);
+    announcePaintChanged();
+  };
+  const themeOptions = [
+    ...HOUSE_THEMES.map((t) => ({ value: t.id, label: t.label })),
+    ...(themeShown === "own" ? [{ value: "own", label: "Your own" }] : []),
+  ];
+
   return (
     <div className="hst-lk-tab" role="tabpanel" aria-labelledby="inspector-tab-look" data-tour="settings-look">
       <LookRow label="Look">
         <Segmented label="Look" value={look} onChange={(v) => { if (v !== look) writeUiLook(v, opts); }}
           options={[{ value: "pixel", label: "Pixel" }, { value: "smooth", label: "Smooth" }]} />
+      </LookRow>
+
+      <LookRow label="Theme">
+        <Segmented label="Theme" value={themeShown} onChange={(v) => { if (v !== "own") pickTheme(v); }}
+          options={themeOptions} />
       </LookRow>
 
       <LookRow label="Colours" top>

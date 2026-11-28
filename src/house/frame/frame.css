@@ -57,7 +57,7 @@
 [data-house] .hf-areas > * { flex: 0 0 auto; }
 [data-house] .hf-search-btn { flex: 0 0 auto; }
 [data-house][data-house-look="pixel"] .hf-search-btn:not(.hk-btn--quiet) {
-  background: var(--house-page); box-shadow: var(--house-px-sink); border-color: var(--house-outline);
+  background: var(--house-well); box-shadow: var(--house-px-sink); border-color: var(--house-outline);
   min-width: 13rem; justify-content: space-between;
 }
 [data-house] .hf-kbd {

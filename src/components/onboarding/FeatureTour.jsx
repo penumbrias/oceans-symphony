@@ -1486,7 +1486,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("settings", {
       emoji: "🎨", title: "The look, on one tab",
-      body: `Look holds the house's paint: tap any colour square to change it, pick heading and body fonts, set the border, bevel and corners, the header wave and how big Penumblob is. Each ${t.alter} keeps their own colour.`,
+      body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges, the header wave and Penumblob's size. Each ${t.alter} keeps their own colour.`,
       route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look tab`,
     }),
     s("settings", {

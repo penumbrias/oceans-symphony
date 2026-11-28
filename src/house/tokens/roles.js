@@ -4,7 +4,7 @@
 //   houseTokens(paint, { look, highContrast }) →
 //     { look, variant, roles, fonts, shape, vars, failures, adjusted }
 //
-// - roles: page, panel, raised, sunken, text, muted, accent, accentText,
+// - roles: page, panel, raised, sunken, well, text, muted, accent, accentText,
 //   onAccent, danger, dangerText, onDanger, focus, border, divider,
 //   bevelLight, bevelDark, outline, wave, good, info, note.
 // - vars: the CSS custom properties to set on the [data-house] root.
@@ -76,11 +76,15 @@ function buildRoles(sw, variant, highContrast) {
   const raised = sw.raised || mix(panel, sw.text, 0.08);
   // Fields sit a step below the panel, toward the floor; when the floor and
   // the panel are the same colour, a step toward black (dark) or grey (light).
-  const sunken = page && page.toUpperCase() !== String(panel).toUpperCase()
+  const sunken = sw.sunken ? sw.sunken : page && page.toUpperCase() !== String(panel).toUpperCase()
     ? mix(panel, page, 0.6)
     : mix(panel, "#000000", dark ? 0.25 : 0.05);
   return {
     page, panel, raised, sunken,
+    // Wells: fields and other sunken boxes the mockups drew in the floor
+    // colour. The same as the page unless the theme has its own (the
+    // Resprite cream's floor is sky, its wells a paler cream).
+    well: sw.well || page,
     text: sw.text,
     muted: sw.text2,
     accent: sw.accent,
@@ -112,8 +116,8 @@ function enforce(r) {
     if (next !== r[key] && key in r) adjusted.push(key);
     out[key] = next;
   };
-  fix("text", r.text, [r.page, r.panel, r.raised, r.sunken, r.title].filter(Boolean), CONTRAST.text);
-  fix("muted", r.muted, [r.page, r.panel, r.sunken], CONTRAST.text);
+  fix("text", r.text, [r.page, r.panel, r.raised, r.sunken, r.well, r.title].filter(Boolean), CONTRAST.text);
+  fix("muted", r.muted, [r.page, r.panel, r.sunken, r.well].filter(Boolean), CONTRAST.text);
   fix("accent", r.accent, [r.page, r.panel], CONTRAST.part);
   out.accentText = readableOnAll(out.accent, [r.page, r.panel], CONTRAST.text);
   out.dangerText = readableOnAll(r.danger, [r.page, r.panel], CONTRAST.text);
