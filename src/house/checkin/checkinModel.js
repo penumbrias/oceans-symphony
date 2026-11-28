@@ -10,7 +10,8 @@
 export const SHEET_KINDS = Object.freeze(["checkin", "who", "front"]);
 
 // Where a sheet sits. On a phone it fills the screen from the top down to
-// the frame's bottom zone (Support stays one tap away, building code §5),
+// the frame's bottom zone and right of its rail (Support stays one tap
+// away on the rail, building code §5),
 // or down to the on-screen keyboard while one is up (the frame hides its
 // bar then), so the keyboard never covers the Save button or the note.
 // On a computer or tablet it is a centred panel.
@@ -21,12 +22,12 @@ export function sheetPlacement(kind, { phone = false, keyboard = 0 } = {}) {
     if (kind === "who") {
       // Board 17: the lower part of the screen, the check-in still showing
       // above it, so it's clear whose feeling is being split.
-      return { top: kb > 0 ? "env(safe-area-inset-top, 0px)" : "max(34dvh, calc(env(safe-area-inset-top, 0px) + 4.5rem))", bottom, left: 0, right: 0 };
+      return { top: kb > 0 ? "env(safe-area-inset-top, 0px)" : "max(34dvh, calc(env(safe-area-inset-top, 0px) + 4.5rem))", bottom, left: "var(--house-sheet-left, 0px)", right: 0 };
     }
     return {
       top: kind === "front" ? 0 : "env(safe-area-inset-top, 0px)",
-      bottom, left: 0, right: 0,
-      width: "100%", maxWidth: "none", height: "auto", maxHeight: "none",
+      bottom, left: "var(--house-sheet-left, 0px)", right: 0,
+      width: "auto", maxWidth: "none", height: "auto", maxHeight: "none",
       transform: "none", animation: "none",
     };
   }

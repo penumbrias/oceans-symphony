@@ -51,20 +51,24 @@ import Menu from "@/house/kit/Menu";
 import { Sheet } from "@/house/kit/Sheet";
 import { Row, Card } from "@/house/kit/Content";
 import { ToastHost } from "@/house/kit/Toast";
-import PhoneBar from "@/house/kit/frame/PhoneBar";
 import AttentionLine from "@/house/kit/frame/AttentionLine";
 import DockPanels, { useFreshPageHelp } from "@/house/frame/DockPanels";
 import { documentTitleFor, resolvePageTitle, APP_NAME } from "@/house/frame/pageTitle";
-import { usePreviewOn, usePageTitle } from "@/house/frame/useFrameData";
-import { resolvePlaces, isSupportRoute, pickAttention } from "@/house/phone/phonePlaces";
+import { usePreviewOn, usePageTitle, useSaveHealth } from "@/house/frame/useFrameData";
+import { resolvePlaces, isSupportRoute, pickAttention, placeIsCurrent } from "@/house/phone/phonePlaces";
 import { HOUSE_RECENT_KEY, readRecent, recordVisit, touch, lastTimeFrom, awayWords, placePath } from "@/house/phone/lastTime";
 import DoSheet, { HouseIconLite } from "@/house/frame/DoSheet";
 import { QuickNoteSheet } from "@/components/v2/V2Frame";
 import HeaderWave from "@/house/kit/frame/HeaderWave";
-import { PixelHome, PixelAlters, PixelTimeline, PixelPen, PixelSupport, PixelSearch, PixelDots, PixelPlus, PixelBack } from "@/house/tokens/PixelGlyphs";
+import { SPRITES, SpriteWave } from "@/house/kit/frame/Sprites";
+import { ToolRow, ToolButton, ToolSep, ToolPush, Rail, FileButton } from "@/house/kit/frame/RespriteChrome";
+import { StatusBar, StatusItem, StatusButton, StatusSpacer } from "@/house/kit/frame/StatusBar";
+import { retrySave } from "@/lib/localDb";
+import { PixelHome, PixelAlters, PixelTimeline, PixelPen, PixelSupport, PixelSearch, PixelDots, PixelPlus, PixelBack, PixelHeart, PixelSwitch, PixelCalendar, PixelBubble } from "@/house/tokens/PixelGlyphs";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 import "@/house/kit/frame/phoneKit.css";
+import "@/house/kit/frame/frameKit.css";
 import "@/house/phone/phone.css";
 
 const GlobalSearch = React.lazy(() => import("@/components/dashboard/GlobalSearch"));
@@ -159,23 +163,31 @@ function useKeyboardOpen() {
 // the kit's portaled sheets and toast inherit, and so do the OLD dialogs
 // (phone.css: their scrim ends there, and --house-dialog-sab stands in for
 // the bottom safe area they already keep clear).
-function useBottomZoneHeight(ref, hidden) {
+// The Resprite frame keeps Support on the rail down the left edge, so
+// sheets and the old dialogs also start right of the rail
+// (--house-sheet-left): the rail, and Support on it, stay live under any
+// sheet, the same promise the bottom bar kept.
+function useBottomZoneHeight(ref, hidden, railRef) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const el = ref.current;
+    const rail = railRef?.current;
     const set = () => {
       const h = hidden || !el ? 0 : el.offsetHeight;
       root.style.setProperty("--house-sheet-bottom", `${h}px`);
       root.style.setProperty("--house-dialog-sab", `max(var(--os-sab, 0px), ${h}px)`);
+      const w = rail ? rail.getBoundingClientRect().right : 0;
+      root.style.setProperty("--house-sheet-left", `${Math.max(0, Math.round(w))}px`);
     };
     set();
     let ro;
-    try { if (el) { ro = new ResizeObserver(set); ro.observe(el); } } catch { /* old engine */ }
+    try { ro = new ResizeObserver(set); if (el) ro.observe(el); if (rail) ro.observe(rail); } catch { /* old engine */ }
     return () => { ro?.disconnect(); };
-  }, [ref, hidden]);
+  }, [ref, hidden, railRef]);
   useEffect(() => () => {
     document.documentElement.style.removeProperty("--house-sheet-bottom");
     document.documentElement.style.removeProperty("--house-dialog-sab");
+    document.documentElement.style.removeProperty("--house-sheet-left");
   }, []);
 }
 
@@ -191,7 +203,12 @@ function EverythingSheet({ open, onClose, groups, recent, terms, formatAlter, he
     })
     .filter((r) => r.title !== "Page not found"), [recent, here, terms, formatAlter]);
   return (
-    <Sheet open={open} onClose={onClose} title="Everything" size="full">
+    <Sheet open={open} onClose={onClose} title="File" size="full">
+      <section aria-label="Search everything" className="hp-ev-group hp-ev-search">
+        <Suspense fallback={<p className="hp-muted">Loading search…</p>}>
+          <GlobalSearch onNavigate={onClose} />
+        </Suspense>
+      </section>
       {recentRows.length ? (
         <section aria-labelledby="hp-ev-recent" className="hp-ev-group">
           <h3 id="hp-ev-recent" className="house-label hp-subhead">Open recently</h3>
@@ -347,7 +364,22 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
   const hideBar = keyboard;
   const hideLine = keyboard && !item?.sticky;
   const bottomRef = useRef(null);
-  useBottomZoneHeight(bottomRef, hideBar && hideLine);
+  const railRef = useRef(null);
+  useBottomZoneHeight(bottomRef, hideBar && hideLine, railRef);
+
+  // ── Resprite chrome: Penumbra's sprites, or the classic line icons ──
+  const classicIcons = tokens?.paint?.tokens?.icons === "classic";
+  const glyph = (sprite, fallback) => (classicIcons ? fallback : SPRITES[sprite]);
+  const health = useSaveHealth();
+  const [retrying, setRetrying] = useState(false);
+  const waveOff = !!tokens?.paint?.tokens?.waveOff;
+  const waveSmooth = tokens?.paint?.tokens?.waveShape === "smooth";
+  const PLACE_SPRITE = { home: "home", alters: "person", day: "chart", write: "pencil", support: "flower" };
+  const railPlaces = places.filter((p) => !p.sheet);
+  const checkIn = () => {
+    if (location.pathname === "/") window.dispatchEvent(new CustomEvent("open-quick-checkin"));
+    else navigate("/?action=quick-checkin");
+  };
 
   const scope = (extra = {}) => ({ tokens, "data-house-size": "phone", ...extra });
 
@@ -359,23 +391,16 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
       </HouseScope>
       <div aria-live="polite" role="status" className="hp-sr">{page.title}</div>
 
-      <HouseScope {...scope()} as="header" className="hp-head">
-        {tokens?.paint?.tokens?.waveOff ? null : <HeaderWave />}
-        {atPlace
-          ? (
-            <Link to="/" className="hp-logo-link" aria-label={`${APP_NAME}: Home`}>
-              <img src="/logo.png" alt="" className="hp-logo" />
-            </Link>
-          )
-          : <IconButton icon={PixelBack} rank="secondary" label="Back" onClick={back} />}
+      <HouseScope {...scope()} as="header" className="hp-head" data-wave={waveOff ? "off" : waveSmooth ? "smooth" : "sprite"}>
+        {waveOff ? null : waveSmooth ? <HeaderWave /> : <SpriteWave />}
+        {/* The logo is the File menu: every page, search everything, recent pages. */}
+        <FileButton label={`File: every page and search (${APP_NAME})`} expanded={sheet === "everything"}
+          onClick={() => setSheet((x) => (x === "everything" ? null : "everything"))}>
+          {waveOff || waveSmooth ? <img src="/logo.png" alt="" className="hp-logo" /> : null}
+        </FileButton>
         <div className="hp-titles">
           <span className="hp-title house-label">{page.title}</span>
-          <span className="hp-sub">
-            {page.area?.label ? <span className="hp-area">{page.area.label}</span> : null}
-            {preview ? (
-              <span className="hp-example" data-house-example="" title="Preview Mode: example data, not yours. Leave it from the ⋯ menu.">{`Example ${terms.system}`}</span>
-            ) : null}
-          </span>
+          {page.area?.label ? <span className="hp-sub"><span className="hp-area">{page.area.label}</span></span> : null}
         </div>
         {roomTools?.info ? (
           <Button rank={roomTools.info.pressed ? "primary" : "secondary"} aria-pressed={roomTools.info.pressed == null ? undefined : !!roomTools.info.pressed}
@@ -384,8 +409,40 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
         ) : (
           <IconButton icon={PixelSearch} label="Search everything" rank="secondary" onClick={() => setSheet("search")} aria-haspopup="dialog" aria-expanded={sheet === "search"} />
         )}
-        <Menu label={`More for ${page.title}`} icon={PixelDots} rank="secondary" items={moreItems} />
+        <Menu label={`More for ${page.title}`} icon={glyph("more", PixelDots)} rank="secondary" items={moreItems} />
       </HouseScope>
+
+      <HouseScope {...scope()} className="hp-tools-scope">
+        <ToolRow label="Quick tools">
+          {atPlace ? null : <><ToolButton icon={PixelBack} label="Back" onClick={back} /><ToolSep /></>}
+          <ToolButton icon={glyph("heart", PixelHeart)} label="Check in" onClick={checkIn} />
+          <ToolButton icon={glyph("swap", PixelSwitch)} label={`Set ${terms.front}`} onClick={() => setFrontOpen(true)} />
+          <ToolButton icon={glyph("calendar", PixelCalendar)} label="Plan or to-do" onClick={() => navigate("/?action=quick-thing")} />
+          <ToolButton icon={glyph("pencil", PixelPen)} label="Write" onClick={() => navigate("/journals?compose=1")} />
+          <ToolButton icon={glyph("list", PixelBubble)} label="Status or note" onClick={() => setNoteOpen(true)} />
+          <ToolPush />
+          <ToolButton icon={glyph("plus", PixelPlus)} label="Do: quick tools" expanded={sheet === "do"} haspopup="dialog"
+            onClick={() => setSheet((x) => (x === "do" ? null : "do"))} />
+        </ToolRow>
+      </HouseScope>
+
+      <div className="hp-mid">
+      <div ref={railRef} className="hp-rail-wrap">
+      <HouseScope {...scope()} className="hp-rail-scope">
+        <Rail label="Places">
+          {railPlaces.map((p) => (
+            <ToolButton key={p.id} icon={classicIcons ? p.icon : SPRITES[PLACE_SPRITE[p.id]] || p.icon} label={p.full || p.name}
+              to={p.path} current={placeIsCurrent(p, location.pathname) && !sheet}
+              className={p.id === "support" ? "hp-rail-support" : ""} />
+          ))}
+          <ToolPush />
+          <ToolSep />
+          <ToolButton icon={glyph("menu", LayoutGrid)} label="Every page" expanded={sheet === "everything"} haspopup="dialog"
+            onClick={() => setSheet((x) => (x === "everything" ? null : "everything"))} />
+        </Rail>
+      </HouseScope>
+      </div>
+
 
       <main ref={mainRef} id="main-content" tabIndex={-1} role="main" aria-label={page.title}
         className={homeRoom
@@ -479,6 +536,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
           </Suspense>
         ) : null}
       </main>
+      </div>
 
       <HouseScope {...scope()} className="hp-bottom" data-keyboard={keyboard || undefined}>
         <div ref={bottomRef} className="hp-bottom-in">
@@ -488,8 +546,22 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
             so the page never scrolls under it and Support stays one tap away. */}
         {hideBar || !roomTools?.bar ? null : <div className="hp-roombar">{roomTools.bar}</div>}
         {hideBar ? null : (
-          <PhoneBar places={places} pathname={location.pathname} openSheet={sheet}
-            onSheet={(p) => setSheet((s) => (s === p.sheet ? null : p.sheet))} />
+          <StatusBar label="Status" tall={!health.ok}>
+            <StatusButton icon={glyph("pencil", Pencil)} label={editTarget ? `Edit ${page.title}` : "Edit page"}
+              disabledReason={editTarget ? undefined : "This page has no layout to edit yet"}
+              onClick={() => { if (editTarget) window.dispatchEvent(new CustomEvent(editTarget)); }}>Edit page</StatusButton>
+            {health.ok
+              ? <StatusItem>Saved</StatusItem>
+              : (
+                <StatusButton tone="warn" label="Not saved. Try again" onClick={async () => { setRetrying(true); try { await retrySave(); } finally { setRetrying(false); } }}>
+                  {retrying ? "Saving…" : "Not saved yet · Try again"}
+                </StatusButton>
+              )}
+            <StatusSpacer />
+            {preview ? (
+              <span data-house-example=""><StatusItem tone="label" title="Preview Mode: example data, not yours. Leave it from the ⋯ menu.">{`Example ${terms.system}`}</StatusItem></span>
+            ) : null}
+          </StatusBar>
         )}
         </div>
       </HouseScope>

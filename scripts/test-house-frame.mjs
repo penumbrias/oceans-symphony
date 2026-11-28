@@ -315,6 +315,7 @@ await test("Support over old dialogs: primitives carry the hooks, the frames' CS
   const phone = read("src/house/phone/phone.css");
   assert.match(phone, /:root:has\(\[data-house-phone\]\) \[data-os-overlay\] \{ bottom: var\(--house-sheet-bottom/);
   assert.match(phone, /\.hp-bottom \{ pointer-events: auto; \}/);
+  assert.match(phone, /\.hp-rail-wrap \{ pointer-events: auto; \}/, "the rail (Support) takes taps back too");
   assert.match(read("src/house/frame/frame.css"), /\.hf-rail-support \{ position: relative; z-index: 51; pointer-events: auto; \}/);
   for (const f of ["src/house/frame/HouseFrame.jsx", "src/house/phone/HousePhoneFrame.jsx"]) {
     assert.match(read(f), /isSupportRoute\(location\.pathname\)\) announceSupportJump\(\)/, `${f}: announces arriving at Support`);

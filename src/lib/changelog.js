@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "November 28, 2026",
     changes: [
+      { type: "feature", text: "New house on a phone: the Resprite layout, with your animated wave header (tap the logo for every page), a row of quick tools, the pages down the left with Support always there, and Edit page at the bottom left." },
       { type: "improve", text: "New house: example systems no longer change your colours or fonts, so testing shows your own look." },
       { type: "feature", text: "New house: the Resprite cream is the new look's default colours, and Display options → Look has a Theme choice to keep the dark Night look instead." },
     ],

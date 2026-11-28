@@ -256,6 +256,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
 
     // ─── HOME ───────────────────────────────────────────────────────────────
     s("dashboard", {
+      emoji: "🌊", title: "The logo is the File menu",
+      body: `In the new house on a phone, tap the logo in the wave header for every page and Search everything. Your pages run down the left, with Support always there, and Edit page sits at the bottom left.`,
+      route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
+    }),
+    s("dashboard", {
       emoji: "📥", title: "Notifications inbox",
       body: `The 📥 inbox in the header holds @ mentions, messages and reminders that have fired. A dot means something's unread. Tap a notification to jump straight to it.`,
       route: "/", look: `the 📥 inbox icon in the top-right of the header`,

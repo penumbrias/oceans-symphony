@@ -89,6 +89,16 @@ They look different because they do different jobs. A person must be able to tel
 
 ## 5. The four phone zones
 
+> **Changed 2026-11-28 (Penumbra: "roll full steam ahead with the Resprite formatting").** The phone is now the Resprite frame, built to the Resprite Prototype (`/mnt/project-files/pixel-ui/shell-spec/resprite-prototype.src.html`). From top to bottom:
+>
+> 1. **Header**: Penumbra's animated sprite wave across its whole width (still under reduced motion). The logo at its left is the **File** button, which opens every page plus Search everything. Then the page's name with its area, Search (or the room's Info door) and ⋯.
+> 2. **Tool row**: one row of 44 px icon tools (Back on a page under a place, Check in, Set front, Plan, Write, Status, and Do at the far end). It scrolls sideways and never wraps.
+> 3. **Rail + page**: the places run down the left edge (Home, the person's three, **Support**), with Every page at the foot, beside the page.
+> 4. **Attention line + status bar**: the status bar has **Edit page** at its left, then Saved (or the failed save with Try again) and the example-system label.
+>
+> Support is on the rail, so it is one tap from every screen. Sheets, the toast and the old dialogs start right of the rail (`--house-sheet-left`) and stop above the status bar (`--house-sheet-bottom`), and the rail takes taps back while an old modal is open. The icons are Penumbra's sprites (`src/house/kit/frame/Sprites.jsx`); Display options → Look → Icons → Classic swaps in the line icons. The rules below about the header, the attention line, sheets, the keyboard and landmarks still hold. Read "bottom bar" as the status bar, and Support's place as the rail.
+
+
 | Zone | Height (100% text) | Holds | Never |
 |---|---|---|---|
 | **1. Header** | 3.5 rem (56) minimum; grows when the title wraps | Back (or Cancel in a form), the page's full name in the person's words with its area beneath, Search, ⋯ | A cut-off title, more than two icons, a subtitle that truncates |

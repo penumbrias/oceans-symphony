@@ -1,0 +1,49 @@
+/* The Resprite frame's chrome (RespriteChrome.jsx): bevelled rows of tools
+   and the page rail. House roles only, so every theme paints it. */
+
+[data-house] .hk-toolrow,
+[data-house] .hk-rail {
+  display: flex; align-items: center; gap: 2px;
+  background: var(--house-panel); color: var(--house-text);
+  box-shadow: inset 1px 1px 0 var(--house-bevel-light), inset -1px -1px 0 var(--house-bevel-dark);
+}
+[data-house] .hk-toolrow {
+  flex: 0 0 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 0 var(--house-space-1);
+  border-bottom: 1px solid var(--house-outline);
+}
+[data-house] .hk-toolrow::-webkit-scrollbar { display: none; }
+[data-house] .hk-rail {
+  flex-direction: column; align-items: stretch;
+  width: var(--house-target); flex: 0 0 auto; min-height: 0; overflow-y: auto; scrollbar-width: none;
+  padding: var(--house-space-1) 0;
+  border-right: 1px solid var(--house-outline);
+}
+[data-house] .hk-rail::-webkit-scrollbar { display: none; }
+
+/* One tool: a whole 44 px target, no box until pressed or current. */
+[data-house] .hk-tool {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--house-space-1);
+  min-width: var(--house-target); min-height: var(--house-target);
+  padding: 0 var(--house-space-1);
+  background: transparent; color: var(--house-text);
+  border: 1px solid transparent; border-radius: 0;
+  font-family: var(--house-font-label); font-size: var(--house-frame-text-sm); line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+}
+[data-house] .hk-tool--text { padding-right: var(--house-space-2); }
+[data-house] .hk-tool-text { white-space: nowrap; }
+[data-house] .hk-tool:hover { background: var(--house-raised); }
+[data-house] .hk-tool[data-current],
+[data-house] .hk-tool[aria-pressed="true"],
+[data-house] .hk-tool[aria-expanded="true"],
+[data-house] .hk-tool:active {
+  background: var(--house-sunken); border-color: var(--house-outline);
+  box-shadow: inset 1px 1px 0 var(--house-bevel-dark);
+}
+[data-house] .hk-tool[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+[data-house] .hk-tool:focus-visible { outline-offset: -3px; }
+[data-house] .hk-tool-sep { flex: 0 0 1px; align-self: stretch; margin: var(--house-space-2) 3px; background: var(--house-divider); }
+[data-house] .hk-rail .hk-tool-sep { flex: 0 0 1px; height: 1px; margin: 3px var(--house-space-2); }
+[data-house] .hk-tool-push { flex: 1 1 auto; }
+[data-house] .hk-rail .hk-tool { width: 100%; padding: 0; }
