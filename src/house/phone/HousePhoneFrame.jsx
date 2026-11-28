@@ -28,7 +28,7 @@ import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useR
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Info as InfoIcon, Layers as LayersIcon, History, GraduationCap, Pencil,
-  SlidersHorizontal, PlayCircle, Map as MapIcon, Boxes, ShoppingCart, Eye, LogOut, Settings as SettingsIcon, Clock,
+  SlidersHorizontal, PlayCircle, Map as MapIcon, Boxes, ShoppingCart, Eye, LogOut, Settings as SettingsIcon,
 } from "lucide-react";
 import { localEntities } from "@/api/base44Client";
 import { useTerms } from "@/lib/useTerms";
@@ -49,15 +49,16 @@ import HouseSheets from "@/house/checkin/HouseSheets";
 import { Button, IconButton } from "@/house/kit/Button";
 import Menu from "@/house/kit/Menu";
 import { Sheet } from "@/house/kit/Sheet";
-import { Row, Card } from "@/house/kit/Content";
+import { Card } from "@/house/kit/Content";
 import { ToastHost } from "@/house/kit/Toast";
 import AttentionLine from "@/house/kit/frame/AttentionLine";
 import DockPanels, { useFreshPageHelp } from "@/house/frame/DockPanels";
 import { documentTitleFor, resolvePageTitle, APP_NAME } from "@/house/frame/pageTitle";
 import { usePreviewOn, usePageTitle, useSaveHealth } from "@/house/frame/useFrameData";
 import { resolvePlaces, isSupportRoute, pickAttention, placeIsCurrent } from "@/house/phone/phonePlaces";
-import { HOUSE_RECENT_KEY, readRecent, recordVisit, touch, lastTimeFrom, awayWords, placePath } from "@/house/phone/lastTime";
-import DoSheet, { HouseIconLite } from "@/house/frame/DoSheet";
+import { HOUSE_RECENT_KEY, readRecent, recordVisit, touch, lastTimeFrom, awayWords } from "@/house/phone/lastTime";
+import DoSheet from "@/house/frame/DoSheet";
+import FileMenu from "@/house/frame/FileMenu";
 import { QuickNoteSheet } from "@/components/v2/V2Frame";
 import HeaderWave from "@/house/kit/frame/HeaderWave";
 import { SPRITES, SpriteWave } from "@/house/kit/frame/Sprites";
@@ -193,38 +194,9 @@ function useBottomZoneHeight(ref, hidden, railRef) {
 
 // ── Everything: every page by area, and what's open recently ───────────
 function EverythingSheet({ open, onClose, groups, recent, terms, formatAlter, here }) {
-  const recentRows = useMemo(() => recent
-    .filter((r) => r.path !== placePath(here))
-    .slice(0, 5)
-    .map((r) => {
-      const at = r.path.indexOf("?");
-      const p = at < 0 ? r.path : r.path.slice(0, at);
-      return { path: r.path, title: resolvePageTitle(p, { search: at < 0 ? "" : r.path.slice(at), terms, formatAlter }).title };
-    })
-    .filter((r) => r.title !== "Page not found"), [recent, here, terms, formatAlter]);
   return (
     <Sheet open={open} onClose={onClose} title="File" size="full">
-      <section aria-label="Search everything" className="hp-ev-group hp-ev-search">
-        <Suspense fallback={<p className="hp-muted">Loading search…</p>}>
-          <GlobalSearch onNavigate={onClose} />
-        </Suspense>
-      </section>
-      {recentRows.length ? (
-        <section aria-labelledby="hp-ev-recent" className="hp-ev-group">
-          <h3 id="hp-ev-recent" className="house-label hp-subhead">Open recently</h3>
-          <ul className="hp-list">
-            {recentRows.map((r) => <li key={r.path}><Row title={r.title} lead={<HouseIconLite icon={Clock} />} href={r.path} /></li>)}
-          </ul>
-        </section>
-      ) : null}
-      {groups.map((g) => (
-        <section key={g.id} aria-labelledby={`hp-ev-${g.id}`} className="hp-ev-group">
-          <h3 id={`hp-ev-${g.id}`} className="house-label hp-subhead">{g.label}</h3>
-          <ul className="hp-list">
-            {g.items.map((p) => <li key={p.id}><Row title={p.label} lead={p.icon ? <HouseIconLite icon={p.icon} page={p.id} /> : null} href={p.path} /></li>)}
-          </ul>
-        </section>
-      ))}
+      <FileMenu groups={groups} recent={recent} terms={terms} formatAlter={formatAlter} here={here} onNavigate={onClose} />
     </Sheet>
   );
 }

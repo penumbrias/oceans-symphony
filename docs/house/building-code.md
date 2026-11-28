@@ -85,6 +85,16 @@ They look different because they do different jobs. A person must be able to tel
 
 **Collapse order** when the canvas would drop below its minimum: the right dock becomes a sheet first, then the left panel folds to a "Browse" button. The canvas is never squeezed. The person can resize panels only within these limits. Resizing is kept per device (in edit mode's field, step 4.1).
 
+> **Changed 2026-11-28 (the Resprite format on every screen).** The desktop and tablet frame uses the phone's structure. From top to bottom:
+>
+> - **Header**: the sprite wave, with the logo as the **File** menu (search everything, the open tabs as "Open recently", and every page). Then the area menus and Search everything (Ctrl/⌘ K).
+> - **Tool row**: the quick tools (Check in, Set front, Plan, Start an activity, Write, Status), then this page's tools (pages panel, side panel, Display options, Show me around), with Do at the far end.
+> - **Open-page tabs**, as before.
+> - **Rail**: the places down the left, with Support on it and Every page at the foot. The docks sit beside it as before.
+> - **Status bar**: **Edit page** at its left, then Saved, Synced, Next reminder, the example label, Look and the version.
+>
+> The old rail's QUICK and PAGE sections moved into the tool row.
+
 ---
 
 ## 5. The four phone zones

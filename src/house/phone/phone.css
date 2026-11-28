@@ -80,11 +80,7 @@
 [data-house].hp-bottom[data-keyboard] { padding-bottom: 0; }
 
 /* ── Sheets' insides ─────────────────────────────────────────────── */
-[data-house] .hp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-[data-house] .hp-subhead { margin: var(--house-space-4) 0 var(--house-space-2); font-size: var(--house-frame-text-sm); color: var(--house-muted); }
-[data-house] .hp-ev-group:first-child .hp-subhead { margin-top: 0; }
 [data-house] .hp-lead { color: var(--house-muted); }
-[data-house] .hp-muted { color: var(--house-muted); }
 [data-house] .hp-old-room { margin-top: var(--house-space-2); }
 
 /* ── Old dialogs stop above the bottom zone (§14) ────────────────────
@@ -135,16 +131,6 @@
 [data-house].hp-head > :not(.hk-swave):not(.hk-wave) { position: relative; z-index: 1; }
 [data-house] .hp-head .hp-titles { padding: 0 var(--house-space-1); }
 [data-house] .hp-head .hp-title { font-size: var(--house-frame-text-sm); }
-
-/* The logo is the File button: over the art it covers the wordmark. */
-[data-house] .hk-file {
-  flex: 0 0 auto; align-self: stretch; width: 138px; min-height: var(--house-target);
-  background: transparent; border: 0; padding: 0; cursor: pointer;
-}
-[data-house] .hk-file[data-own] { width: var(--house-target); display: inline-flex; align-items: center; justify-content: center; }
-[data-house] .hk-file:hover,
-[data-house] .hk-file[aria-expanded="true"] { background: rgb(255 255 255 / 0.12); }
-[data-house] .hk-file:focus-visible { outline-offset: -3px; }
 
 [data-house].hp-tools-scope { flex: 0 0 auto; position: relative; z-index: 2; }
 [data-house-phone] .hp-mid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; }

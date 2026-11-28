@@ -341,7 +341,7 @@ async function openPhoneDo(page) {
   await clickIf(page, '[data-house-phone] header button[aria-label^="More for"]', 3000);
   await clickIf(page, '[role="menuitem"]:has-text("Do: quick tools")', 3000);
 }
-const SUPPORT_SEL = '[data-house-support], [data-house-phone] nav a[href="/grounding"]';
+const SUPPORT_SEL = '[data-house-support], [data-house-phone] nav a[href="/grounding"], .hf-rail nav a[href="/grounding"]';
 async function goTo(page, to) {
   await page.evaluate((t) => { history.pushState({}, '', t); dispatchEvent(new PopStateEvent('popstate')); }, to);
   await sleep(1200);
@@ -398,7 +398,7 @@ async function dialogChecks(page, sizeName, phone) {
     await openPhoneDo(page);
     await clickIf(page, '[role="dialog"] button:has-text("Set "), [role="dialog"] [role="button"]:has-text("Set ")', 3000);
   } else {
-    await clickIf(page, '.hf-rail button[aria-label*=":"]', 3000); // the rail's {Switch}: {who signs} tool
+    await clickIf(page, '.hf-tool-front', 3000); // the tool row's {Switch}: {who signs} tool
   }
   if (!(await openDialog(page))) rec('Set front opens', { ok: false, why: 'no dialog' });
   else rec('Set front → Support', await tapSupport(page));

@@ -47,3 +47,22 @@
 [data-house] .hk-rail .hk-tool-sep { flex: 0 0 1px; height: 1px; margin: 3px var(--house-space-2); }
 [data-house] .hk-tool-push { flex: 1 1 auto; }
 [data-house] .hk-rail .hk-tool { width: 100%; padding: 0; }
+
+/* The logo is the File button (FileButton): over the sprite art it covers
+   the wordmark; without the art it draws the logo itself. */
+[data-house] .hk-file {
+  flex: 0 0 auto; align-self: stretch; width: 138px; min-height: var(--house-target);
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+}
+[data-house] .hk-file[data-own] { width: var(--house-target); display: inline-flex; align-items: center; justify-content: center; }
+[data-house] .hk-file:hover,
+[data-house] .hk-file[aria-expanded="true"] { background: rgb(255 255 255 / 0.12); }
+[data-house] .hk-file:focus-visible { outline-offset: -3px; }
+
+
+/* The File menu's and the quick tools' lists (FileMenu, DoSheet): one copy
+   for the phone's sheet and the desktop's popover. */
+[data-house] .hp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+[data-house] .hp-subhead { margin: var(--house-space-4) 0 var(--house-space-2); font-size: var(--house-frame-text-sm); color: var(--house-muted); }
+[data-house] .hp-ev-group:first-child .hp-subhead { margin-top: 0; }
+[data-house] .hp-muted { color: var(--house-muted); }
