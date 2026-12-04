@@ -20,7 +20,7 @@ export const CHANGELOG = [
   {
     date: "December 4, 2026",
     changes: [
-      { type: "improve", text: "New house: page text now uses the VT323 pixel font under the Pixelify headings. A font you picked yourself still wins." },
+      { type: "improve", text: "New house: headings now use the VT323 pixel font and page text uses Pixelify. A font you picked yourself still wins." },
     ],
   },
   {

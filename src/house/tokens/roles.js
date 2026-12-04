@@ -16,14 +16,13 @@ import { mix } from "@/house/paint/translate";
 import { readableOnAll, onFill, roleFailures, worstRatio as worst } from "@/house/tokens/contrast";
 import { CONTRAST } from "@/house/tokens/scales";
 
-// The one place the pixel font is named (building code §7, §9): the label
-// and heading font of the pixel look.
-export const PIXEL_LABEL_FONT = "'Pixelify Sans', 'Atkinson Hyperlegible', sans-serif";
-// The pixel look's body font (owner, 2026-11-28: "distinct header and body
-// fonts, but both a pixel style"; 2026-12-03: "lets go VT323 as the
-// default"): VT323 under the Pixelify labels. Onboarding will let people
-// pick their own app fonts.
-export const PIXEL_BODY_FONT = "'VT323', 'Atkinson Hyperlegible', monospace";
+// The pixel look's two fonts (owner, 2026-11-28: "distinct header and body
+// fonts, but both a pixel style"; 2026-12-03: VT323 and Pixelify, then
+// "swap the heading/body fonts"): VT323 for labels and headings, Pixelify
+// Sans for body text. The one place Pixelify is named (building code §7,
+// §9). Onboarding will let people pick their own app fonts.
+export const PIXEL_LABEL_FONT = "'VT323', 'Atkinson Hyperlegible', monospace";
+export const PIXEL_BODY_FONT = "'Pixelify Sans', 'Atkinson Hyperlegible', sans-serif";
 // The house's body font when the person hasn't chosen one (decision 3). The
 // approved mockups (board 01-Main, 08-Phone) set body text in Atkinson
 // Hyperlegible under Pixelify labels, so that pair is the house default.

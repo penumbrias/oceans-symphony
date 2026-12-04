@@ -254,8 +254,8 @@ test("Look: fonts list the house's own defaults, and the room writes through the
   assert.equal(body[0].id, L.HOUSE_BODY_DEFAULT_ID);
   assert.ok(!body.some((o) => o.label === "Inter"), "Inter reads as not chosen in the house, so it isn't offered as a choice");
   assert.ok(L.isUnchosenBody("inter") && !L.isUnchosenBody("x"));
-  assert.equal(L.houseHeadingOptions(opts, "pixel")[0].label, "Pixelify Sans (house)");
-  assert.equal(L.houseBodyOptions(opts, "pixel")[0].label, "VT323 (house)", "pixel look: both house fonts are pixel");
+  assert.equal(L.houseHeadingOptions(opts, "pixel")[0].label, "VT323 (house)");
+  assert.equal(L.houseBodyOptions(opts, "pixel")[0].label, "Pixelify Sans (house)", "pixel look: both house fonts are pixel");
   assert.equal(L.houseBodyOptions(opts, "smooth")[0].label, "Atkinson Hyperlegible (house)");
   const look = read("src/house/settings/DisplayLook.jsx");
   assert.ok(look.includes("@/lib/houseLookWrites") && look.includes("usePixelLook"), "writes go through houseLookWrites / usePixelLook");
