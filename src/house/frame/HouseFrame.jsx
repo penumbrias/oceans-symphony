@@ -4,13 +4,18 @@
 // and the window is studio-sized (src/lib/houseSwitch.js); AppLayout imports
 // this file lazily, so with the switch off none of src/house is downloaded.
 //
-//   ┌ top bar: Home · area menus (NAV_AREAS) · Search · ⋯ ──────────────┐
+//   ┌ header: the sprite wave · logo = File · area menus · Search ───────┐
+//   ├ tool row: quick tools · page tools ··········· Do ─────────────────┤
 //   ├ open-page tabs ────────────────────────────────────────────────────┤
 //   │rail│ left panel │        the page (old room)       │ right dock     │
-//   │    │  (Browse)  │                                  │ Info Layers    │
-//   │    │            │                                  │ History Help   │
-//   ├ bottom dock (when a room provides one) ────────────────────────────┤
-//   └ status bar: ✎ · Saved · Synced · Next reminder · Example system ───┘
+//   │plac│  (Browse)  │                                  │ Info Layers    │
+//   │es  │            │                                  │ History Help   │
+//   └ status bar: Edit page · Saved · Synced · Next reminder · Example ──┘
+//
+// The Resprite format (owner, 2026-11-28: the same structure on every
+// screen): the phone frame's header, tool row, rail of places (Support on
+// it) and status bar, with the desktop's extras kept: the area menus, the
+// open-page tabs and the docks.
 //
 // Full studio (≥ 1024 effective px): everything. Compact (640–1023): the
 // rail, the left panel and the page; Info and the other dock tabs open as a
@@ -29,17 +34,17 @@
 // board) shows as it always did.
 
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Search, PanelLeft, PanelRight, SlidersHorizontal,
-  PlayCircle, Map as MapIcon, ShoppingCart, Boxes, LogOut, Eye, Compass,
+  PlayCircle, Map as MapIcon, ShoppingCart, Boxes, LogOut, Eye, Compass, LayoutGrid, Pencil,
 } from "lucide-react";
 import { useTerms } from "@/lib/useTerms";
 import { useAlterLabel } from "@/lib/useAlterLabel";
 import { useFrontPresence } from "@/lib/useFrontPresence";
 import { useBoardsOnScreen } from "@/lib/boardPresence";
-import { navAreaGroups } from "@/utils/navigationConfig";
+import { ALL_PAGES, navAreaGroups } from "@/utils/navigationConfig";
 import { openPageTour, openFullTour } from "@/lib/pageTutorials";
 import { openSystemSwitcher } from "@/components/systems/SystemSwitcherSheet";
 import { exitPreview } from "@/lib/previewMode";
@@ -47,12 +52,13 @@ import { retrySave } from "@/lib/localDb";
 import { clockOpts } from "@/lib/timeFormat";
 import { setHouseSwitch, useHouseSizeClass, announceSupportJump, isHouseHomeRoom, houseSupportRoom, houseTimelineRoom, housePlannerRoom, houseAltersRoom, houseWriteRoom, houseNotebookRoom, houseSettingsRoom, houseMapRoom, houseAnalyticsRoom, houseRemindersRoom, houseGroupsRoom, houseFriendsRoom, housePollsRoom } from "@/lib/houseSwitch";
 import { APP_VERSION } from "@/lib/appVersion";
-import { isSupportRoute } from "@/house/phone/phonePlaces";
+import { isSupportRoute, resolvePlaces, placeIsCurrent } from "@/house/phone/phonePlaces";
 import { lazyWhenOpen } from "@/lib/lazyWhenOpen";
 import { useHouseTokens } from "@/house/tokens/useHouseTokens";
 import { HouseScope } from "@/house/tokens/HouseRoot";
+import { oldRoomFontStyle } from "@/house/tokens/roles";
 import HouseSheets from "@/house/checkin/HouseSheets";
-import { Button, IconButton } from "@/house/kit/Button";
+import { Button } from "@/house/kit/Button";
 import { Sheet } from "@/house/kit/Sheet";
 import { ToastHost } from "@/house/kit/Toast";
 import { TreeView, RowText } from "@/house/kit/TreeList";
@@ -62,8 +68,11 @@ import DockResizer from "@/house/kit/frame/DockResizer";
 import AreaMenus from "@/house/kit/frame/AreaMenus";
 import HeaderWave from "@/house/kit/frame/HeaderWave";
 import {
-  PixelHeart, PixelSwitch, PixelCalendar, PixelPerson, PixelPen, PixelBubble, PixelPlus, PixelGrid, PixelGear, PixelSupport,
+  PixelHeart, PixelSwitch, PixelCalendar, PixelPerson, PixelPen, PixelBubble, PixelPlus, PixelGear, PixelSupport, PixelHome, PixelAlters, PixelTimeline,
 } from "@/house/tokens/PixelGlyphs";
+import { SPRITES, SpriteWave } from "@/house/kit/frame/Sprites";
+import { ToolRow, ToolButton, ToolSep, ToolPush, Rail, FileButton } from "@/house/kit/frame/RespriteChrome";
+import FileMenu from "@/house/frame/FileMenu";
 import DoSheet from "@/house/frame/DoSheet";
 import { QuickNoteSheet } from "@/components/v2/V2Frame";
 import { StatusBar, StatusItem, StatusLink, StatusButton, StatusSpacer } from "@/house/kit/frame/StatusBar";
@@ -98,7 +107,7 @@ const HouseFriends = React.lazy(() => import("@/house/friends/HouseFriends"));
 const HousePolls = React.lazy(() => import("@/house/polls/HousePolls"));
 const SetFrontSheet = lazyWhenOpen(() => import("@/components/fronting/SetFrontSheet"), (p) => p.open);
 
-const RAIL_REM = 3.5;
+const RAIL_REM = 2.75; // the rail is one 44 px tool wide (--house-target)
 const CANVAS_MIN = { full: 30, compact: 20 };
 const timeOf = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOpts() });
 const remPx = () => { try { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; } catch { return 16; } };
@@ -147,10 +156,11 @@ function useOpenTabState(here) {
   return [state, (fn) => setState((s) => write(fn(s)))];
 }
 
-// ── Top bar (board 01-Main): wave · logo + name · area menus · search ──
-function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen, searchOpen, setSearchOpen, waveOn }) {
+// ── Header: the sprite wave · logo = File · area menus · Search ──────
+function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen, searchOpen, setSearchOpen, wave, fileOpen, setFileOpen, fileMenu }) {
   const areasRef = useRef(null);
   const searchRef = useRef(null);
+  const fileRef = useRef(null);
   const needRef = useRef(0);
   const [collapsed, setCollapsed] = useState(size === "compact");
   // Area menus while they fit; one "Pages" button (the Browse panel) when
@@ -176,12 +186,17 @@ function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen,
 
   const mac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform || "");
   return (
-    <div className="hf-topbar">
-      {waveOn ? <HeaderWave /> : null}
-      <Link to="/" className="hf-home" aria-label={`${APP_NAME}: Home`} title="Home">
-        <img src="/logo.png" alt="" className="hf-logo" />
-        <span className="hf-appname house-label" aria-hidden="true">{APP_NAME}</span>
-      </Link>
+    <div className="hf-topbar" data-wave={wave}>
+      {wave === "sprite" ? <SpriteWave /> : wave === "smooth" ? <HeaderWave /> : null}
+      {/* The logo is the File menu: search everything, open recently, every page. */}
+      <span ref={fileRef} className="hf-file-anchor">
+        <FileButton label={`File: every page and search (${APP_NAME})`} expanded={fileOpen} onClick={() => setFileOpen((o) => !o)}>
+          {wave === "sprite" ? null : <img src="/logo.png" alt="" className="hf-logo" />}
+        </FileButton>
+      </span>
+      <KitPopover open={fileOpen} anchorRef={fileRef} onClose={() => setFileOpen(false)} label="File" className="hf-search-pop hf-file-pop">
+        {fileMenu}
+      </KitPopover>
       <div ref={areasRef} className="hf-areas" data-collapsed={collapsed || undefined}>
         {collapsed ? (
           <Button rank="quiet" icon={Compass} aria-expanded={pagesOpen} onClick={onPages}>Pages</Button>
@@ -225,7 +240,7 @@ function BrowsePanel({ groups, currentId }) {
 }
 
 // ── Status bar (board 01-Main): Saved · Synced · Next reminder · … · Look · version ──
-function FrameStatus({ size, look }) {
+function FrameStatus({ size, look, editTarget, editPage, pageTitle, glyph }) {
   const terms = useTerms();
   const health = useSaveHealth();
   const lastSync = useLastSync();
@@ -234,6 +249,8 @@ function FrameStatus({ size, look }) {
   const [retrying, setRetrying] = useState(false);
   return (
     <StatusBar label="Status" tall={!health.ok}>
+      <StatusButton icon={glyph("pencil", Pencil)} label={editTarget ? `Edit ${pageTitle}` : "Edit page"}
+        disabledReason={editTarget ? undefined : "This page has no layout to edit yet"} onClick={editPage}>Edit page</StatusButton>
       {health.ok
         ? <StatusItem>Saved</StatusItem>
         : (
@@ -349,7 +366,8 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
-  useEffect(() => { setSearchOpen(false); }, [here]);
+  const [fileOpen, setFileOpen] = useState(false);
+  useEffect(() => { setSearchOpen(false); setFileOpen(false); }, [here]);
   // Support one tap away over the OLD dialogs too (§14): the rail's Support
   // button sits above their scrim (frame.css), and arriving at Support
   // closes any still open the way their own close would, so a draft they
@@ -411,11 +429,22 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
   const dockBody = <DockPanels tab={right.tab} onTab={setTab} page={page} fresh={fresh} />;
   const limL = DOCK_LIMITS[size].left;
   const limR = DOCK_LIMITS[size].right;
-  const waveOn = !tokens?.paint?.tokens?.waveOff;
+  // ── Resprite chrome: Penumbra's sprites, or the classic icons ──
+  const waveOff = !!tokens?.paint?.tokens?.waveOff;
+  const wave = waveOff ? "off" : tokens?.paint?.tokens?.waveShape === "smooth" ? "smooth" : "sprite";
+  const classicIcons = tokens?.paint?.tokens?.icons === "classic";
+  const glyph = (sprite, fallback) => (classicIcons ? fallback : SPRITES[sprite]);
+  const PLACE_GLYPHS = { home: PixelHome, alters: PixelAlters, day: PixelTimeline, write: PixelPen, support: PixelSupport };
+  const PLACE_SPRITE = { home: "home", alters: "person", day: "chart", write: "pencil", support: "flower" };
+  const railPlaces = useMemo(() => resolvePlaces(null, ALL_PAGES, terms).filter((p) => !p.sheet), [terms]);
+  const fileMenu = (
+    <FileMenu groups={browseGroups} recent={[...tabs.tabs].reverse()} terms={terms} formatAlter={formatAlter} here={here}
+      onNavigate={() => setFileOpen(false)} autoFocus />
+  );
 
   return (
     <HouseSheets tokens={tokens} size={size}>
-    <div className="hf" data-house-frame="" data-size={size} data-home-room={homeRoom || undefined}>
+    <div className="hf" data-house-frame="" data-size={size} data-home-room={homeRoom || undefined} style={oldRoomFontStyle(tokens?.fonts)}>
       <HouseScope {...scope()} className="hf-skips">
         <a href="#main-content" className="hf-skip">Skip to the page</a>
       </HouseScope>
@@ -423,7 +452,27 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
 
       <HouseScope {...scope()} as="header" className="hf-top">
         <TopBar size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
-          onPages={toggleLeft} pagesOpen={leftDocked} searchOpen={searchOpen} setSearchOpen={setSearchOpen} waveOn={waveOn} />
+          onPages={toggleLeft} pagesOpen={leftDocked} searchOpen={searchOpen} setSearchOpen={setSearchOpen}
+          wave={wave} fileOpen={fileOpen} setFileOpen={setFileOpen} fileMenu={fileMenu} />
+        {/* The tool row (the Resprite format): the quick tools, then this
+            page's tools, then Do at the far end. */}
+        <ToolRow label="Quick tools">
+          <ToolButton icon={glyph("heart", PixelHeart)} label="Check in" onClick={checkIn} />
+          <ToolButton icon={glyph("swap", PixelSwitch)} label={`${terms.Switch}: ${signLabel}`} onClick={() => setFrontOpen(true)} className="hf-tool-front" />
+          <ToolButton icon={glyph("calendar", PixelCalendar)} label="Plan or to-do" onClick={() => navigate("/?action=quick-thing")} />
+          <ToolButton icon={glyph("play", PixelPerson)} label="Start an activity" onClick={() => navigate("/?action=start-activity")} />
+          <ToolButton icon={glyph("pencil", PixelPen)} label="Write" onClick={() => navigate("/journals?compose=1")} />
+          <ToolButton icon={glyph("list", PixelBubble)} label="Status or note" onClick={() => setNoteOpen(true)} />
+          <ToolSep />
+          <ToolButton icon={glyph("menu", PanelLeft)} label={leftDocked ? "Hide the pages panel" : "Show the pages panel"} pressed={leftDocked} onClick={toggleLeft} />
+          {ownDocks ? null : (
+            <ToolButton icon={PanelRight} label={(rightDocked || sheetOpen) ? "Hide the side panel" : "Show the side panel"} pressed={rightDocked || sheetOpen} onClick={toggleRight} />
+          )}
+          <ToolButton icon={PixelGear} label="Display options" onClick={displayOptions} />
+          <ToolButton icon={PlayCircle} label="Show me around this page" onClick={() => openPageTour(location.pathname)} />
+          <ToolPush />
+          <ToolButton icon={glyph("plus", PixelPlus)} label="Do: quick tools" expanded={doOpen} haspopup="dialog" onClick={() => setDoOpen(true)} />
+        </ToolRow>
         <OpenTabs tabs={tabList} current={tabs.active}
           onSelect={(t) => { setTabs((s) => selectTab(s, t.id)); if (t.path !== here) navigate(t.path); }}
           onClose={(t) => {
@@ -436,23 +485,20 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
       </HouseScope>
 
       <div className="hf-body">
-        {/* The rail (board 01-Main): QUICK tools, then PAGE tools. Support
-            stays one tap away here (building code §14). */}
-        <HouseScope {...scope()} as="nav" className="hf-rail" aria-label="Tools">
-          <span className="hf-rail-label house-label" aria-hidden="true">Quick</span>
-          <IconButton icon={PixelHeart} rank="primary" label="Check in" onClick={checkIn} />
-          <IconButton icon={PixelSwitch} label={`${terms.Switch}: ${signLabel}`} onClick={() => setFrontOpen(true)} />
-          <IconButton icon={PixelCalendar} label="Plan or to-do" onClick={() => navigate("/?action=quick-thing")} />
-          <IconButton icon={PixelPerson} label="Start an activity" onClick={() => navigate("/?action=start-activity")} />
-          <IconButton icon={PixelPen} label="Write" onClick={() => navigate("/journals?compose=1")} />
-          <IconButton icon={PixelBubble} label="Status or note" onClick={() => setNoteOpen(true)} />
-          <IconButton icon={PixelPlus} label="More quick tools" onClick={() => setDoOpen(true)} />
-          <IconButton icon={PixelSupport} label="Support" className="hf-rail-support" data-house-support="" onClick={() => navigate("/grounding")} />
-          <span className="hf-rail-gap" />
-          <span className="hf-rail-label house-label" aria-hidden="true">Page</span>
-          <IconButton icon={PixelGrid} label="Edit page" onClick={editPage}
-            disabledReason={editTarget ? undefined : "This page has no layout to edit yet"} />
-          <IconButton icon={PixelGear} label="Display options" onClick={displayOptions} />
+        {/* The rail (the Resprite format): the places, Support on it (one
+            tap away, building code §14), and Every page at the foot. */}
+        <HouseScope {...scope()} className="hf-rail">
+          <Rail label="Places">
+            {railPlaces.map((p) => (
+              <ToolButton key={p.id} icon={classicIcons ? (PLACE_GLYPHS[p.id] || p.icon) : SPRITES[PLACE_SPRITE[p.id]] || p.icon} label={p.full || p.name}
+                to={p.path} current={placeIsCurrent(p, location.pathname)}
+                className={p.id === "support" ? "hf-rail-support" : ""} />
+            ))}
+            <ToolPush />
+            <ToolSep />
+            <ToolButton icon={glyph("menu", LayoutGrid)} label="Every page" expanded={fileOpen} haspopup="dialog"
+              onClick={() => setFileOpen((o) => !o)} />
+          </Rail>
         </HouseScope>
 
         {leftDocked ? (
@@ -560,7 +606,7 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
       </div>
 
       <HouseScope {...scope()}>
-        <FrameStatus size={size} look={tokens?.look} />
+        <FrameStatus size={size} look={tokens?.look} editTarget={editTarget} editPage={editPage} pageTitle={page.title} glyph={glyph} />
       </HouseScope>
 
       {/* Compact studio (and a full studio too narrow to dock it): the

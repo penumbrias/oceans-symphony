@@ -264,7 +264,7 @@ html.a11y-reduce-motion [data-house] .hk-ph { animation: none; }
 /* ── Toast ───────────────────────────────────────────────────────── */
 /* Above everything but a sheet's own space: while a sheet is open the host
    moves it above the sheet's top edge, or holds it (Toast.jsx). */
-[data-house] .hk-toast-region { position: fixed; left: 0; right: 0; bottom: calc(var(--house-sheet-bottom, 0px) + var(--house-space-4)); display: flex; justify-content: center; padding: 0 var(--house-space-4); pointer-events: none; z-index: 300; }
+[data-house] .hk-toast-region { position: fixed; left: var(--house-sheet-left, 0px); right: 0; bottom: calc(var(--house-sheet-bottom, 0px) + var(--house-space-4)); display: flex; justify-content: center; padding: 0 var(--house-space-4); pointer-events: none; z-index: 300; }
 [data-house] .hk-toast-region--inline { position: static; padding: 0; justify-content: flex-start; }
 [data-house] .hk-toast-region { container-type: inline-size; }
 [data-house] .hk-toast-more { display: none; }
@@ -298,9 +298,9 @@ html.a11y-reduce-motion [data-house] .hk-ph { animation: none; }
 
 /* ── Sheets ──────────────────────────────────────────────────────── */
 /* The scrim stops where sheets stop: the bottom bar (and Support on it) stays one tap away. */
-[data-house] .hk-scrim { position: fixed; inset: 0 0 var(--house-sheet-bottom, 0px) 0; background: rgb(0 0 0 / 0.55); }
+[data-house] .hk-scrim { position: fixed; inset: 0 0 var(--house-sheet-bottom, 0px) var(--house-sheet-left, 0px); background: rgb(0 0 0 / 0.55); }
 [data-house] .hk-sheet {
-  position: fixed; left: 0; right: 0; bottom: var(--house-sheet-bottom, 0px);
+  position: fixed; left: var(--house-sheet-left, 0px); right: 0; bottom: var(--house-sheet-bottom, 0px);
   display: flex; flex-direction: column; min-height: 0;
   max-width: 48rem; margin: 0 auto;
   background: var(--house-panel); color: var(--house-text);

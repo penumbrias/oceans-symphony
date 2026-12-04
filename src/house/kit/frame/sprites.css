@@ -1,0 +1,31 @@
+/* Penumbra's sprites (Sprites.jsx). The icon strip is 30 icons × 2 rows;
+   the size comes from the box HouseIcon gives it. */
+.hk-sprite {
+  display: inline-block; width: 100%; height: 100%;
+  background-repeat: no-repeat;
+  background-size: 3000% 200%;
+  background-position: var(--hk-sprite-x, 0%) 0%;
+  image-rendering: pixelated;
+}
+/* The pressed frame: while pressed, current, on, or its menu is open. */
+:active > * > .hk-sprite,
+:active > .hk-sprite,
+[aria-current="page"] .hk-sprite,
+[aria-pressed="true"] .hk-sprite,
+[aria-expanded="true"] .hk-sprite,
+[data-current] .hk-sprite { background-position-y: 100%; }
+
+/* The wave: 18 px frames, drawn at twice their size (36 px high, on the pixel grid: px on purpose). */
+.hk-swave { position: absolute; inset: 0 0 auto 0; height: 36px; overflow: hidden; pointer-events: none; }
+.hk-swave-logo,
+.hk-swave-tile {
+  position: absolute; top: 0; height: 36px;
+  image-rendering: pixelated;
+  animation: hk-swave 3.6s steps(29) infinite;
+}
+.hk-swave-logo { left: 0; width: 138px; background-repeat: no-repeat; background-size: 138px 1044px; }
+.hk-swave-tile { left: 138px; right: 0; background-repeat: repeat-x; background-size: 58px 1044px; }
+@keyframes hk-swave { from { background-position-y: 0; } to { background-position-y: -1044px; } }
+@media (prefers-reduced-motion: reduce) { .hk-swave-logo, .hk-swave-tile { animation: none; } }
+html.a11y-reduce-motion .hk-swave-logo,
+html.a11y-reduce-motion .hk-swave-tile { animation: none; }

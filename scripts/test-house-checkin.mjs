@@ -37,7 +37,8 @@ const code = (p) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*
 test("placement: a phone sheet fills the screen down to the bottom zone, or to the keyboard", () => {
   const p = M.sheetPlacement("checkin", { phone: true });
   assert.equal(p.bottom, "var(--house-sheet-bottom, 0px)", "Support stays one tap away");
-  assert.equal(p.left, 0); assert.equal(p.right, 0); assert.equal(p.transform, "none");
+  assert.equal(p.left, "var(--house-sheet-left, 0px)", "right of the rail: Support on it stays one tap away"); assert.equal(p.right, 0); assert.equal(p.transform, "none");
+  assert.equal(M.sheetPlacement("who", { phone: true }).left, "var(--house-sheet-left, 0px)");
   const k = M.sheetPlacement("checkin", { phone: true, keyboard: 320.4 });
   assert.equal(k.bottom, "320px", "the keyboard never covers Save or the note");
   assert.equal(M.sheetPlacement("front", { phone: true }).top, 0, "board 47 draws its own header at the top");

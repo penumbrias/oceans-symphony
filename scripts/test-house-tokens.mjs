@@ -184,21 +184,26 @@ test("CSS vars: every role and the shape and fonts, nothing else", () => {
 });
 
 // ── fonts ───────────────────────────────────────────────────────────────
-test("fonts: two roles; the pixel font only as a label, values always the body font", () => {
+test("fonts: pixel labels over a pixel body font unless the person chose their own; values follow the body font", () => {
   const f = (device, row = {}, look = "pixel") => R.houseTokens(P.translatePaint(row, { device }), { look }).fonts;
   const none = f({});
-  assert.equal(none.body, R.HOUSE_BODY_FONT);
+  assert.equal(none.body, R.PIXEL_BODY_FONT, "pixel look, no own font: the pixel body font");
   assert.equal(none.label, R.PIXEL_LABEL_FONT);
   assert.equal(none.value, none.body);
   assert.equal(none.labelIsPixel, true);
   assert.equal(f({}, {}, "smooth").label, R.HOUSE_BODY_FONT, "smooth: labels in the body font");
+  assert.equal(f({}, {}, "smooth").body, R.HOUSE_BODY_FONT, "smooth: the house body font");
+  assert.equal(f({}, { ui_pixel: { type: "plain" } }).body, R.HOUSE_BODY_FONT, "plain type: the house body font");
+  assert.equal(f({ fontFamily: "Lora, serif" }).body, "Lora, serif", "an own font keeps the body");
+  assert.deepEqual(R.oldRoomFontStyle(none), { "--font-sans": R.PIXEL_BODY_FONT, fontFamily: R.PIXEL_BODY_FONT, "--font-display": R.PIXEL_LABEL_FONT }, "old rooms get the same pair");
+  assert.equal(R.oldRoomFontStyle(f({ fontFamily: "Lora, serif" })), undefined, "an own font is left alone");
   assert.equal(f({}, { ui_pixel: { type: "plain" } }).label, R.HOUSE_BODY_FONT, "pixel with plain type");
   const dys = f({ fontFamily: "OpenDyslexic, 'Atkinson Hyperlegible', sans-serif" });
   assert.equal(dys.label, dys.body, "an easy-read body font takes the pixel font out (R2)");
   assert.equal(f({ fontFamily: "opendyslexic" }).labelIsPixel, false, "legacy key too");
   assert.equal(f({ fontFamily: "Lora, serif" }).label, R.PIXEL_LABEL_FONT, "another body font keeps pixel labels");
   assert.equal(f({ headingFont: "Lora, serif" }).label, "Lora, serif", "the person's heading font wins");
-  assert.equal(f({ fontFamily: "inter" }).body, R.HOUSE_BODY_FONT, "Inter is the unchosen default (decision 3)");
+  assert.equal(f({ fontFamily: "inter" }).body, R.PIXEL_BODY_FONT, "Inter is the unchosen default (decision 3)");
 });
 
 // ── the guard ───────────────────────────────────────────────────────────
@@ -236,6 +241,37 @@ test("guard: !important, x as a tick, retired verbs, the pixel font", () => {
   assert.deepEqual(hits("src/house/tokens/roles.js", "const F = \"'Pixelify Sans'\";"), []);
   assert.deepEqual(hits("src/house/a.jsx", "<button>x</button> // house-ok: test"), []);
   assert.deepEqual(hits("src/house/a.css", "/* no !important here */"), []);
+});
+test("house themes: Resprite cream is the default, Night stays a theme, other themes keep the mode", () => {
+  const H = { houseDefault: P.HOUSE_DEFAULT_THEME };
+  assert.equal(P.HOUSE_DEFAULT_THEME, "resprite");
+  // Never picked a theme (the old house always saves themeMode "dark"): cream.
+  const fresh = P.translatePaint({}, { ...H, device: { themeMode: "dark" } });
+  assert.equal(fresh.tokens.variant, "light", "the cream is drawn light whatever the old mode says");
+  assert.equal(fresh.tokens.swatches.panel, "#EFE9C8", "cream panels");
+  assert.equal(fresh.tokens.swatches.deep, "#5B9CE4", "the sky floor");
+  assert.equal(fresh.tokens.swatches.wave, "#5B9CE4", "the cream's wave is its sky");
+  assert.equal(R.houseTokens(fresh, { look: "pixel" }).roles.sunken, "#FBF7E4", "fields are a paler cream");
+  assert.equal(R.houseTokens(fresh, { look: "pixel" }).roles.well, "#FBF7E4", "wells too, not the sky");
+  assert.deepEqual(R.houseTokens(fresh, { look: "pixel" }).failures, []);
+  // Picked Night: dark, the desktop's palette.
+  const night = P.translatePaint({}, { ...H, device: { selectedTheme: "pixel", themeMode: "light" } });
+  assert.equal(night.tokens.variant, "dark");
+  assert.equal(night.tokens.swatches.panel, "#26293E");
+  assert.equal(night.tokens.swatches.wave, "#6D73B0", "Night keeps its periwinkle wave");
+  assert.equal(R.houseTokens(night, { look: "pixel" }).roles.well, R.houseTokens(night, { look: "pixel" }).roles.page, "other themes: wells are the floor, as before");
+  // Picked another theme: the old mode still decides.
+  assert.equal(P.translatePaint({}, { ...H, device: { selectedTheme: "ocean", themeMode: "dark" } }).tokens.variant, "dark");
+  assert.equal(P.translatePaint({}, { ...H, device: { selectedTheme: "ocean", themeMode: "light" } }).tokens.variant, "light");
+  // Own colours: the mode decides, and no house theme is "showing".
+  const own = { customColors: { light: { bg: "#ffffff" }, dark: { bg: "#000000" } }, themeMode: "dark" };
+  assert.equal(P.translatePaint({}, { ...H, device: own }).tokens.variant, "dark");
+  assert.equal(P.houseThemeShowing(own), null);
+  assert.equal(P.houseThemeShowing({ themeMode: "dark" }), "resprite");
+  assert.equal(P.houseThemeShowing({ selectedTheme: "pixel" }), "pixel");
+  assert.equal(P.houseThemeShowing({ selectedTheme: "ocean" }), null);
+  // Outside the house (no houseDefault), the resprite preset obeys the mode.
+  assert.equal(P.translatePaint({}, { device: { selectedTheme: "resprite", themeMode: "dark" } }).tokens.variant, "dark");
 });
 test("guard: the new house is clean today", () => {
   const { files, findings } = G.runHouseGuard();

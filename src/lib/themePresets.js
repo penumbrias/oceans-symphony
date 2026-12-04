@@ -195,6 +195,14 @@ export const CUSTOM_PRESETS = {
     light: { bg: '#E3E8F1', surface: '#F1F4F9', primary: '#A8692B', secondary: '#D2D9E7', accent: '#565D86', muted: '#B8C0D6', 'text-primary': '#1A1C2B', 'text-secondary': '#3B405D' },
     dark: { bg: '#1C1F31', surface: '#26293E', primary: '#E8A65D', secondary: '#343853', accent: '#6D73B0', muted: '#454B6C', 'text-primary': '#E7EAF6', 'text-secondary': '#C4CAE3' }
   },
+  // The Resprite look's cream (owner, 2026-11-28): cream chrome on a sky
+  // floor, deep-sea ink, navy for actions, gold beside it. One palette: the
+  // house draws it light whatever the old light/dark mode says. Its dark
+  // half is the Night look, so an old-house dark mode still reads.
+  resprite: {
+    light: { bg: '#5B9CE4', surface: '#EFE9C8', primary: '#13385A', secondary: '#FFFBE6', accent: '#F6C358', muted: '#D8CFA6', 'text-primary': '#092236', 'text-secondary': '#3C5168' },
+    dark: { bg: '#1C1F31', surface: '#26293E', primary: '#E8A65D', secondary: '#343853', accent: '#6D73B0', muted: '#454B6C', 'text-primary': '#E7EAF6', 'text-secondary': '#C4CAE3' }
+  },
   antiquePeach: { 
     light: { bg: '#FFE8D1', surface: '#FFE8D1', primary: '#F4A460', secondary: '#FFE8D1', accent: '#D2691E', muted: '#DEB887', 'text-primary': '#5C4033', 'text-secondary': '#8B6F47' },
     dark: { bg: '#3E2723', surface: '#5D4037', primary: '#FF8C42', secondary: '#4E342E', accent: '#FF6F00', muted: '#795548', 'text-primary': '#EFEBE9', 'text-secondary': '#BCAAA4' }

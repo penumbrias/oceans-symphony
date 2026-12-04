@@ -256,6 +256,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
 
     // ─── HOME ───────────────────────────────────────────────────────────────
     s("dashboard", {
+      emoji: "🌊", title: "The logo is the File menu",
+      body: `In the new house on a phone, tap the logo in the wave header for every page and Search everything. Your pages run down the left, with Support always there, and Edit page sits at the bottom left.`,
+      route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
+    }),
+    s("dashboard", {
       emoji: "📥", title: "Notifications inbox",
       body: `The 📥 inbox in the header holds @ mentions, messages and reminders that have fired. A dot means something's unread. Tap a notification to jump straight to it.`,
       route: "/", look: `the 📥 inbox icon in the top-right of the header`,
@@ -1486,7 +1491,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("settings", {
       emoji: "🎨", title: "The look, on one tab",
-      body: `Look holds the house's paint: tap any colour square to change it, pick heading and body fonts, set the border, bevel and corners, the header wave and how big Penumblob is. Each ${t.alter} keeps their own colour.`,
+      body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges, the header wave and Penumblob's size. Each ${t.alter} keeps their own colour.`,
       route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look tab`,
     }),
     s("settings", {

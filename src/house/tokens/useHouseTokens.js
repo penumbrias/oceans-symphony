@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { pickPrimarySystemSettings } from "@/lib/systemSettingsSingleton";
-import { translatePaint, readDevicePaint } from "@/house/paint/translate";
+import { translatePaint, readDevicePaint, HOUSE_DEFAULT_THEME } from "@/house/paint/translate";
 import { houseTokens, houseLookFromRow } from "@/house/tokens/roles";
 
 // Fired (on window) after a same-tab change to the look prefs in localStorage.
@@ -67,9 +67,9 @@ export function useHouseTokens() {
   }, []);
 
   return useMemo(() => {
-    // The house's defaults are the approved mockups' (pixel look, the pixel
-    // palette, Atkinson under Pixelify labels); the person's own picks win.
-    const paint = translatePaint(row, { device: env.device, houseDefault: "pixel" });
+    // The house's defaults: the pixel look, the Resprite cream palette and
+    // Pixelify Sans under VT323 labels; the person's own picks win.
+    const paint = translatePaint(row, { device: env.device, houseDefault: HOUSE_DEFAULT_THEME });
     const tokens = houseTokens(paint, { look: houseLookFromRow(row), highContrast: env.highContrast });
     return { paint, ...tokens };
   }, [row, env]);

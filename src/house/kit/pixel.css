@@ -107,7 +107,7 @@
 /* ── Fields: sunken ──────────────────────────────────────────────── */
 [data-house][data-house-look="pixel"] .hk-input,
 [data-house][data-house-look="pixel"] .hk-inputwrap {
-  border: 0; border-radius: var(--house-px-corner, 0); background: var(--house-page); box-shadow: var(--house-px-sink);
+  border: 0; border-radius: var(--house-px-corner, 0); background: var(--house-well); box-shadow: var(--house-px-sink);
 }
 
 /* ── Menus and popovers ──────────────────────────────────────────── */

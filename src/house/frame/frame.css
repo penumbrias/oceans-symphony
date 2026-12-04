@@ -41,15 +41,31 @@
   background: var(--house-panel); border-bottom: var(--house-px-line, 1px) solid var(--house-outline);
   overflow: hidden;
 }
-[data-house] .hf-topbar > :not(.hk-wave) { position: relative; z-index: 1; }
-[data-house] .hf-home { width: auto; gap: var(--house-space-2); padding-right: var(--house-space-2); color: var(--house-text); text-decoration: none; }
-[data-house] .hf-appname { font-size: var(--house-text-md); white-space: nowrap; }
-[data-house][data-house-size="compact"] .hf-appname { display: none; }
-[data-house] .hf-home {
-  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  height: var(--house-target); border-radius: var(--house-corner-sm);
+[data-house] .hf-topbar > :not(.hk-wave):not(.hk-swave) { position: relative; z-index: 1; }
+[data-house] .hf-topbar > .hk-swave { position: absolute; left: 0; right: 0; z-index: 0; }
+[data-house] .hf-file-anchor { display: flex; flex: 0 0 auto; align-self: stretch; }
+[data-house] .hf-logo { width: 1.75rem; height: 1.75rem; object-fit: contain; image-rendering: pixelated; }
+[data-house] .hf-file-pop { width: min(26rem, calc(100vw - 2rem)); max-width: min(26rem, calc(100vw - 2rem)); }
+
+/* The Resprite header (owner, 2026-11-28): the sprite wave across the
+   whole bar, the logo as the File button, the words and buttons over the
+   art in its own deep navy and cream, as on the phone. */
+[data-house] .hf-topbar[data-wave="sprite"] {
+  --hf-art-deep: #092236; --hf-art-cream: #EFE9C8;
+  min-height: var(--house-target); padding: 0 var(--house-space-2) 0 0;
+  background: var(--hf-art-deep); color: var(--hf-art-cream);
+  border-bottom: 1px solid var(--house-outline);
 }
-[data-house] .hf-logo { width: 1.75rem; height: 1.75rem; object-fit: contain; }
+[data-house] .hf-topbar[data-wave="sprite"] .hk-area-name,
+[data-house] .hf-topbar[data-wave="sprite"] .hk-area-caret { color: var(--hf-art-cream); text-shadow: 1px 1px 0 var(--hf-art-deep); }
+[data-house] .hf-topbar[data-wave="sprite"] .hk-area[data-open],
+[data-house] .hf-topbar[data-wave="sprite"] .hk-area:hover { background: rgb(9 34 54 / 0.8); box-shadow: 0 0 0 1px var(--hf-art-cream); }
+[data-house][data-house-look] .hf-topbar[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary) {
+  background: rgb(9 34 54 / 0.55); color: var(--hf-art-cream);
+  border-color: var(--hf-art-deep); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.15);
+}
+[data-house][data-house-look] .hf-topbar[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary):hover { background: rgb(9 34 54 / 0.8); }
+[data-house][data-house-look] .hf-topbar[data-wave="sprite"] .hf-kbd { color: var(--hf-art-cream); border-color: rgb(239 233 200 / 0.5); }
 [data-house] .hf-areas {
   display: flex; align-items: center; gap: var(--house-space-1);
   flex: 1 1 auto; min-width: 0; overflow: hidden;
@@ -57,7 +73,7 @@
 [data-house] .hf-areas > * { flex: 0 0 auto; }
 [data-house] .hf-search-btn { flex: 0 0 auto; }
 [data-house][data-house-look="pixel"] .hf-search-btn:not(.hk-btn--quiet) {
-  background: var(--house-page); box-shadow: var(--house-px-sink); border-color: var(--house-outline);
+  background: var(--house-well); box-shadow: var(--house-px-sink); border-color: var(--house-outline);
   min-width: 13rem; justify-content: space-between;
 }
 [data-house] .hf-kbd {
@@ -73,22 +89,9 @@
 
 /* ── Body: rail · left panel · page · right dock ─────────────────── */
 [data-house-frame] .hf-body { display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
-/* Board 01-Main's rail: QUICK tools, then PAGE tools, bevelled. */
-[data-house].hf-rail {
-  display: flex; flex-direction: column; align-items: center; gap: var(--house-space-2);
-  flex: 0 0 3.5rem; width: 3.5rem; padding: var(--house-space-2) 0;
-  background: var(--house-panel);
-  border-right: var(--house-px-line, 1px) solid var(--house-outline);
-  overflow-y: auto; overflow-x: hidden;
-}
-[data-house] .hf-rail-label { color: var(--house-muted); font-size: var(--house-text-xs); letter-spacing: 0.04em; text-transform: uppercase; }
-[data-house][data-house-look="pixel"] .hf-rail .hk-iconbtn {
-  width: 2.5rem; height: 2.5rem; min-height: 2.5rem;
-  border: var(--house-px-line, 1px) solid var(--house-outline); border-radius: 0;
-  background: var(--house-title); box-shadow: var(--house-px-btn);
-}
-[data-house][data-house-look="pixel"] .hf-rail .hk-iconbtn.hk-btn--primary { background: var(--house-accent); color: var(--house-on-accent); box-shadow: var(--house-px-on); }
-[data-house] .hf-rail-gap { flex: 1 1 auto; }
+/* The rail (the Resprite format): the places down the left, one 44 px
+   tool wide (RespriteChrome's Rail draws it). */
+[data-house].hf-rail { display: flex; flex: 0 0 auto; min-height: 0; }
 [data-house].hf-left,
 [data-house].hf-right {
   display: flex; flex: 0 0 auto; min-height: 0; min-width: 0;
