@@ -20,9 +20,10 @@ import { CONTRAST } from "@/house/tokens/scales";
 // and heading font of the pixel look.
 export const PIXEL_LABEL_FONT = "'Pixelify Sans', 'Atkinson Hyperlegible', sans-serif";
 // The pixel look's body font (owner, 2026-11-28: "distinct header and body
-// fonts, but both a pixel style"): DotGothic16, roomy and clear in long
-// text and numbers, under the Pixelify labels.
-export const PIXEL_BODY_FONT = "'DotGothic16', 'Atkinson Hyperlegible', sans-serif";
+// fonts, but both a pixel style"; 2026-12-03: "lets go VT323 as the
+// default"): VT323 under the Pixelify labels. Onboarding will let people
+// pick their own app fonts.
+export const PIXEL_BODY_FONT = "'VT323', 'Atkinson Hyperlegible', monospace";
 // The house's body font when the person hasn't chosen one (decision 3). The
 // approved mockups (board 01-Main, 08-Phone) set body text in Atkinson
 // Hyperlegible under Pixelify labels, so that pair is the house default.

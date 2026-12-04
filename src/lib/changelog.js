@@ -18,7 +18,14 @@
 
 export const CHANGELOG = [
   {
+    date: "December 4, 2026",
+    changes: [
+      { type: "improve", text: "New house: page text now uses the VT323 pixel font under the Pixelify headings. A font you picked yourself still wins." },
+    ],
+  },
+  {
     date: "November 28, 2026",
+    version: "0.401.1",
     changes: [
       { type: "improve", text: "New house: page text now uses a pixel font too (DotGothic16 under the Pixelify headings). A font you picked yourself still wins." },
       { type: "feature", text: "New house on a computer: the same Resprite layout as the phone, with the wave header, the logo as the File menu, a row of quick tools and your pages down the left." },

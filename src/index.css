@@ -46,8 +46,8 @@
 @import '@fontsource/pixelify-sans/latin-600.css';
 @import '@fontsource/pixelify-sans/latin-ext-600.css';
 /* The house's pixel body font (owner, 2026-11-28: headings and body both pixel). */
-@import '@fontsource/dotgothic16/latin-400.css';
-@import '@fontsource/dotgothic16/latin-ext-400.css';
+@import '@fontsource/vt323/latin-400.css';
+@import '@fontsource/vt323/latin-ext-400.css';
 /* The pixel look (src/lib/uiLook.js). */
 @import './styles/pixel-look.css';
 

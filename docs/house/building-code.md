@@ -151,7 +151,7 @@ One bar for every mode: layout editing, map Move/Place, and selection.
 
 ### Type: six steps, two roles
 
-> **Changed 2026-11-28 (Penumbra: "distinct header and body fonts but both a pixel style").** In the pixel look the two roles are both pixel fonts: labels and headings in Pixelify Sans, and body text and values in DotGothic16 (`PIXEL_BODY_FONT` in `src/house/tokens/roles.js`). The old rooms inside the frame get the same pair (`oldRoomFontStyle`). A font the person chose, easy-read mode and the plain type keep their own fonts, and the smooth look keeps Atkinson Hyperlegible.
+> **Changed 2026-11-28 (Penumbra: "distinct header and body fonts but both a pixel style").** In the pixel look the two roles are both pixel fonts: labels and headings in Pixelify Sans, and body text and values in VT323 (2026-12-03, Penumbra's pick; `PIXEL_BODY_FONT` in `src/house/tokens/roles.js`). The old rooms inside the frame get the same pair (`oldRoomFontStyle`). A font the person chose, easy-read mode and the plain type keep their own fonts, and the smooth look keeps Atkinson Hyperlegible.
 
 | Token | rem | px | Line height | Use | Role |
 |---|---|---|---|---|---|

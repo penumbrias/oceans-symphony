@@ -68,7 +68,7 @@ export function useHouseTokens() {
 
   return useMemo(() => {
     // The house's defaults: the pixel look, the Resprite cream palette and
-    // DotGothic16 under Pixelify labels; the person's own picks win.
+    // VT323 under Pixelify labels; the person's own picks win.
     const paint = translatePaint(row, { device: env.device, houseDefault: HOUSE_DEFAULT_THEME });
     const tokens = houseTokens(paint, { look: houseLookFromRow(row), highContrast: env.highContrast });
     return { paint, ...tokens };
