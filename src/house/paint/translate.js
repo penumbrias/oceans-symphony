@@ -128,7 +128,10 @@ export function readDevicePaint(getItem, { isDarkOS = true } = {}) {
 // The house draws its own themes in the variant they were made for, so the
 // old light/dark mode (always saved, "dark" by default) can't turn the
 // cream dark. Any other theme or the person's own colours keep the mode.
-export const HOUSE_DEFAULT_THEME = "resprite";
+// Night is the house default (owner, 2026-12-06: "the night theme should
+// be the default colorway"; the Resprite format is the layout, not its
+// colours). The cream stays a theme to pick.
+export const HOUSE_DEFAULT_THEME = "pixel";
 export const HOUSE_THEMES = Object.freeze([
   { id: "resprite", label: "Resprite", variant: "light" },
   { id: "pixel", label: "Night", variant: "dark" },

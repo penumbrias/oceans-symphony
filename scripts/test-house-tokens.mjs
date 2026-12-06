@@ -242,18 +242,25 @@ test("guard: !important, x as a tick, retired verbs, the pixel font", () => {
   assert.deepEqual(hits("src/house/a.jsx", "<button>x</button> // house-ok: test"), []);
   assert.deepEqual(hits("src/house/a.css", "/* no !important here */"), []);
 });
-test("house themes: Resprite cream is the default, Night stays a theme, other themes keep the mode", () => {
+test("house themes: Night is the default, Resprite cream stays a theme, other themes keep the mode", () => {
   const H = { houseDefault: P.HOUSE_DEFAULT_THEME };
-  assert.equal(P.HOUSE_DEFAULT_THEME, "resprite");
-  // Never picked a theme (the old house always saves themeMode "dark"): cream.
-  const fresh = P.translatePaint({}, { ...H, device: { themeMode: "dark" } });
-  assert.equal(fresh.tokens.variant, "light", "the cream is drawn light whatever the old mode says");
-  assert.equal(fresh.tokens.swatches.panel, "#EFE9C8", "cream panels");
-  assert.equal(fresh.tokens.swatches.deep, "#5B9CE4", "the sky floor");
-  assert.equal(fresh.tokens.swatches.wave, "#5B9CE4", "the cream's wave is its sky");
-  assert.equal(R.houseTokens(fresh, { look: "pixel" }).roles.sunken, "#FBF7E4", "fields are a paler cream");
-  assert.equal(R.houseTokens(fresh, { look: "pixel" }).roles.well, "#FBF7E4", "wells too, not the sky");
-  assert.deepEqual(R.houseTokens(fresh, { look: "pixel" }).failures, []);
+  assert.equal(P.HOUSE_DEFAULT_THEME, "pixel");
+  // Never picked a theme (the old house always saves themeMode "dark", or "light"): Night, drawn dark.
+  for (const themeMode of ["dark", "light"]) {
+    const fresh = P.translatePaint({}, { ...H, device: { themeMode } });
+    assert.equal(fresh.tokens.variant, "dark", `Night is drawn dark whatever the old mode says (${themeMode})`);
+    assert.equal(fresh.tokens.swatches.panel, "#26293E");
+    assert.equal(fresh.tokens.swatches.wave, "#6D73B0");
+    assert.deepEqual(R.houseTokens(fresh, { look: "pixel" }).failures, []);
+  }
+  // Picked the cream: light, sky floor, cream wells.
+  const cream = P.translatePaint({}, { ...H, device: { selectedTheme: "resprite", themeMode: "dark" } });
+  assert.equal(cream.tokens.variant, "light", "the cream is drawn light whatever the old mode says");
+  assert.equal(cream.tokens.swatches.panel, "#EFE9C8", "cream panels");
+  assert.equal(cream.tokens.swatches.deep, "#5B9CE4", "the sky floor");
+  assert.equal(cream.tokens.swatches.wave, "#5B9CE4", "the cream's wave is its sky");
+  assert.equal(R.houseTokens(cream, { look: "pixel" }).roles.well, "#FBF7E4", "wells are a paler cream, not the sky");
+  assert.deepEqual(R.houseTokens(cream, { look: "pixel" }).failures, []);
   // Picked Night: dark, the desktop's palette.
   const night = P.translatePaint({}, { ...H, device: { selectedTheme: "pixel", themeMode: "light" } });
   assert.equal(night.tokens.variant, "dark");
@@ -267,7 +274,7 @@ test("house themes: Resprite cream is the default, Night stays a theme, other th
   const own = { customColors: { light: { bg: "#ffffff" }, dark: { bg: "#000000" } }, themeMode: "dark" };
   assert.equal(P.translatePaint({}, { ...H, device: own }).tokens.variant, "dark");
   assert.equal(P.houseThemeShowing(own), null);
-  assert.equal(P.houseThemeShowing({ themeMode: "dark" }), "resprite");
+  assert.equal(P.houseThemeShowing({ themeMode: "dark" }), "pixel");
   assert.equal(P.houseThemeShowing({ selectedTheme: "pixel" }), "pixel");
   assert.equal(P.houseThemeShowing({ selectedTheme: "ocean" }), null);
   // Outside the house (no houseDefault), the resprite preset obeys the mode.

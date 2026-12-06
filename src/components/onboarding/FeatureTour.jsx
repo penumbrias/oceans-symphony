@@ -261,6 +261,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
     }),
     s("dashboard", {
+      emoji: "🏠", title: "Switch houses in one tap",
+      body: `To try the new house, open the ⚙ menu at the top right and choose "Try the new house". To go back, choose "Use the old house" in the new house's ⋯ or More menu. Only this device changes.`,
+      route: "/", target: ["header-page-menu", "house-file"], look: `the ⚙ menu at the top right`,
+    }),
+    s("dashboard", {
       emoji: "📥", title: "Notifications inbox",
       body: `The 📥 inbox in the header holds @ mentions, messages and reminders that have fired. A dot means something's unread. Tap a notification to jump straight to it.`,
       route: "/", look: `the 📥 inbox icon in the top-right of the header`,

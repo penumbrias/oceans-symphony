@@ -18,7 +18,15 @@
 
 export const CHANGELOG = [
   {
+    date: "December 6, 2026",
+    changes: [
+      { type: "improve", text: "New house: Night is now the default colours; the Resprite cream stays a theme you can pick." },
+      { type: "feature", text: "\"Try the new house\" is now in the ⚙ menu, so switching in and out takes one tap." },
+    ],
+  },
+  {
     date: "December 4, 2026",
+    version: "0.401.3",
     changes: [
       { type: "improve", text: "New house: headings now use the VT323 pixel font and page text uses Pixelify. A font you picked yourself still wins." },
     ],

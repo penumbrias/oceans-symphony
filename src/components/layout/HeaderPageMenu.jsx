@@ -1,6 +1,7 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Settings, LayoutGrid, SlidersHorizontal, Users, Activity, Cog, Pencil, Sparkles, ClipboardList, RotateCcw, RefreshCw, Usb, Palette, Compass, Download } from "lucide-react";
+import { Settings, LayoutGrid, SlidersHorizontal, Users, Activity, Cog, Pencil, Sparkles, ClipboardList, RotateCcw, RefreshCw, Usb, Palette, Compass, Download, Home as HomeIcon } from "lucide-react";
+import { setHouseSwitch } from "@/lib/houseSwitch";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSyncAdapter } from "@/lib/syncAdapters";
@@ -246,6 +247,7 @@ export default function HeaderPageMenu({ className, v2Options = null, label = nu
       <DropdownMenuTrigger asChild>
         <button
           aria-label="Settings & page options"
+          data-tour="header-page-menu"
           className={cn(
             "flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl transition-colors",
             label && "gap-2 px-3 text-sm font-medium",
@@ -287,6 +289,13 @@ export default function HeaderPageMenu({ className, v2Options = null, label = nu
             {syncing ? "Syncing…" : "Sync with another device"}
           </DropdownMenuItem>
         )}
+        {/* One tap into the new house (owner, 2026-12-06: testing it meant
+            going to Settings every time). The way back is "Use the old
+            house" in the new house's own menus. */}
+        <DropdownMenuItem onSelect={() => setHouseSwitch(true)} className="gap-2 cursor-pointer">
+          <HomeIcon className="w-4 h-4" />
+          Try the new house
+        </DropdownMenuItem>
         {isDesktop() && (
           <DropdownMenuItem
             onSelect={() => { checkForDesktopUpdateFromMenu().catch(() => toast.error("Couldn't check for updates.")); }}

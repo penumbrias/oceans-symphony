@@ -206,7 +206,7 @@ export function ThemeProvider({ children }) {
     // pick. The matchMedia listener mounted up in the init effect keeps
     // isDarkOS fresh, so this re-runs whenever the OS flips.
     const neverPicked = localStorage.getItem('symphony_selectedTheme') === null;
-    const shownTheme = houseOn && !customColors && neverPicked ? 'resprite' : selectedTheme;
+    const shownTheme = houseOn && !customColors && neverPicked ? 'pixel' : selectedTheme; // the house default: Night (2026-12-06)
     const houseDark = houseOn && !customColors ? HOUSE_THEME_VARIANT_OLD[shownTheme] : undefined;
     const isDark = typeof houseDark === 'boolean'
       ? houseDark
