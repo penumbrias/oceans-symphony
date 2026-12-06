@@ -18,7 +18,14 @@
 
 export const CHANGELOG = [
   {
+    date: "December 6, 2026",
+    changes: [
+      { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
+    ],
+  },
+  {
     date: "November 22, 2026",
+    version: "0.376.4",
     changes: [
       { type: "fix", text: "Desktop app: backups saved with \"Save to device\" no longer come out as an empty 0-byte file." },
     ],
