@@ -18,7 +18,14 @@
 
 export const CHANGELOG = [
   {
+    date: "December 6, 2026",
+    changes: [
+      { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
+    ],
+  },
+  {
     date: "November 12, 2026",
+    version: "0.371.1",
     changes: [
       { type: "fix", text: "Friends: making a Friends profile in the iPhone and iPad app no longer fails with \"Load failed\"." },
       { type: "feature", text: "Setup's \"Who's here?\" step is now a quick list: type or paste several names at once, or give someone just a colour or an emoji." },
