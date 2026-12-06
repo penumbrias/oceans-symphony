@@ -22,6 +22,7 @@ export const CHANGELOG = [
     changes: [
       { type: "improve", text: "New house: Night is now the default colours; the Resprite cream stays a theme you can pick." },
       { type: "feature", text: "\"Try the new house\" is now in the ⚙ menu, so switching in and out takes one tap." },
+      { type: "improve", text: "New house: brighter sprite icons and a night-blue header wave." },
     ],
   },
   {
