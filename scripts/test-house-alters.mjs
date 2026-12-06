@@ -309,8 +309,8 @@ test("the room writes only through the write paths", () => {
 
 test("the phone docks the profile's bar in its bottom zone, above its own bar", () => {
   const f = read("src/house/phone/HousePhoneFrame.jsx");
-  const at = f.indexOf("<AttentionLine"); const bar = f.indexOf("roomTools.bar}"); const phoneBar = f.indexOf("<PhoneBar");
-  assert.ok(at > 0 && bar > at && phoneBar > bar, "attention line, then the room's bar, then the frame's bar");
+  const at = f.indexOf("<AttentionLine"); const bar = f.indexOf("roomTools.bar}"); const phoneBar = f.indexOf("<StatusBar");
+  assert.ok(at > 0 && bar > at && phoneBar > bar, "attention line, then the room's bar, then the frame's status bar");
   const p = read("src/house/alters/HouseAlterProfile.jsx");
   assert.ok(/items: menuItems, bar \}/.test(p), "the profile hands its bar to the frame");
   assert.ok(!/position: sticky/.test(read("src/house/alters/alters.css").split("\n").filter((l) => l.includes("hal-pf-bar")).join("\n")), "the bar is not sticky inside the page");

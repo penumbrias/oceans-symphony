@@ -2,6 +2,15 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { recordPresetRemoved, clearPresetRemoved } from '@/lib/presetSync';
 import { onColorVars } from "@/lib/contrast";
 import { ALL_PRESETS, THEME_PRESETS } from "@/lib/themePresets";
+import { useHouseSwitch } from "@/lib/houseSwitch";
+
+// With "Try the new house" on, the old pieces still inside it paint like
+// the house (owner, 2026-11-28): no theme ever picked shows the Resprite
+// cream, and the house's own themes keep the variant they were made for
+// (Resprite light, Night dark) whatever the saved light/dark mode says.
+// Mirrors HOUSE_THEMES in src/house/paint/translate.js (kept out of the
+// main bundle). Reads only; nothing is written.
+const HOUSE_THEME_VARIANT_OLD = { resprite: false, pixel: true }; // isDark
 
 
 // A corrupt value in one of the theme keys used to throw inside the
@@ -121,6 +130,7 @@ export function ThemeProvider({ children }) {
   const [alterThemeLinks, setAlterThemeLinks] = useState({}); // { alterId: presetName }
   const [mounted, setMounted] = useState(false);
   const [isDarkOS, setIsDarkOS] = useState(false);
+  const houseOn = useHouseSwitch();
 
   useEffect(() => {
     const saved = localStorage.getItem('symphony_themeMode');
@@ -195,7 +205,12 @@ export function ThemeProvider({ children }) {
     // 'light' or 'dark' mode, ignore the OS entirely and honour the user
     // pick. The matchMedia listener mounted up in the init effect keeps
     // isDarkOS fresh, so this re-runs whenever the OS flips.
-    const isDark = themeMode === 'dark' || (themeMode === 'system' && isDarkOS);
+    const neverPicked = localStorage.getItem('symphony_selectedTheme') === null;
+    const shownTheme = houseOn && !customColors && neverPicked ? 'pixel' : selectedTheme; // the house default: Night (2026-12-06)
+    const houseDark = houseOn && !customColors ? HOUSE_THEME_VARIANT_OLD[shownTheme] : undefined;
+    const isDark = typeof houseDark === 'boolean'
+      ? houseDark
+      : themeMode === 'dark' || (themeMode === 'system' && isDarkOS);
     document.documentElement.classList.toggle('dark', isDark);
 
     // Tell the browser explicitly which colour scheme this page handles.
@@ -206,13 +221,13 @@ export function ThemeProvider({ children }) {
     // for system mode we keep `light dark` (browser-correct) and rely on
     // our own class toggle above.
     document.documentElement.style.colorScheme =
-      themeMode === 'system' ? 'light dark' : (isDark ? 'only dark' : 'only light');
+      themeMode === 'system' && typeof houseDark !== 'boolean' ? 'light dark' : (isDark ? 'only dark' : 'only light');
     
     let colors;
     if (customColors) {
       colors = isDark ? customColors.dark : customColors.light;
     } else {
-      const theme = ALL_PRESETS[selectedTheme] || userCustomPresets[selectedTheme];
+      const theme = ALL_PRESETS[shownTheme] || userCustomPresets[shownTheme];
       colors = isDark ? theme?.dark : theme?.light;
     }
 
@@ -317,7 +332,7 @@ export function ThemeProvider({ children }) {
       }
       metaTag.content = bgColor;
     }
-  }, [themeMode, selectedTheme, customColors, mounted, isDarkOS, selectedFont, userCustomPresets]);
+  }, [themeMode, selectedTheme, customColors, mounted, isDarkOS, selectedFont, userCustomPresets, houseOn]);
 
   // alter → theme links are saved on their own: the look effect above
   // doesn't list them, so a new link (or an unlink) used to be lost on the

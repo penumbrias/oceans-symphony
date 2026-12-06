@@ -315,6 +315,7 @@ await test("Support over old dialogs: primitives carry the hooks, the frames' CS
   const phone = read("src/house/phone/phone.css");
   assert.match(phone, /:root:has\(\[data-house-phone\]\) \[data-os-overlay\] \{ bottom: var\(--house-sheet-bottom/);
   assert.match(phone, /\.hp-bottom \{ pointer-events: auto; \}/);
+  assert.match(phone, /\.hp-rail-wrap \{ pointer-events: auto; \}/, "the rail (Support) takes taps back too");
   assert.match(read("src/house/frame/frame.css"), /\.hf-rail-support \{ position: relative; z-index: 51; pointer-events: auto; \}/);
   for (const f of ["src/house/frame/HouseFrame.jsx", "src/house/phone/HousePhoneFrame.jsx"]) {
     assert.match(read(f), /isSupportRoute\(location\.pathname\)\) announceSupportJump\(\)/, `${f}: announces arriving at Support`);
@@ -324,6 +325,18 @@ await test("Support over old dialogs: primitives carry the hooks, the frames' CS
     .filter((f) => /\.(jsx?|mjs)$/.test(f)).map((f) => `${d}/${f}`))
     .filter((f) => f !== "src/lib/houseSwitch.js" && /announceSupportJump\(|HOUSE_SUPPORT_EVENT/.test(read(f)) && !/useCloseOnSupportJump/.test(read(f)));
   assert.deepEqual(announcers, []);
+});
+
+await test("Resprite desktop frame: wave header, File menu, tool row, rail of places", () => {
+  const frame = read("src/house/frame/HouseFrame.jsx");
+  assert.match(frame, /<SpriteWave \/>/, "the sprite wave over the header");
+  assert.match(frame, /<FileButton /, "the logo is the File button");
+  assert.match(frame, /<FileMenu /, "the File menu's contents");
+  assert.match(frame, /<ToolRow label="Quick tools">/, "the tool row under the header");
+  assert.match(frame, /<Rail label="Places">/, "the places down the left");
+  assert.match(frame, /p\.id === "support" \? "hf-rail-support"/, "Support is on the rail, lifted over old dialogs");
+  assert.match(read("src/house/phone/HousePhoneFrame.jsx"), /<FileMenu /, "the phone shares the same File menu");
+  assert.match(read("src/house/kit/frame/resprite.css"), /\.hk-file \{/, "the File button's style lives in the kit");
 });
 
 await test("Support jump: the event closes through the dialog's own onOpenChange(false)", async () => {

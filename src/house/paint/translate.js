@@ -123,6 +123,29 @@ export function readDevicePaint(getItem, { isDarkOS = true } = {}) {
   };
 }
 
+// The house's themes (owner, 2026-11-28: the Resprite format everywhere,
+// painted cream by default, the desktop's Night look kept as a theme).
+// The house draws its own themes in the variant they were made for, so the
+// old light/dark mode (always saved, "dark" by default) can't turn the
+// cream dark. Any other theme or the person's own colours keep the mode.
+// Night is the house default (owner, 2026-12-06: "the night theme should
+// be the default colorway"; the Resprite format is the layout, not its
+// colours). The cream stays a theme to pick.
+export const HOUSE_DEFAULT_THEME = "pixel";
+export const HOUSE_THEMES = Object.freeze([
+  { id: "resprite", label: "Resprite", variant: "light" },
+  { id: "pixel", label: "Night", variant: "dark" },
+]);
+const HOUSE_SUNKEN = Object.freeze({ resprite: "#FBF7E4" });
+const HOUSE_THEME_VARIANT = Object.freeze(Object.fromEntries(HOUSE_THEMES.map((t) => [t.id, t.variant])));
+
+// The house theme showing (an id from HOUSE_THEMES), or null when the person
+// is on another theme or their own colours. Only used inside the house.
+export function houseThemeShowing(device = {}, houseDefault = HOUSE_DEFAULT_THEME) {
+  const src = themeColours(device, houseDefault).source;
+  return (src.kind === "default" || src.kind === "preset") && HOUSE_THEME_VARIANT[src.name] ? src.name : null;
+}
+
 // Which variant was showing: the person's mode, the OS for "system", and
 // dark when nothing is saved (the app's own default).
 export function showingVariant(device = {}) {
@@ -134,7 +157,7 @@ export function showingVariant(device = {}) {
 
 // The 8 old colours for each variant, and where they came from.
 // `houseDefault`: the theme to use when the person never picked one (the
-// new house passes "pixel", the mockups' palette); a pick always wins.
+// new house passes HOUSE_DEFAULT_THEME, the Resprite cream); a pick always wins.
 export function themeColours(device = {}, houseDefault = null) {
   const custom = isObj(device.customColors) ? device.customColors : null;
   const userPresets = isObj(device.userCustomPresets) ? device.userCustomPresets : {};
@@ -167,9 +190,11 @@ export function themeColours(device = {}, houseDefault = null) {
   return { light: pick("light"), dark: pick("dark"), source };
 }
 
-function swatchesFor(colours, variant, settingsRow, px, houseDefaultTheme = false) {
+function swatchesFor(colours, variant, settingsRow, px, houseDefaultTheme = false, houseTheme = null) {
   const s = {};
   for (const [key, sw] of Object.entries(THEME_TO_SWATCH)) s[sw] = colours[key];
+  // The Resprite cream's fields are a paler cream, not a step toward the sky.
+  if (houseTheme === "resprite" && variant === "light") { s.sunken = HOUSE_SUNKEN.resprite; s.well = HOUSE_SUNKEN.resprite; }
   // Edges are derived: the outline darker than the floor, the bevels lifted
   // from the panel toward the text colour.
   s.outline = mix(s.deep, "#000000", 0.55);
@@ -183,7 +208,11 @@ function swatchesFor(colours, variant, settingsRow, px, houseDefaultTheme = fals
   s.wave = waveCustom || colours[WAVE_KEY_TO_THEME[waveKey]] || colours.muted;
   // The house's own default palette: the mockups' wave is the second
   // accent (the periwinkle), unless the person set a wave of their own.
-  if (houseDefaultTheme && !waveCustom && !settingsRow?.wave_color_key) s.wave = colours.accent;
+  // The Resprite cream's wave is its sky.
+  // A house theme (default or picked) brings its own wave, so Night looks
+  // exactly as it did when it was the house's default.
+  const waveTheme = houseTheme || houseDefaultTheme;
+  if (waveTheme && !waveCustom && !settingsRow?.wave_color_key) s.wave = waveTheme === "resprite" ? colours.bg : colours.accent;
   // Pixel overrides are newer and explicit, so they win.
   if (px.outline) s.outline = px.outline;
   if (px.titleBar) { s.tab = px.titleBar; s.titleBar = px.titleBar; }
@@ -240,13 +269,17 @@ export function translatePaint(settingsRow, opts = {}) {
   const row = isObj(settingsRow) ? settingsRow : {};
   const device = isObj(opts.device) ? opts.device : {};
   const px = readPixelLook(row);
-  const variant = showingVariant(device);
   const colours = themeColours(device, opts.houseDefault || null);
-  const houseDefaultTheme = !!opts.houseDefault && colours.source.kind === "default";
+  // Inside the house, a house theme decides its own variant (see HOUSE_THEMES).
+  const houseVariant = opts.houseDefault && (colours.source.kind === "default" || colours.source.kind === "preset")
+    ? HOUSE_THEME_VARIANT[colours.source.name] : null;
+  const variant = houseVariant || showingVariant(device);
+  // The house theme in use when the person never picked one (its id), else false.
+  const houseDefaultTheme = !!opts.houseDefault && colours.source.kind === "default" && colours.source.name;
 
   const variants = {
-    light: swatchesFor(colours.light, "light", row, px, houseDefaultTheme),
-    dark: swatchesFor(colours.dark, "dark", row, px, houseDefaultTheme),
+    light: swatchesFor(colours.light, "light", row, px, houseDefaultTheme, houseVariant ? colours.source.name : null),
+    dark: swatchesFor(colours.dark, "dark", row, px, houseDefaultTheme, houseVariant ? colours.source.name : null),
   };
   const swatches = variants[variant];
 

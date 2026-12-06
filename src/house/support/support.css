@@ -99,7 +99,7 @@
   display: flex; align-items: center; gap: var(--house-space-3); flex: 1 1 auto; min-width: 0; width: 100%;
 }
 [data-house] .hs-bar-name { flex: 0 1 7rem; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-[data-house] .hs-bar { flex: 1 1 auto; height: 0.75rem; background: var(--house-page); box-shadow: var(--house-px-sink, inset 0 0 0 1px var(--house-border)); position: relative; }
+[data-house] .hs-bar { flex: 1 1 auto; height: 0.75rem; background: var(--house-well); box-shadow: var(--house-px-sink, inset 0 0 0 1px var(--house-border)); position: relative; }
 [data-house] .hs-bar > span { position: absolute; left: 2px; top: 2px; bottom: 2px; max-width: calc(100% - 4px); }
 [data-house] .hs-bar-pc { flex: 0 0 2.75rem; text-align: right; font-family: var(--house-font-label); font-size: var(--house-text-sm); }
 [data-house] .hk-btn.hs-big { min-height: 3.25rem; font-size: var(--house-text-md); }
@@ -119,7 +119,7 @@
 [data-house] .hk-btn.hs-zone[data-on] { background: var(--house-title, var(--house-raised)); box-shadow: inset 0 0 0 2px var(--house-accent); }
 [data-house] .hs-zone-name { flex: 0 0 8rem; font-size: var(--house-text-sm); }
 [data-house] .hs-zone-help { flex: 1 1 auto; min-width: 0; font-size: var(--house-text-sm); color: var(--house-muted); }
-[data-house] .hs-zone-detail { padding: var(--house-space-2); background: var(--house-page); box-shadow: var(--house-px-sink, none); }
+[data-house] .hs-zone-detail { padding: var(--house-space-2); background: var(--house-well); box-shadow: var(--house-px-sink, none); }
 [data-house] .hs-zone-detail p { margin: 0 0 var(--house-space-1); }
 [data-house] .hs-sign { display: flex; flex-direction: column; gap: 0.1875rem; padding: var(--house-space-2) 0; border-top: 2px solid var(--house-divider); }
 [data-house] .hs-sign:first-child { border-top: 0; }
@@ -127,7 +127,7 @@
 [data-house] .hs-sign .hs-mut { font-size: var(--house-text-sm); }
 [data-house] .hs-foot2 .hk-btn { min-height: max(var(--house-target), 2.75rem); }
 [data-house] .hs-cards { list-style: none; margin: 0; padding: var(--house-space-2) 0; display: flex; flex-direction: column; gap: var(--house-space-2); }
-[data-house] .hs-card { display: flex; flex-direction: column; gap: var(--house-space-1); padding: var(--house-space-2) var(--house-space-3); background: var(--house-page); box-shadow: var(--house-px-sink, inset 0 0 0 1px var(--house-border)); }
+[data-house] .hs-card { display: flex; flex-direction: column; gap: var(--house-space-1); padding: var(--house-space-2) var(--house-space-3); background: var(--house-well); box-shadow: var(--house-px-sink, inset 0 0 0 1px var(--house-border)); }
 [data-house] .hs-card .hs-k { text-transform: capitalize; font-size: var(--house-text-sm); }
 
 /* ── Emergency info (board 40) ── */

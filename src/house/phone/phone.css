@@ -80,11 +80,7 @@
 [data-house].hp-bottom[data-keyboard] { padding-bottom: 0; }
 
 /* ── Sheets' insides ─────────────────────────────────────────────── */
-[data-house] .hp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-[data-house] .hp-subhead { margin: var(--house-space-4) 0 var(--house-space-2); font-size: var(--house-frame-text-sm); color: var(--house-muted); }
-[data-house] .hp-ev-group:first-child .hp-subhead { margin-top: 0; }
 [data-house] .hp-lead { color: var(--house-muted); }
-[data-house] .hp-muted { color: var(--house-muted); }
 [data-house] .hp-old-room { margin-top: var(--house-space-2); }
 
 /* ── Old dialogs stop above the bottom zone (§14) ────────────────────
@@ -98,10 +94,11 @@
    once the frame is gone (this sheet stays loaded until a reload). */
 :root:has([data-house-phone]) [data-os-overlay] { bottom: var(--house-sheet-bottom, 0px); }
 :root:has([data-house-phone]) [data-os-dialog] { --os-sab: var(--house-dialog-sab); }
-:root:has([data-house-phone]) [data-os-sheet][data-side="bottom"] { bottom: var(--house-sheet-bottom, 0px); --os-sab: 0px; }
+:root:has([data-house-phone]) [data-os-sheet][data-side="bottom"] { bottom: var(--house-sheet-bottom, 0px); left: var(--house-sheet-left, 0px); --os-sab: 0px; }
 :root:has([data-house-phone]) [data-os-sheet][data-side="left"],
 :root:has([data-house-phone]) [data-os-sheet][data-side="right"] { bottom: var(--house-sheet-bottom, 0px); height: auto; }
 [data-house].hp-bottom { pointer-events: auto; }
+[data-house-phone] .hp-rail-wrap { pointer-events: auto; }
 
 /* Board 08-Phone: a pixel header over the wave (logo · page name · Search ·
    ⋯ as bevelled buttons), and the Home room filling the middle. */
@@ -112,3 +109,46 @@
 [data-house][data-house-look="pixel"].hp-head { border-bottom: var(--house-px-line, 1px) solid var(--house-outline); min-height: 3.5rem; }
 [data-house][data-house-look="pixel"].hp-head .hk-iconbtn.hk-btn--secondary { width: 2.75rem; height: 2.75rem; }
 [data-house-phone] .hp-canvas--room { padding: 0; }
+
+
+/* ── The Resprite frame (owner, 2026-11-28) ─────────────────────────
+   header (the sprite wave, the logo = File, the page's name) · the tool
+   row · the rail of places down the left beside the page · the attention
+   line · the status bar with Edit page at its left. The header's sprite
+   art keeps its own deep navy, so the cream theme and Night both sit
+   under the same wave. */
+[data-house].hp-head[data-wave="sprite"] {
+  --hp-art-deep: #092236; --hp-art-cream: #EFE9C8;
+  min-height: var(--house-target); flex-wrap: nowrap;
+  padding-top: min(env(safe-area-inset-top, 0px), 64px);
+  background: var(--hp-art-deep); color: var(--hp-art-cream);
+  border-bottom: 1px solid var(--house-outline);
+}
+[data-house].hp-head[data-wave="sprite"] .hp-title { text-shadow: 1px 1px 0 var(--hp-art-deep); }
+[data-house].hp-head[data-wave="sprite"] .hp-sub { color: var(--hp-art-cream); opacity: 0.85; }
+[data-house].hp-head:not([data-wave="sprite"]) { min-height: var(--house-target); flex-wrap: nowrap; }
+[data-house].hp-head .hk-swave { top: min(env(safe-area-inset-top, 0px), 64px); }
+[data-house].hp-head > :not(.hk-swave):not(.hk-wave) { position: relative; z-index: 1; }
+[data-house] .hp-head .hp-titles { padding: 0 var(--house-space-1); }
+[data-house] .hp-head .hp-title { font-size: var(--house-frame-text-sm); }
+
+[data-house].hp-tools-scope { flex: 0 0 auto; position: relative; z-index: 2; }
+[data-house-phone] .hp-mid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; }
+[data-house-phone] .hp-rail-wrap { flex: 0 0 auto; display: flex; min-height: 0; position: relative; z-index: 2; }
+[data-house].hp-rail-scope { display: flex; min-height: 0; }
+[data-house-phone] .hp-mid > .hp-canvas { flex: 1 1 auto; min-width: 0; }
+
+/* Sheets and the old dialogs start right of the rail (Support stays live). */
+:root:has([data-house-phone]) [data-os-overlay] { left: var(--house-sheet-left, 0px); }
+[data-house].hp-head > .hk-swave { position: absolute; left: 0; right: 0; z-index: 0; }
+/* Header buttons over the art: the prototype's dark glass, cream glyphs. */
+[data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary) {
+  background: rgb(9 34 54 / 0.55); color: var(--hp-art-cream);
+  border-color: var(--hp-art-deep); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.15);
+}
+[data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary):hover { background: rgb(9 34 54 / 0.8); }
+/* The old dialogs (full width on a phone) start right of the rail too, so
+   Support on the rail stays one tap away with one open (§14). */
+:root:has([data-house-phone]) [data-os-dialog][data-state="open"] {
+  left: var(--house-sheet-left, 0px); right: 0; width: auto; max-width: none; transform: none; translate: none;
+}

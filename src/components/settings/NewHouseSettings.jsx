@@ -18,7 +18,7 @@ export default function NewHouseSettings() {
         onChange={(v) => setHouseSwitch(v)}
       />
       <p className="text-xs text-muted-foreground px-1 pt-2">
-        Phones keep the current look for now. To switch back from inside the new house, open the More menu (⋯) at the top right and choose “Use the old house”.
+        You can also turn it on from the ⚙ menu at the top right of any page. To switch back from inside the new house, open its ⋯ or More menu and choose “Use the old house”.
       </p>
     </Group>
   );

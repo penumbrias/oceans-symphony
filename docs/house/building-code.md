@@ -85,9 +85,29 @@ They look different because they do different jobs. A person must be able to tel
 
 **Collapse order** when the canvas would drop below its minimum: the right dock becomes a sheet first, then the left panel folds to a "Browse" button. The canvas is never squeezed. The person can resize panels only within these limits. Resizing is kept per device (in edit mode's field, step 4.1).
 
+> **Changed 2026-11-28 (the Resprite format on every screen).** The desktop and tablet frame uses the phone's structure. From top to bottom:
+>
+> - **Header**: the sprite wave, with the logo as the **File** menu (search everything, the open tabs as "Open recently", and every page). Then the area menus and Search everything (Ctrl/⌘ K).
+> - **Tool row**: the quick tools (Check in, Set front, Plan, Start an activity, Write, Status), then this page's tools (pages panel, side panel, Display options, Show me around), with Do at the far end.
+> - **Open-page tabs**, as before.
+> - **Rail**: the places down the left, with Support on it and Every page at the foot. The docks sit beside it as before.
+> - **Status bar**: **Edit page** at its left, then Saved, Synced, Next reminder, the example label, Look and the version.
+>
+> The old rail's QUICK and PAGE sections moved into the tool row.
+
 ---
 
 ## 5. The four phone zones
+
+> **Changed 2026-11-28 (Penumbra: "roll full steam ahead with the Resprite formatting").** The phone is now the Resprite frame, built to the Resprite Prototype (`/mnt/project-files/pixel-ui/shell-spec/resprite-prototype.src.html`). From top to bottom:
+>
+> 1. **Header**: Penumbra's animated sprite wave across its whole width (still under reduced motion). The logo at its left is the **File** button, which opens every page plus Search everything. Then the page's name with its area, Search (or the room's Info door) and ⋯.
+> 2. **Tool row**: one row of 44 px icon tools (Back on a page under a place, Check in, Set front, Plan, Write, Status, and Do at the far end). It scrolls sideways and never wraps.
+> 3. **Rail + page**: the places run down the left edge (Home, the person's three, **Support**), with Every page at the foot, beside the page.
+> 4. **Attention line + status bar**: the status bar has **Edit page** at its left, then Saved (or the failed save with Try again) and the example-system label.
+>
+> Support is on the rail, so it is one tap from every screen. Sheets, the toast and the old dialogs start right of the rail (`--house-sheet-left`) and stop above the status bar (`--house-sheet-bottom`), and the rail takes taps back while an old modal is open. The icons are Penumbra's sprites (`src/house/kit/frame/Sprites.jsx`); Display options → Look → Icons → Classic swaps in the line icons. The rules below about the header, the attention line, sheets, the keyboard and landmarks still hold. Read "bottom bar" as the status bar, and Support's place as the rail.
+
 
 | Zone | Height (100% text) | Holds | Never |
 |---|---|---|---|
@@ -130,6 +150,8 @@ One bar for every mode: layout editing, map Move/Place, and selection.
 ## 7. Type, spacing and height scales
 
 ### Type: six steps, two roles
+
+> **Changed 2026-11-28 (Penumbra: "distinct header and body fonts but both a pixel style").** In the pixel look the two roles are both pixel fonts: labels and headings in VT323, and body text and values in Pixelify Sans (2026-12-03, Penumbra's pick; `PIXEL_LABEL_FONT` / `PIXEL_BODY_FONT` in `src/house/tokens/roles.js`). The old rooms inside the frame get the same pair (`oldRoomFontStyle`). A font the person chose, easy-read mode and the plain type keep their own fonts, and the smooth look keeps Atkinson Hyperlegible.
 
 | Token | rem | px | Line height | Use | Role |
 |---|---|---|---|---|---|
