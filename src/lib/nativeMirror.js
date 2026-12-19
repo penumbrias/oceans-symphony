@@ -148,8 +148,44 @@ async function readText(F, path) {
     return typeof r.data === "string" ? r.data : null;
   } catch { return null; }
 }
+// Big blobs cross the native bridge in pieces (v0.371.8). One call with
+// the whole database froze the screen for a second or more on a phone
+// with a lot of data (the string is copied through the bridge in one go,
+// and the next frame waits for it) — and a big enough one can run the
+// Java side out of memory, as the sync read once did. Between pieces the
+// page gets a frame. A write cut short leaves a slot whose length doesn't
+// match its header, which readBestSlot already treats as torn and skips.
+export const WRITE_CHUNK = 512 * 1024;
+const nextFrame = () => new Promise((r) => {
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(r, 0));
+  else setTimeout(r, 0);
+});
 async function writeText(F, path, data) {
-  await F.Filesystem.writeFile({ path: `${ROOT}/${path}`, data, directory: F.dir, encoding: F.utf8, recursive: true });
+  const target = { path: `${ROOT}/${path}`, directory: F.dir, encoding: F.utf8 };
+  if (data.length <= WRITE_CHUNK || typeof F.Filesystem.appendFile !== "function") {
+    await F.Filesystem.writeFile({ ...target, data, recursive: true });
+    return;
+  }
+  const pieces = chunkText(data, WRITE_CHUNK);
+  await F.Filesystem.writeFile({ ...target, data: pieces[0], recursive: true });
+  for (let i = 1; i < pieces.length; i++) {
+    await nextFrame();
+    await F.Filesystem.appendFile({ ...target, data: pieces[i] });
+  }
+}
+// Pieces of at most `size` code units that never split an emoji (a
+// surrogate pair) — half of one would be written as a broken character.
+export function chunkText(text, size) {
+  const out = [];
+  let at = 0;
+  while (at < text.length) {
+    let end = Math.min(text.length, at + size);
+    const c = text.charCodeAt(end - 1);
+    if (end < text.length && end - 1 > at && c >= 0xd800 && c <= 0xdbff) end -= 1;
+    out.push(text.slice(at, end));
+    at = end;
+  }
+  return out.length ? out : [""];
 }
 async function removeFile(F, path) {
   try { await F.Filesystem.deleteFile({ path: `${ROOT}/${path}`, directory: F.dir }); } catch { /* already gone */ }
@@ -199,16 +235,49 @@ async function writeSlotted(F, base, body, meta = {}) {
 const _pending = new Map(); // key → latest value
 let _timer = null;
 
+// Not in the middle of a gesture (v0.371.8): a copy that lands while a
+// finger is down (dragging a widget, scrolling) stalls that gesture, so a
+// due copy waits for the finger to lift — at most MAX_WAIT_MS, and the
+// app going to the background still flushes at once.
+const MAX_WAIT_MS = 15000;
+let _pointersDown = 0;
+let _firstPendingAt = 0;
+let _gestureWatch = false;
+function watchGestures() {
+  if (_gestureWatch || typeof window === "undefined") return;
+  _gestureWatch = true;
+  const down = () => { _pointersDown += 1; };
+  const up = () => { _pointersDown = Math.max(0, _pointersDown - 1); };
+  try {
+    window.addEventListener("pointerdown", down, { capture: true, passive: true });
+    window.addEventListener("pointerup", up, { capture: true, passive: true });
+    window.addEventListener("pointercancel", up, { capture: true, passive: true });
+    // A lost pointerup must never hold copies back for good.
+    window.addEventListener("blur", () => { _pointersDown = 0; });
+  } catch { /* no window */ }
+}
+function dueFlush() {
+  _timer = null;
+  if (_pointersDown > 0 && Date.now() - _firstPendingAt < MAX_WAIT_MS) {
+    _timer = setTimeout(dueFlush, 400);
+    return;
+  }
+  flushMirror();
+}
+
 export function mirrorDbBlob(key, value) {
   if (!hasPrivateFileCopy() || !key) return;
   if (!isMirrorableBlob(value)) return;
+  watchGestures();
+  if (!_pending.size) _firstPendingAt = Date.now();
   _pending.set(key, value);
   if (_timer) clearTimeout(_timer);
-  _timer = setTimeout(() => { _timer = null; flushMirror(); }, DEBOUNCE_MS);
+  _timer = setTimeout(dueFlush, DEBOUNCE_MS);
 }
 
 // Write every pending blob now (also called when the app is backgrounded).
 export function flushMirror() {
+  if (_timer) { clearTimeout(_timer); _timer = null; }
   if (!_pending.size) return _chain;
   const batch = [..._pending.entries()];
   _pending.clear();
@@ -331,13 +400,70 @@ export async function readRegistryMirror() {
 }
 
 // ── Pictures & fonts ("img" | "font") ──
-export function mirrorMedia(kind, id, dataUrl) {
-  if (!hasPrivateFileCopy() || !id || typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) return Promise.resolve();
+//
+// v0.376.6: one file at a time, made only when its turn comes. Before, a
+// picture was turned into one big base64 string the moment it was saved,
+// and the copy then waited in line. An import of a few hundred pictures
+// (or one long video) made every one of those strings at once, the iPhone
+// app ran out of memory, the system killed the page and it reloaded,
+// mid-import ("none of our pictures came across", then "it keeps
+// refreshing"). Now `source` can be the Blob itself (or a function that
+// reads it): it's read only when the copy runs, and a Blob is streamed to
+// the file in pieces, so the biggest string ever held is one piece. The
+// copy is written beside the real one and moved into place last, so a copy
+// cut short is never taken for a whole one.
+const MEDIA_SLICE_BYTES = 3 * 128 * 1024; // a multiple of 3 → 512 KB of base64
+async function blobSliceBase64(slice) {
+  const { bytesToBase64 } = await import("@/lib/base64");
+  return bytesToBase64(new Uint8Array(await slice.arrayBuffer()));
+}
+async function writeMediaFile(F, path, id, value) {
+  const fs = F.Filesystem;
+  const canStream = typeof fs.appendFile === "function" && typeof fs.rename === "function";
+  if (!canStream) {
+    // Desktop bridge: one write (its file copy has no append), same file.
+    let dataUrl = value;
+    if (value instanceof Blob) {
+      const { blobToBase64 } = await import("@/lib/base64");
+      dataUrl = `data:${value.type || "application/octet-stream"};base64,${await blobToBase64(value)}`;
+    }
+    await writeText(F, path, JSON.stringify({ id, data: dataUrl }));
+    return;
+  }
+  const part = `${path}.part`;
+  const target = { path: `${ROOT}/${part}`, directory: F.dir, encoding: F.utf8 };
+  if (typeof value === "string") {
+    await writeText(F, part, JSON.stringify({ id, data: value }));
+  } else {
+    const head = JSON.stringify(`data:${value.type || "application/octet-stream"};base64,`).slice(0, -1);
+    await fs.writeFile({ ...target, data: `{"id":${JSON.stringify(id)},"data":${head}`, recursive: true });
+    for (let off = 0; off < value.size; off += MEDIA_SLICE_BYTES) {
+      const piece = await blobSliceBase64(value.slice(off, Math.min(off + MEDIA_SLICE_BYTES, value.size)));
+      await nextFrame();
+      await fs.appendFile({ ...target, data: piece });
+    }
+    await fs.appendFile({ ...target, data: '"}' });
+  }
+  await removeFile(F, path);
+  await fs.rename({ from: `${ROOT}/${part}`, to: `${ROOT}/${path}`, directory: F.dir, toDirectory: F.dir });
+}
+
+// `source`: a data URL string, a Blob, or a function returning either
+// (called when the copy's turn comes). Resolves once the copy is written
+// (or skipped); never rejects.
+export function mirrorMedia(kind, id, source) {
+  if (!hasPrivateFileCopy() || !id || !source) return Promise.resolve();
+  if (typeof source === "string" && !source.startsWith("data:")) return Promise.resolve();
   return queue(async () => {
     const F = await fs();
     if (!F) return;
-    try { await writeText(F, `${kind}/${encodeName(id)}.json`, JSON.stringify({ id, data: dataUrl })); noteOk(); }
-    catch (e) { noteErr(e); }
+    try {
+      const value = typeof source === "function" ? await source() : source;
+      const ok = value instanceof Blob ? value.size > 0 : typeof value === "string" && value.startsWith("data:");
+      if (!ok) return;
+      await writeMediaFile(F, `${kind}/${encodeName(id)}.json`, id, value);
+      noteOk();
+    } catch (e) { noteErr(e); }
   });
 }
 export function deleteMediaMirror(kind, id) {
