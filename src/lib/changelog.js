@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "December 19, 2026",
     changes: [
+      { type: "fix", text: "Phone apps: importing a backup with lots of pictures no longer runs out of memory, which on iPhone lost the pictures and kept reloading the app." },
       { type: "improve", text: "Settings → About has a link to join the iPhone and iPad beta on TestFlight." },
     ],
   },

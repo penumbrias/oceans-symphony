@@ -120,15 +120,22 @@ function putImage(idb, id, toWrite) {
 }
 
 // Native private-file copy of a stored picture (nativeMirror.js). Off the
-// save's critical path; never throws.
+// save's critical path; never throws. The Blob goes to the mirror as it is
+// — turning it into text there, when its turn comes, keeps an import of
+// many pictures from holding every one of them as a big string at once
+// (v0.376.6: the iPhone app ran out of memory and reloaded mid-import).
+// Copies still waiting: past a couple, the next save waits for its own
+// copy too, so a loop that saves many pictures (any import) can't run
+// ahead of the copies and stack them all up in memory.
+let _mirrorsWaiting = 0;
+const MAX_MIRRORS_WAITING = 2;
 function mirrorImage(id, value) {
-  if (!hasPrivateFileCopy()) return;
-  (async () => {
-    try {
-      const dataUrl = typeof value === 'string' ? value : value instanceof Blob ? await blobToDataUrl(value) : null;
-      if (dataUrl) await mirrorMedia('img', id, dataUrl);
-    } catch { /* mirror is best-effort; the IDB copy is saved */ }
-  })();
+  if (!hasPrivateFileCopy()) return null;
+  if (!(value instanceof Blob) && typeof value !== 'string') return null;
+  _mirrorsWaiting += 1;
+  return mirrorMedia('img', id, value)
+    .catch(() => { /* best-effort; the IDB copy is saved */ })
+    .finally(() => { _mirrorsWaiting -= 1; });
 }
 
 export async function saveLocalImage(id, imageData, mimeHint, { mirror = true } = {}) {
@@ -136,13 +143,19 @@ export async function saveLocalImage(id, imageData, mimeHint, { mirror = true } 
   // passed a data URI (common — every legacy caller does), we transparently
   // convert to a Blob so the on-disk shape stays canonical.
   const toWrite = toBlob(imageData, mimeHint) || imageData;
-  if (mirror) mirrorImage(id, typeof imageData === 'string' ? imageData : toWrite);
+  const busy = _mirrorsWaiting >= MAX_MIRRORS_WAITING;
+  const mirrored = mirror ? mirrorImage(id, toWrite instanceof Blob ? toWrite : imageData) : null;
+  await putImageWithRetry(id, toWrite);
+  if (busy && mirrored) await mirrored;
+}
+
+async function putImageWithRetry(id, toWrite) {
   try {
     const idb = await getIdb();
     await putImage(idb, id, toWrite);
     announceSaved(id);
     return;
-  } catch (e) {
+  } catch {
     // The cached connection can die mid-session (versionchange, storage
     // pressure, WebView renderer restarts) — transaction() then throws
     // synchronously. Pre-v0.95.2 this path RESOLVED as if the image saved,
