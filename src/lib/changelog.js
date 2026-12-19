@@ -18,7 +18,15 @@
 
 export const CHANGELOG = [
   {
+    date: "December 19, 2026",
+    changes: [
+      { type: "fix", text: "iPhone and iPad: importing a backup with lots of pictures no longer runs out of memory, which lost the pictures and kept reloading the app." },
+      { type: "fix", text: "iPhone and iPad: saving no longer stalls the screen for a moment on a phone with a lot of data." },
+    ],
+  },
+  {
     date: "December 6, 2026",
+    version: "0.371.20",
     changes: [
       { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
     ],
