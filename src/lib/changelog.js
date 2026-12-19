@@ -18,7 +18,14 @@
 
 export const CHANGELOG = [
   {
+    date: "December 19, 2026",
+    changes: [
+      { type: "fix", text: "Phone apps: importing a backup with lots of pictures no longer runs out of memory, which on iPhone lost the pictures and kept reloading the app." },
+    ],
+  },
+  {
     date: "December 6, 2026",
+    version: "0.376.5",
     changes: [
       { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
     ],
