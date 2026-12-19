@@ -18,7 +18,14 @@
 
 export const CHANGELOG = [
   {
+    date: "December 19, 2026",
+    changes: [
+      { type: "improve", text: "Settings → About has a link to join the iPhone and iPad beta on TestFlight." },
+    ],
+  },
+  {
     date: "December 6, 2026",
+    version: "0.376.5",
     changes: [
       { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
     ],
