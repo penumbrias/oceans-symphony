@@ -8,7 +8,7 @@
 //
 // What earns it, each on the day it happened:
 //   • ticking a checklist point, to-do or plan on a goal page
-//   • each time a tracked activity is done, up to the point's target
+//   • each time a tracked activity is done (or a tracker is counted by hand), up to the point's target
 //     (per week for "each week" points), counted from when the point was added
 //   • each item ticked on a "finish this list" point's list, and each card
 //     made for a "make cards" point (up to its target), after it was added
@@ -20,6 +20,7 @@
 import { format } from "date-fns";
 import { countedEntries, goalWeekWindow } from "@/lib/goalCounting";
 import { statusFor } from "@/lib/activityStatus";
+import { tallyEntries } from "@/lib/goalTally";
 import { itemsForList, deckStudySessions } from "@/lib/noteListModel";
 
 export const GOAL_XP = Object.freeze({ tick: 2, activity: 2, reached: 10 });
@@ -89,10 +90,12 @@ export function goalXpEvents({ goals = [], steps = [], tasks = [], activities = 
         perWeek.set(wk, before + (Number(e.minutes) || 0));
         push(day(e.when), GOAL_XP.activity, "activity");
       }
-    } else if (kind === "activity_count") {
+    } else if (kind === "activity_count" || kind === "tally") {
       const target = Math.max(1, Number(s.target_count) || 1);
       const from = s.created_date ? new Date(s.created_date) : new Date(0);
-      const entries = countedEntries(s, { activities, categories, from, now });
+      const entries = kind === "tally"
+        ? tallyEntries(s).map((e) => ({ when: new Date(e.timestamp) }))
+        : countedEntries(s, { activities, categories, from, now });
       if (s.count_period === "week") {
         const perWeek = new Map();
         for (const e of entries) {

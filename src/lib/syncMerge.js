@@ -336,6 +336,8 @@ export const LOG_FIELDS = {
   SymptomSession: { severity_snapshots: "array" },
   // Refills recorded on either device are both kept (medications.js).
   Medication: { refills: "array" },
+  // Hand-counted trackers in the Notebook (goalTally.js folds the versions).
+  GoalStep: { tally_log: "array" },
 };
 
 export function unionLogField(kind, a, b) {
