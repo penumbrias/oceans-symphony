@@ -172,18 +172,6 @@
 [data-house].hw-c--phone .hw-c-main { flex: 1 1 auto; }
 [data-house] .hw-c-tabs { flex: 0 0 auto; padding-top: 0.5rem; }
 [data-house] .hw-c-tabs .hk-tabs-wrap { border-bottom: 0; }
-[data-house] .hw-c-tabs .hk-tabs { gap: 4px; padding: 0 2px; }
-[data-house] .hw-c-tabs .hk-tab {
-  background: var(--house-title, var(--house-raised)); color: var(--house-muted);
-  outline: var(--house-px-line, 1px) solid var(--house-outline); outline-offset: -1px; padding: 0 0.625rem; min-height: 2rem;
-  font-family: var(--house-font-label); font-weight: 400;
-}
-[data-house] .hw-c-tabs .hk-tab::after { display: none; }
-[data-house] .hw-c-tabs .hk-tab[aria-selected="true"] {
-  background: var(--house-panel); color: var(--house-text);
-  box-shadow: inset 1px 1px 0 var(--house-bevel-light, var(--house-raised));
-}
-[data-house] .hw-c-tabs .hk-tab:focus-visible { outline: 2px solid var(--house-accent); }
 
 /* The shared chat surface in the house's colours. */
 [data-house] .hw-c .px-chat-chhead {

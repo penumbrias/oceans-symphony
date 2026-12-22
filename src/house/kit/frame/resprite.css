@@ -3,19 +3,23 @@
 
 /* Every bar's own look (edit mode, src/lib/frameLook.js) arrives as
    --hb-<bar>-… variables; unset, the house's own is drawn. */
+/* The drawn grid: a 24 px button in a 32 px cell, in the drawing's pixels
+   (--ht-ap); the smooth look's rounded buttons keep the same proportions. */
+[data-house] { --ht-s: var(--ht-size, 32px); --ht-cell: calc(var(--ht-size, 32px) + 8px); }
+[data-house][data-house-look="pixel"] { --ht-s: calc(24 * var(--ht-ap)); --ht-cell: calc(32 * var(--ht-ap)); }
 [data-house] .hk-toolrow {
-  --hb-bg: var(--hb-tools-bg, var(--house-panel)); --hb-ink: var(--hb-tools-ink, var(--house-text));
-  --hb-line: var(--hb-tools-line, 1px); --hb-line-style: var(--hb-tools-line-style, solid); --hb-line-colour: var(--hb-tools-line-colour, var(--house-outline));
+  --hb-bg: var(--hb-tools-bg, var(--house-bar-tools, var(--house-panel))); --hb-ink: var(--hb-tools-ink, var(--house-text));
+  --hb-line: var(--hb-tools-line, var(--house-bar-line, 1px)); --hb-line-style: var(--hb-tools-line-style, solid); --hb-line-colour: var(--hb-tools-line-colour, var(--house-outline));
   --hb-corner: var(--hb-tools-corner, 0px); --hb-shadow: var(--hb-tools-shadow, 0px); --hb-shadow-colour: var(--hb-tools-shadow-colour, var(--house-outline));
 }
 [data-house] .hk-rail {
-  --hb-bg: var(--hb-rail-bg, var(--house-panel)); --hb-ink: var(--hb-rail-ink, var(--house-text));
-  --hb-line: var(--hb-rail-line, 1px); --hb-line-style: var(--hb-rail-line-style, solid); --hb-line-colour: var(--hb-rail-line-colour, var(--house-outline));
+  --hb-bg: var(--hb-rail-bg, var(--house-bar-rail, var(--house-panel))); --hb-ink: var(--hb-rail-ink, var(--house-text));
+  --hb-line: var(--hb-rail-line, var(--house-bar-line, 1px)); --hb-line-style: var(--hb-rail-line-style, solid); --hb-line-colour: var(--hb-rail-line-colour, var(--house-outline));
   --hb-corner: var(--hb-rail-corner, 0px); --hb-shadow: var(--hb-rail-shadow, 0px); --hb-shadow-colour: var(--hb-rail-shadow-colour, var(--house-outline));
 }
 [data-house] .hk-toolrow,
 [data-house] .hk-rail {
-  display: flex; align-items: center; gap: var(--ht-gap, 0px);
+  display: flex; align-items: center; gap: calc(var(--ht-gap, 0) * var(--ht-ap, 1px));
   background: var(--hb-bg); color: var(--hb-ink);
   border: 0 var(--hb-line-style) var(--hb-line-colour);
   border-radius: var(--hb-corner);
@@ -23,7 +27,7 @@
 }
 [data-house] .hk-toolrow {
   flex: 0 0 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  min-height: max(var(--house-target), calc(var(--ht-size, 32px) + 8px), min(var(--hb-tools-size, 0px), 16vh));
+  min-height: max(var(--house-target), var(--ht-cell), min(var(--hb-tools-size, 0px), 16vh));
   margin: var(--hb-tools-margin, 0px); padding: 0 var(--hb-tools-pad, 0px);
   border-bottom-width: var(--hb-line);
 }
@@ -31,7 +35,7 @@
 [data-house] .hk-rail {
   flex-direction: column; align-items: stretch;
   /* Never more than a quarter of the screen, however big the text is. */
-  width: max(var(--house-target), calc(var(--ht-size, 32px) + 8px), min(var(--hb-rail-size, 0px), 25vw));
+  width: max(var(--house-target), var(--ht-cell), min(var(--hb-rail-size, 0px), 25vw));
   flex: 0 0 auto; min-height: 0; overflow-y: auto; scrollbar-width: none;
   margin: var(--hb-rail-margin, 0px); padding: var(--hb-rail-pad, 4px) 0;
   border-right-width: var(--hb-line); box-sizing: content-box;
@@ -51,14 +55,14 @@
    and to the right, no outline, and the drawn space around it. */
 [data-house] .hk-tool,
 [data-house].hp-head {
-  --ht-s: var(--ht-size, 32px); --ht-d: var(--ht-shadow, 3px);
+  --ht-d: var(--ht-shadow, 3px);
   --ht-face: var(--ht-bg, var(--house-title));
   --ht-glyph: var(--ht-ink, var(--house-text));
   --ht-cast: var(--ht-shadow-colour, var(--house-bevel-raised));
 }
 [data-house] .hk-tool {
   /* The drawn space around each button is part of its target. */
-  --ht-box: max(var(--house-target), calc(var(--ht-size, 32px) + 8px));
+  --ht-box: max(var(--house-target), var(--ht-cell));
   position: relative; isolation: isolate;
   flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   min-width: var(--ht-box); min-height: var(--ht-box);
@@ -109,21 +113,21 @@
    meets the side bar. It never scrolls away with the row. */
 [data-house] .hk-tool-corner {
   position: sticky; left: 0; z-index: 2; flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; justify-content: center;
-  min-width: max(var(--house-target), calc(var(--ht-size, 32px) + 8px), min(var(--hb-rail-size, 0px), 25vw)); margin-left: calc(-1 * var(--hb-tools-pad, 0px));
-  background: var(--hb-bg); border-right: 1px solid var(--house-outline);
+  min-width: max(var(--house-target), var(--ht-cell), min(var(--hb-rail-size, 0px), 25vw)); margin-left: calc(-1 * var(--hb-tools-pad, 0px));
+  background: var(--hb-bg); border-right: var(--house-bar-line, 1px) solid var(--house-outline);
 }
 
 /* The header's icon buttons are drawn as the same tools. */
-[data-house][data-house-look][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn {
+[data-house][data-house-look="smooth"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn {
   position: relative; width: var(--ht-s); height: var(--ht-s); min-width: 0; min-height: 0; padding: 0;
   margin: calc((var(--house-target) - var(--ht-s)) / 2);
   background: var(--ht-face); color: var(--ht-glyph);
   border: var(--ht-line, 0px) var(--ht-line-style, solid) var(--ht-line-colour, var(--house-outline));
   border-radius: var(--ht-corner, 8px); box-shadow: var(--ht-d) var(--ht-d) 0 var(--ht-cast);
 }
-[data-house][data-house-look][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn::after { content: ""; position: absolute; inset: calc((var(--house-target) - var(--ht-s)) / -2); }
-[data-house][data-house-look][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn[aria-expanded="true"],
-[data-house][data-house-look][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn:active { transform: translate(var(--ht-d), var(--ht-d)); box-shadow: none; }
+[data-house][data-house-look="smooth"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn::after { content: ""; position: absolute; inset: calc((var(--house-target) - var(--ht-s)) / -2); }
+[data-house][data-house-look="smooth"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn[aria-expanded="true"],
+[data-house][data-house-look="smooth"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn:active { transform: translate(var(--ht-d), var(--ht-d)); box-shadow: none; }
 [data-house].hp-head .hk-iconbtn > span:has(> .hk-tile) { width: var(--ht-s); height: var(--ht-s); margin: calc(-1 * var(--ht-line, 0px)); }
 [data-house].hp-head .hk-iconbtn .hk-tile { transform: none; }
 
@@ -152,7 +156,7 @@
   min-height: calc(max(var(--house-target), min(var(--hb-head-size, 0px), 20vh)) + var(--hb-head-safe, 0px));
   margin: var(--hb-head-margin, 0px);
   border: 0 var(--hb-head-line-style, solid) var(--hb-head-line-colour, var(--house-outline));
-  border-bottom-width: var(--hb-head-line, 1px);
+  border-bottom-width: var(--hb-head-line, var(--house-bar-line, 1px));
   border-radius: var(--hb-head-corner, 0px);
   box-shadow: var(--hb-head-shadow, 0px) var(--hb-head-shadow, 0px) 0 var(--hb-head-shadow-colour, var(--house-outline));
 }
@@ -162,7 +166,7 @@
 [data-house][data-house-frame-bar="head"][data-ink-head] .hp-sub,
 [data-house][data-ink-head] .hf-topbar[data-wave] :is(.hk-area-name, .hk-area-caret) { color: var(--hb-head-ink); text-shadow: none; }
 [data-house][data-loose-head][data-house-frame-bar="head"],
-[data-house][data-loose-head] .hf-topbar { border-width: var(--hb-head-line, 1px); }
+[data-house][data-loose-head] .hf-topbar { border-width: var(--hb-head-line, var(--house-bar-line, 1px)); }
 [data-house][data-house-frame-bar="head"] .hp-titles { text-align: var(--hb-head-align, left); }
 [data-house][data-house-frame-bar="head"] .hp-title { font-size: calc(var(--house-frame-text-sm) * var(--hb-head-text, 1)); }
 [data-house][data-house-frame-bar="head"] .hp-sub { font-size: calc(var(--house-frame-text-xs) * max(1, var(--hb-head-text, 1))); }
@@ -172,12 +176,12 @@
   background: var(--hb-status-bg, var(--house-panel)); color: var(--hb-status-ink, var(--house-muted));
   margin: var(--hb-status-margin, 0px); padding: 0 max(var(--hb-status-pad, 8px), 0px);
   border: 0 var(--hb-status-line-style, solid) var(--hb-status-line-colour, var(--house-divider));
-  border-top-width: var(--hb-status-line, 1px);
+  border-top-width: var(--hb-status-line, var(--house-bar-line, 1px));
   border-radius: var(--hb-status-corner, 0px);
   box-shadow: var(--hb-status-shadow, 0px) var(--hb-status-shadow, 0px) 0 var(--hb-status-shadow-colour, var(--house-outline));
   font-size: calc(var(--house-frame-text-xs) * max(1, var(--hb-status-text, 1)));
 }
-[data-house][data-loose-status] .hk-status { border-width: var(--hb-status-line, 1px); }
+[data-house][data-loose-status] .hk-status { border-width: var(--hb-status-line, var(--house-bar-line, 1px)); }
 [data-house][data-sized-status][data-house-size] .hk-status { min-height: max(var(--house-h-status), min(var(--hb-status-size, 0px), 14vh)); }
 [data-house][data-house-size="phone"] .hk-status,
 [data-house][data-sized-status][data-house-size="phone"] .hk-status { min-height: max(var(--house-target), min(var(--hb-status-size, 0px), 14vh)); }

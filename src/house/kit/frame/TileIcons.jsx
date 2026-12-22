@@ -18,7 +18,7 @@ function tile(name) {
   const [light, shade] = TILE_ICONS[name];
   const G = ({ className, style }) => (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" shapeRendering="crispEdges"
-      className={`hk-tile${className ? ` ${className}` : ""}`} style={{ ...(style || {}), strokeWidth: undefined }}>
+      className={`hk-tile${className ? ` ${className}` : ""}`} style={{ ...(style || {}), width: undefined, height: undefined, strokeWidth: undefined }}>
       <path className="hk-tile-shade" d={shade} />
       <path d={light} />
     </svg>

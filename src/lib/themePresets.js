@@ -189,11 +189,12 @@ export const THEME_PRESETS = {
 export const CUSTOM_PRESETS = {
   // The pixel look's own colours (owner, 2026-11-25): a deep-sea base drawn
   // from Penumblob's sprite (#26293e shade, #343853 body, #454b6c highlight)
-  // with the mockups' warm amber for actions and selected things and a soft
-  // periwinkle beside it (owner, 2026-11-26: the bright teal was "cheap gum").
+  // then, 2026-12-22, the owner's own layout drawing: its page, bars, buttons
+  // and side bar, all blues ("I dont like the amber"). The light half keeps
+  // the same blues on a pale floor. No amber and no bright teal here, ever.
   pixel: {
-    light: { bg: '#E3E8F1', surface: '#F1F4F9', primary: '#A8692B', secondary: '#D2D9E7', accent: '#565D86', muted: '#B8C0D6', 'text-primary': '#1A1C2B', 'text-secondary': '#3B405D' },
-    dark: { bg: '#1C1F31', surface: '#26293E', primary: '#E8A65D', secondary: '#343853', accent: '#6D73B0', muted: '#454B6C', 'text-primary': '#E7EAF6', 'text-secondary': '#C4CAE3' }
+    light: { bg: '#DCE7F2', surface: '#EEF4FA', primary: '#295683', secondary: '#CBDBEA', accent: '#4A7CB2', muted: '#B3C9DE', 'text-primary': '#092236', 'text-secondary': '#2C4A66' },
+    dark: { bg: '#092236', surface: '#0E2E48', primary: '#4A7CB2', secondary: '#112A3E', accent: '#295683', muted: '#13385A', 'text-primary': '#E7EAF6', 'text-secondary': '#9DBBDD' }
   },
   // The Resprite look's cream (owner, 2026-11-28): cream chrome on a sky
   // floor, deep-sea ink, navy for actions, gold beside it. One palette: the
@@ -201,7 +202,7 @@ export const CUSTOM_PRESETS = {
   // half is the Night look, so an old-house dark mode still reads.
   resprite: {
     light: { bg: '#5B9CE4', surface: '#EFE9C8', primary: '#13385A', secondary: '#FFFBE6', accent: '#F6C358', muted: '#D8CFA6', 'text-primary': '#092236', 'text-secondary': '#3C5168' },
-    dark: { bg: '#1C1F31', surface: '#26293E', primary: '#E8A65D', secondary: '#343853', accent: '#6D73B0', muted: '#454B6C', 'text-primary': '#E7EAF6', 'text-secondary': '#C4CAE3' }
+    dark: { bg: '#092236', surface: '#0E2E48', primary: '#4A7CB2', secondary: '#112A3E', accent: '#295683', muted: '#13385A', 'text-primary': '#E7EAF6', 'text-secondary': '#9DBBDD' }
   },
   antiquePeach: { 
     light: { bg: '#FFE8D1', surface: '#FFE8D1', primary: '#F4A460', secondary: '#FFE8D1', accent: '#D2691E', muted: '#DEB887', 'text-primary': '#5C4033', 'text-secondary': '#8B6F47' },

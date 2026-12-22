@@ -96,7 +96,7 @@ export const IconButton = forwardRef(function IconButton(
     >
       {busy
         ? <Loader2 aria-hidden="true" className="hk-spin" style={{ width: "var(--house-icon-control)", height: "var(--house-icon-control)" }} />
-        : <HouseIcon icon={icon} page={iconPage} iconKey={iconKey} />}
+        : <HouseIcon icon={icon} page={iconPage} iconKey={iconKey} size="button" />}
       {disabledReason ? <span id={reasonId} className="hk-sr">{disabledReason}</span> : null}
     </button>
   );

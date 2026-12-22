@@ -89,8 +89,11 @@ export default function useFrameEdit(base, kind) {
 
   const tokens = useMemo(() => {
     const vars = frameVars(look, layout, kind, { colours: !base?.highContrast });
-    return Object.keys(vars).length ? { ...base, vars: { ...base.vars, ...vars } } : base;
-  }, [base, look, layout, kind]);
+    // The buttons' own look is drawn into the button pictures (roles.js);
+    // while editing they are drawn again from the draft.
+    const buttons = draft && base?.buttonVars ? base.buttonVars(look.buttons) : null;
+    return Object.keys(vars).length || buttons ? { ...base, vars: { ...base.vars, ...buttons, ...vars } } : base;
+  }, [base, look, layout, kind, draft]);
 
   // What the stylesheet needs to know beyond the values themselves.
   const attrs = useMemo(() => {

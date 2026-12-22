@@ -5,7 +5,7 @@ html[data-ui-look="pixel"] {
   --pxp-open: #e3897c;
   --pxp-good: #9cc46b;
   --pxp-warn: #f2c08a;
-  --pxp-on: var(--v2-accent, var(--color-primary, #e8a65d));
+  --pxp-on: var(--v2-accent, var(--color-primary, #4a7cb2));
 }
 
 /* ── Desk layout ─────────────────────────────────────────────────── */

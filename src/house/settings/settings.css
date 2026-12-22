@@ -231,15 +231,8 @@
 
 /* Choices: separate buttons (board 07), not a joined strip. */
 [data-house] .hst-lk .hk-field { gap: 0; }
-[data-house] .hst-lk .hk-seg { border: 0; border-radius: 0; background: none; gap: 0.375rem; padding: 0; flex-wrap: wrap; box-shadow: none; }
-[data-house] .hst-lk .hk-seg-opt {
-  flex: 0 0 auto; min-height: var(--house-h-control, 1.75rem); padding: 0 0.625rem;
-  border: var(--house-px-line, 1px) solid var(--house-outline); border-radius: var(--house-px-corner, 0);
-  font-family: var(--house-font-label); font-weight: 400; font-size: var(--house-px-label, var(--house-text-sm));
-  background: var(--house-title, var(--house-raised)); color: var(--house-text); box-shadow: var(--house-px-btn, none);
-}
-[data-house] .hst-lk .hk-seg-opt:first-child { border-left: var(--house-px-line, 1px) solid var(--house-outline); }
-[data-house] .hst-lk .hk-seg-opt[aria-checked="true"] { background: var(--house-accent); color: var(--house-on-accent); font-weight: 400; box-shadow: var(--house-px-on, none); }
+[data-house] .hst-lk .hk-seg { flex-wrap: wrap; }
+[data-house] .hst-lk .hk-seg-opt { flex: 0 0 auto; }
 
 /* Colours: board 07's 8-wide grid. The swatch is the colour picker's own
    button, drawn as a flat 44×28 block with a 1 px outline. */
@@ -275,26 +268,13 @@
 [data-house] .hst-lk-slider .hk-field-name .hk-hint { display: none; }
 [data-house] .hst-lk-slider .hk-slider-track { grid-column: 2; grid-row: 1; padding: 0 0.4375rem; }
 [data-house] .hst-lk-slider .hk-numbox {
-  grid-column: 3; grid-row: 1; width: 3.75rem; min-height: var(--house-h-control, 1.75rem); height: auto;
-  border: 0; border-radius: 0; background: var(--house-well); box-shadow: var(--house-px-sink, none); font-family: var(--house-font-label);
+  grid-column: 3; grid-row: 1; width: 3.75rem; min-height: var(--house-h-control, 1.75rem); height: auto; font-family: var(--house-font-label);
 }
 [data-house] .hst-lk-slider .hk-numbox .hk-bare { min-height: 0; height: var(--house-h-control, 1.75rem); }
 /* "Back to the house's" only shows once the person has set their own. */
 [data-house] .hst-lk-slider .hk-slider[data-inherited] .hk-slider-top > button { visibility: hidden; }
 [data-house] .hst-lk-slider .hk-slider-top > button { min-width: var(--house-h-control, 1.75rem); min-height: var(--house-h-control, 1.75rem); width: var(--house-h-control, 1.75rem); height: var(--house-h-control, 1.75rem); padding: 0; }
-[data-house] .hst-lk-slider .hk-numbox[data-inherited="true"] { color: var(--house-muted); outline: var(--house-px-line, 1px) dashed var(--house-outline); outline-offset: -1px; }
 [data-house] .hst-lk-slider .hk-slider-top > .hk-iconbtn, [data-house] .hst-lk-slider .hk-slider-top > button { grid-column: 4; grid-row: 1; }
-[data-house] .hst-lk-slider .hk-range {
-  -webkit-appearance: none; appearance: none; display: block; height: 0.875rem; min-height: 0; margin: 0.5rem 0;
-  background: linear-gradient(to right, var(--house-accent) 0 var(--hk-fill, 0%), var(--house-page) var(--hk-fill, 0%) 100%);
-  box-shadow: var(--house-px-sink, none); border-radius: 0; opacity: 1;
-}
-[data-house] .hst-lk-slider .hk-range::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 0.875rem; height: 1.5rem; border: 0; border-radius: 0;
-  background: var(--house-text); box-shadow: 0 0 0 var(--house-px-line, 1px) var(--house-outline);
-}
-[data-house] .hst-lk-slider .hk-range::-moz-range-thumb { width: 0.875rem; height: 1.5rem; border: 0; border-radius: 0; background: var(--house-text); box-shadow: 0 0 0 var(--house-px-line, 1px) var(--house-outline); }
-[data-house] .hst-lk-slider .hk-range::-moz-range-track { background: transparent; }
 [data-house] .hst-lk-slider .hk-range:focus-visible { outline: 2px solid var(--house-focus, var(--house-accent)); outline-offset: 0.25rem; }
 
 [data-house] .hst-lk-foot { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-top: 1.5rem; }
@@ -342,3 +322,29 @@
 [data-house] .hst-lk-slider .hk-numbox .hk-bare { flex: 1 1 auto; min-width: 0; width: 100%; }
 [data-house] .hst-lk-slider .hk-unit { color: var(--house-muted); font-size: var(--house-text-xs, 0.75rem); }
 [data-house] .hst-lk[data-phone] .hst-lk-grow { display: none; }
+
+/* The shared setting rows (SettingRows.jsx), the preview and the older
+   pages' buttons inside Display options, in the same pixel buttons as the
+   kit's own (src/house/kit/pixelButtons.css). */
+[data-house][data-house-look="pixel"] :is(.hst-insp :is(.os-seg-opt, .os-choice, .os-reset, .os-valuebox, .os-row-clear, .os-step-btn), .hst-pv-btn.hst-pv-btn,
+  .hst-lk-old button[class*="border"]:not([data-state], [aria-checked], [aria-selected], [aria-haspopup])) {
+  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--pb-text);
+  border-image: var(--pb) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+  min-height: calc((17 + var(--pb-d)) * var(--pb-ap)); padding-bottom: calc(var(--pb-d) * var(--pb-ap)); padding-right: calc(0.5rem + var(--pb-d) * var(--pb-ap));
+}
+[data-house][data-house-look="pixel"] :is(.hst-insp .os-seg-opt[aria-checked="true"], .hst-insp .os-choice[aria-pressed="true"], .hst-pv-btn.hst-pv-btn--on, .hst-lk-old button[class*="border"][aria-pressed="true"]) {
+  border-image-source: var(--pb-on); color: var(--pb-on-text);
+}
+[data-house][data-house-look="pixel"] .hst-insp :is(.os-row-clear, .os-step-btn) { padding: 0; min-width: calc((17 + var(--pb-d)) * var(--pb-ap)); color: var(--pb-glyph); }
+[data-house][data-house-look="pixel"] .hst-pv-btn.hst-pv-icon { padding: 0 calc(var(--pb-d) * var(--pb-ap)) calc(var(--pb-d) * var(--pb-ap)) 0; color: var(--pb-glyph); }
+[data-house][data-house-look="pixel"] .hst-insp .os-range {
+  height: calc((11 + var(--pb-d)) * var(--pb-ap)); box-shadow: none;
+  background: linear-gradient(var(--house-bar-rail, var(--house-border)) 0 0) 0 50% / 100% calc(2 * var(--pb-ap)) no-repeat;
+}
+[data-house][data-house-look="pixel"] .hst-insp .os-range::-webkit-slider-thumb { width: calc((11 + var(--pb-d)) * var(--pb-ap)); height: calc((11 + var(--pb-d)) * var(--pb-ap)); box-shadow: none; background: var(--pg-thumb) 0 0 / 100% 100% no-repeat; }
+[data-house][data-house-look="pixel"] .hst-insp .os-range::-moz-range-thumb { width: calc((11 + var(--pb-d)) * var(--pb-ap)); height: calc((11 + var(--pb-d)) * var(--pb-ap)); box-shadow: none; background: var(--pg-thumb) 0 0 / 100% 100% no-repeat; }
+[data-house][data-house-look="pixel"] .hst-lk-font .hk-picker button[aria-haspopup="listbox"] {
+  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
+  border-image: var(--pb) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+  padding-bottom: calc(var(--pb-d) * var(--pb-ap)); min-height: calc((17 + var(--pb-d)) * var(--pb-ap));
+}

@@ -220,6 +220,15 @@ Borders and bevels are their own tokens (step 1.1), never spacing.
 
 **Changed 2026-12-21 (owner):** the frame's tools have a choice of icon set, `ui_pixel.icons`: Tiles (unset; the owner's drawn button sheet, `kit/frame/TileIcons.jsx`, SVG paths cut from it so they scale), Pixel (the earlier 12 px sprites) and Classic (Lucide lines). A page with no drawn tile falls back to its Lucide icon. The sheet is the owner's art: regenerate from it, never redraw.
 
+**The drawn buttons (owner, 2026-12-22, v0.403.0).** In the pixel look every button is the owner's drawing, not a CSS bevel, and no default colour is amber.
+
+- `src/lib/pixelButton.js` (pure) builds each shape from the sheet's own pixels as a 9-slice picture: tool tile, pill, tab, small round button, pressed state. `scripts/test-pixel-button.mjs` compares them with the sheet row by row.
+- `houseTokens` hands them out as `--pt` (tile), `--pf` (pill on a bar), `--pb` (pill, field, tab), `--pd` (small round) and `--pg-*` (the ring and dot). `src/house/kit/pixelButtons.css` draws with them; a room never draws its own button, tab or field box.
+- One art pixel is `--pb-ap`, always a whole number of device pixels, so edges stay sharp. Corners, shadow, outline and gap in Edit page count in art pixels.
+- Night's colours are the drawing's: page #092236, panels #0E2E48, bars #13385A, side bar #295683, buttons #112A3E, icons #4A7CB2. Never the drawing's grey page.
+- An icon with a drawing uses it (`kit/frame/drawnIcons.jsx`); under 31 px it is the small round button. One without a drawing keeps its line icon until the owner draws it.
+- Older pages not rebuilt yet get the same shapes through `HousePixelStyle.jsx` and `oldButtons.css`.
+
 | Rule | |
 |---|---|
 | One resolver | Every icon is drawn through one `<HouseIcon name>` (step 1.1), so the person's own icons override by page or key |

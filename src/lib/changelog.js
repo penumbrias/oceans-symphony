@@ -20,6 +20,8 @@ export const CHANGELOG = [
   {
     date: "December 22, 2026",
     changes: [
+      { type: "improve", text: "New house: every button, tab, field and arrow now uses the hand-drawn pixel buttons, with their stepped corners and shadow." },
+      { type: "improve", text: "New house: the Night colours are now the blues from the hand-drawn design. The amber is gone." },
       { type: "feature", text: "New house: a \"Tiles\" icon set, hand-drawn by the maker of the app. The earlier sets are still in Display options → Look → Icons." },
       { type: "feature", text: "New house: \"Edit page\" lets you drag the edges of the top bar, tools, side bar and bottom bar to resize them, move bars to another side, and style each one." },
       { type: "feature", text: "New house: tool buttons have their own size, spacing, corners, outline and shadow." },

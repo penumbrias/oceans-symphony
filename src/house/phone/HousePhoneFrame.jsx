@@ -46,6 +46,7 @@ import { useAttentionSlot, ATTENTION } from "@/lib/attentionSlot";
 import { useHouseTokens } from "@/house/tokens/useHouseTokens";
 import { HouseScope } from "@/house/tokens/HouseRoot";
 import { oldRoomFontStyle } from "@/house/tokens/roles";
+import HousePixelStyle from "@/house/kit/frame/HousePixelStyle";
 import HouseSheets from "@/house/checkin/HouseSheets";
 import { Button, IconButton } from "@/house/kit/Button";
 import Menu from "@/house/kit/Menu";
@@ -395,6 +396,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
   return (
     <HouseSheets tokens={tokens} size="phone">
     <div ref={frameRef} onClickCapture={edit.capture} className="hp" data-house-frame="" data-house-phone="" data-editing={edit.editing || undefined} data-size="phone" style={oldRoomFontStyle(tokens?.fonts)}>
+      <HousePixelStyle tokens={tokens} />
       <HouseScope {...scope()} className="hp-skips">
         <a href="#main-content" className="hp-skip">Skip to the page</a>
       </HouseScope>

@@ -24,7 +24,9 @@ export const BAR_NUMBERS = Object.freeze({
   line: [0, 6, 1], shadow: [0, 8, 0], corners: [0, 24, 0], pad: [0, 16, 4], margin: [0, 16, 0], textSize: [80, 160, 100],
 });
 export const BUTTON_NUMBERS = Object.freeze({
-  size: [24, 44, 32], gap: [0, 16, 0], corners: [0, 22, 8], line: [0, 4, 0], shadow: [0, 6, 3],
+  // Size is on-screen px; the rest count the drawing's own pixels
+  // (src/lib/pixelButton.js), so any of them stays pixel art.
+  size: [24, 72, 32], gap: [0, 12, 0], corners: [0, 11, 4], line: [0, 3, 0], shadow: [0, 4, 2],
 });
 const BAR_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
 const BUTTON_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
@@ -112,8 +114,8 @@ export const BUTTON_PRESETS = Object.freeze([
   { id: "tiles", label: "Tiles", buttons: null },
   { id: "flat", label: "Flat", buttons: { shadow: 0 } },
   { id: "outlined", label: "Outlined", buttons: { line: 1, shadow: 0 } },
-  { id: "round", label: "Round", buttons: { corners: 22 } },
-  { id: "square", label: "Square", buttons: { corners: 0, line: 1, shadow: 2 } },
+  { id: "round", label: "Round", buttons: { corners: 11 } },
+  { id: "square", label: "Square", buttons: { corners: 0, shadow: 2 } },
 ]);
 const SHAPE_KEYS = Object.keys(BUTTON_NUMBERS);
 export function buttonPresetOf(look) {
@@ -169,13 +171,16 @@ export function frameVars(look, layout, kind, { colours = true } = {}) {
     }
     if (layout?.[bar] != null) v[`${n}-size`] = `${clampBarSize(kind, bar, layout[bar])}rem`;
   }
+  // The pixel look draws the buttons' shape and colours into their pictures
+  // (pixelButtonVars); these are the space between them, and the rounded
+  // buttons of the smooth look, which has no pixels.
   const b = l.buttons || {};
+  if (b.gap != null) v["--ht-gap"] = String(b.gap);
   if (b.size != null) v["--ht-size"] = px(b.size);
-  if (b.gap != null) v["--ht-gap"] = px(b.gap);
-  if (b.corners != null) v["--ht-corner"] = px(b.corners);
+  if (b.corners != null) v["--ht-corner"] = px(b.corners * 2);
   if (b.line != null) v["--ht-line"] = px(b.line);
   if (b.lineStyle) v["--ht-line-style"] = b.lineStyle;
-  if (b.shadow != null) v["--ht-shadow"] = px(b.shadow);
+  if (b.shadow != null) v["--ht-shadow"] = px(b.shadow * 1.5);
   if (colours) {
     if (b.bg) v["--ht-bg"] = b.bg;
     if (b.ink || b.bg) v["--ht-ink"] = b.ink || readableOn(b.bg);

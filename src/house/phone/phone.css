@@ -107,7 +107,6 @@
 [data-house] .hp-logo-link { display: inline-flex; align-items: center; justify-content: center; width: var(--house-target); height: var(--house-target); }
 [data-house] .hp-logo { width: 2rem; height: 2rem; object-fit: contain; image-rendering: pixelated; border: var(--house-px-line, 1px) solid var(--house-outline); }
 [data-house][data-house-look="pixel"].hp-head { border-bottom: var(--house-px-line, 1px) solid var(--house-outline); min-height: 3.5rem; }
-[data-house][data-house-look="pixel"].hp-head .hk-iconbtn.hk-btn--secondary { width: 2.75rem; height: 2.75rem; }
 [data-house-phone] .hp-canvas--room { padding: 0; }
 
 
@@ -144,12 +143,6 @@
 /* Sheets and the old dialogs start right of the rail (Support stays live). */
 :root:has([data-house-phone]) [data-os-overlay] { left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); }
 [data-house].hp-head > .hk-swave { position: absolute; left: 0; right: 0; z-index: 0; }
-/* Header buttons over the art: the prototype's dark glass, cream glyphs. */
-[data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary) {
-  background: rgb(9 34 54 / 0.55); color: var(--hp-art-cream);
-  border-color: var(--hp-art-deep); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.15);
-}
-[data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary):hover { background: rgb(9 34 54 / 0.8); }
 /* The old dialogs (full width on a phone) start right of the rail too, so
    Support on the rail stays one tap away with one open (§14). */
 :root:has([data-house-phone]) [data-os-dialog][data-state="open"] {

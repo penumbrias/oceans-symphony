@@ -1,0 +1,21 @@
+/* The app's shared <Button> (components/ui/button.jsx, .os-btn) while the
+   house is on, in the owner's pixels: see HousePixelStyle.jsx. */
+:root:has([data-house-pixel]) .os-btn {
+  --old-face: var(--pb);
+  position: relative; isolation: isolate; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--pb-text);
+}
+:root:has([data-house-pixel]) .os-btn::before {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; pointer-events: none;
+  inset: 0 0 calc(var(--pb-d) * var(--pb-ap) * -1) 0; border: 1px solid transparent;
+  border-image: var(--old-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+:root:has([data-house-pixel]) .os-btn-main { --old-face: var(--pb-on); color: var(--pb-on-text); }
+:root:has([data-house-pixel]) .os-btn.bg-destructive { --old-face: var(--pb-danger); color: var(--pb-danger-text); }
+@media (hover: hover) {
+  :root:has([data-house-pixel]) .os-btn:hover:not(.os-btn-main, .bg-destructive) { --old-face: var(--pb-hover); background: none; color: var(--pb-text); }
+  :root:has([data-house-pixel]) .os-btn-main:hover { background: none; }
+}
+:root:has([data-house-pixel]) .os-btn:active { transform: translate(calc(var(--pb-d) * var(--pb-ap)), calc(var(--pb-d) * var(--pb-ap))); opacity: 1; }
+:root:has([data-house-pixel]) .os-btn:active::before { translate: calc(var(--pb-d) * var(--pb-ap) * -1) calc(var(--pb-d) * var(--pb-ap) * -1); --old-face: var(--pb-down); }
+/* The floating reminder card: square, like the house's own panels. */
+:root:has([data-house-pixel]) .os-float-right .bg-card { border-radius: 0; font-family: var(--font-sans); }

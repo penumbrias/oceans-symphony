@@ -7,7 +7,7 @@ html[data-ui-look="pixel"] .px-sysmap-inner { height: calc(100dvh - 250px - var(
 }
 
 html[data-ui-look="pixel"] .px-iw {
-  --px-accent: #e8a65d;
+  --px-accent: #4a7cb2;
   position: relative; width: 100%; height: 100%;
   display: grid; gap: 2px; font-family: var(--px-font); color: var(--px-text);
 }

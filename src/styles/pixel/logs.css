@@ -6,7 +6,7 @@
    .pxg-chip, .pxg-ins (sunken well), .pxg-tick, .pxg-sq (colour square). */
 
 html[data-ui-look="pixel"] {
-  --pxg-on: var(--color-primary, #e8a65d);
+  --pxg-on: var(--color-primary, #4a7cb2);
   --pxg-on-text: var(--color-bg, #1a1c2b);
   --pxg-row: color-mix(in srgb, var(--px-panel) 88%, var(--px-sunk));
   --pxg-good: #9cc46b;

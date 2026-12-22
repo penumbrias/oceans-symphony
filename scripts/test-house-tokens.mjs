@@ -167,6 +167,19 @@ test("the person's own readable colours are kept exactly", () => {
   if (contrastRatio(sw.text, sw.panel) >= 4.5 && contrastRatio(sw.text, sw.deep) >= 4.5 && !t.adjusted.includes("text")) assert.equal(t.roles.text, sw.text);
 });
 
+test("Night is the owner's drawing: its bars and buttons, no amber", () => {
+  const t = R.houseTokens(P.translatePaint({}, { device: {}, houseDefault: "pixel" }), { look: "pixel" });
+  assert.deepEqual(["head", "tools", "rail", "status"].map((b) => t.vars[`--house-bar-${b}`]), ["#13385A", "#0E2E48", "#295683", "#13385A"]);
+  assert.equal(t.vars["--pb-face"], "#112A3E");
+  assert.equal(t.vars["--pb-glyph"], "#4A7CB2");
+  assert.ok(!JSON.stringify(t.vars).toUpperCase().includes("E8A65D"));
+  const cream = R.houseTokens(P.translatePaint({}, { device: { selectedTheme: "resprite" }, houseDefault: "pixel" }), { look: "pixel" });
+  assert.equal(cream.vars["--house-bar-rail"], undefined, "another theme keeps its own bars");
+  assert.equal(t.buttonVars({ bg: "#FFFFFF" })["--pb-face"], "#FFFFFF");
+  const hc = R.houseTokens(P.translatePaint({}, { device: {}, houseDefault: "pixel" }), { look: "pixel", highContrast: true });
+  assert.equal(hc.buttonVars({ bg: "#FFFFFF" })["--pb-face"], hc.roles.raised, "high contrast leaves picked colours out");
+});
+
 test("CSS vars: every role and the shape and fonts, nothing else", () => {
   const paint = P.translatePaint({ ui_pixel: { corners: 4, bevel: 3 } }, { device: {} });
   const t = R.houseTokens(paint, { look: "pixel" });
@@ -175,7 +188,7 @@ test("CSS vars: every role and the shape and fonts, nothing else", () => {
   assert.equal(t.vars["--house-corner"], "4px", "the person's corners win");
   assert.equal(t.vars["--house-bevel"], "3px", "the person's bevel wins");
   assert.equal(t.vars["--house-border-w"], "2px");
-  for (const k of Object.keys(t.vars)) assert.match(k, /^--house-/);
+  for (const k of Object.keys(t.vars)) assert.match(k, /^--(house|p[bdgtf]|ht-ap)/);
   const smooth = R.houseTokens(P.translatePaint({}, { device: {} }), { look: "smooth" });
   assert.equal(smooth.vars["--house-corner"], "12px");
   assert.equal(smooth.vars["--house-bevel"], "0px");
@@ -249,8 +262,8 @@ test("house themes: Night is the default, Resprite cream stays a theme, other th
   for (const themeMode of ["dark", "light"]) {
     const fresh = P.translatePaint({}, { ...H, device: { themeMode } });
     assert.equal(fresh.tokens.variant, "dark", `Night is drawn dark whatever the old mode says (${themeMode})`);
-    assert.equal(fresh.tokens.swatches.panel, "#26293E");
-    assert.equal(fresh.tokens.swatches.wave, "#6D73B0");
+    assert.equal(fresh.tokens.swatches.panel, "#0E2E48");
+    assert.equal(fresh.tokens.swatches.wave, "#295683");
     assert.deepEqual(R.houseTokens(fresh, { look: "pixel" }).failures, []);
   }
   // Picked the cream: light, sky floor, cream wells.
@@ -264,8 +277,8 @@ test("house themes: Night is the default, Resprite cream stays a theme, other th
   // Picked Night: dark, the desktop's palette.
   const night = P.translatePaint({}, { ...H, device: { selectedTheme: "pixel", themeMode: "light" } });
   assert.equal(night.tokens.variant, "dark");
-  assert.equal(night.tokens.swatches.panel, "#26293E");
-  assert.equal(night.tokens.swatches.wave, "#6D73B0", "Night keeps its periwinkle wave");
+  assert.equal(night.tokens.swatches.panel, "#0E2E48");
+  assert.equal(night.tokens.swatches.wave, "#295683", "Night's wave is the drawing's side bar blue");
   assert.equal(R.houseTokens(night, { look: "pixel" }).roles.well, R.houseTokens(night, { look: "pixel" }).roles.page, "other themes: wells are the floor, as before");
   // Picked another theme: the old mode still decides.
   assert.equal(P.translatePaint({}, { ...H, device: { selectedTheme: "ocean", themeMode: "dark" } }).tokens.variant, "dark");

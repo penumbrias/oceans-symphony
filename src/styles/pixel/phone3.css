@@ -151,7 +151,7 @@ html[data-ui-look="pixel"] .px-refill-left { font-family: var(--px-font); color:
 html[data-ui-look="pixel"] .px-refill-left.low { color: #f2c08a; }
 html[data-ui-look="pixel"] .px-refill-bar { display: block; position: relative; height: 0.8em; background: var(--px-sunk); box-shadow: var(--px-sunken); }
 html[data-ui-look="pixel"] .px-refill-bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--color-primary) 60%, #8a90d6); }
-html[data-ui-look="pixel"] .px-refill-bar > span.low { background: #e8a65d; }
+html[data-ui-look="pixel"] .px-refill-bar > span.low { background: var(--color-warning, #e5857a); }
 html[data-ui-look="pixel"] .px-refill:focus-visible { outline: 2px solid var(--color-primary); }
 
 /* ── Quick check-in (CheckInPhone) ─────────────────────────────────── */

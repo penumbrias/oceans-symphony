@@ -151,19 +151,19 @@ function ColourRow({ part, k, label }) {
 function Choice({ label, value, onChange, options }) {
   return <div className="fe-choice"><span className="hk-label" aria-hidden="true">{label}</span><Segmented label={label} value={value} onChange={onChange} options={options} /></div>;
 }
-function OutlineRows({ part, spec }) {
+function OutlineRows({ part, spec, unit }) {
   return (
     <>
-      <NumberRow part={part} spec={spec} k="line" label="Thickness" />
+      <NumberRow part={part} spec={spec} k="line" label="Thickness" unit={unit} />
       <Choice label="Style" value={part.get("lineStyle") || "solid"} onChange={(v) => part.set("lineStyle", v === "solid" ? null : v)} options={LINE_STYLES.map((s) => ({ value: s, label: STYLE_WORDS[s] }))} />
       <ColourRow part={part} k="lineColour" label="Outline colour" />
     </>
   );
 }
-function ShadowRows({ part, spec }) {
+function ShadowRows({ part, spec, unit }) {
   return (
     <>
-      <NumberRow part={part} spec={spec} k="shadow" label="Depth" />
+      <NumberRow part={part} spec={spec} k="shadow" label="Depth" unit={unit} />
       <ColourRow part={part} k="shadowColour" label="Shadow colour" />
     </>
   );
@@ -179,7 +179,8 @@ function BarBody({ edit, bar, waveOn }) {
   const lim = bar === "all" ? null : BAR_SIZES[kind][bar];
   const sides = BAR_SIDES[bar];
   const sized = lim ? layout[bar] != null || (sides && barSide(layout, bar) !== sides[0]) : false;
-  const spec = BAR_NUMBERS;
+  // The drawing's own bars have no outline; other themes draw a line.
+  const spec = edit.tokens?.vars?.["--house-bar-line"] ? { ...BAR_NUMBERS, line: [...BAR_NUMBERS.line.slice(0, 2), 0] } : BAR_NUMBERS;
   return (
     <>
       {lim ? (
@@ -214,6 +215,8 @@ function BarBody({ edit, bar, waveOn }) {
   );
 }
 
+// Counted in the drawing's own pixels, not the screen's.
+const DOTS = "";
 function ButtonsBody({ edit }) {
   const part = usePart(edit, ["buttons"]);
   const spec = BUTTON_NUMBERS;
@@ -221,11 +224,12 @@ function ButtonsBody({ edit }) {
     <>
       <Fold title="Size and spacing" part={part} keys={["size", "gap"]}>
         <NumberRow part={part} spec={spec} k="size" label="Button size" />
-        <NumberRow part={part} spec={spec} k="gap" label="Extra space between" />
+        <p className="fe-note">Buttons grow in whole pixels, so they stay sharp. The numbers below count the drawing&apos;s own pixels.</p>
+        <NumberRow part={part} spec={spec} k="gap" label="Extra space between" unit={DOTS} />
       </Fold>
-      <Fold title="Shape" part={part} keys={["corners"]}><NumberRow part={part} spec={spec} k="corners" label="Corner rounding" /></Fold>
-      <Fold title="Outline" part={part} keys={["line", "lineStyle", "lineColour"]}><OutlineRows part={part} spec={spec} /></Fold>
-      <Fold title="Shadow" part={part} keys={["shadow", "shadowColour"]}><ShadowRows part={part} spec={spec} /></Fold>
+      <Fold title="Shape" part={part} keys={["corners"]}><NumberRow part={part} spec={spec} k="corners" label="Corner rounding" unit={DOTS} /></Fold>
+      <Fold title="Outline" part={part} keys={["line", "lineStyle", "lineColour"]}><OutlineRows part={part} spec={spec} unit={DOTS} /></Fold>
+      <Fold title="Shadow" part={part} keys={["shadow", "shadowColour"]}><ShadowRows part={part} spec={spec} unit={DOTS} /></Fold>
       <Fold title="Colours" part={part} keys={["bg", "ink"]}>
         <ColourRow part={part} k="bg" label="Button" />
         <ColourRow part={part} k="ink" label="Icon" />

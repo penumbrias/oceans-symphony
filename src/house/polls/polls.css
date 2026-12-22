@@ -103,3 +103,9 @@
 
 /* The toolbar never gives up its height to the scrolling floor. */
 [data-house].hpo--studio > .hpo-bar { flex: none; min-height: max-content; overflow: visible; }
+
+/* The tick stays a thin square (owner, 2026-11-25), never a pixel button. */
+[data-house][data-house-look="pixel"] .hpo-tick.hk-btn.hk-btn { border: 1px solid var(--house-border); background: var(--house-well); padding: 0; }
+[data-house][data-house-look="pixel"] .hpo-tick.hk-btn.hk-btn::before { display: none; }
+[data-house][data-house-look="pixel"] .hpo-tick.hk-btn.hk-btn > * { translate: none; }
+[data-house][data-house-look="pixel"] .hpo-tick.hk-btn.hk-btn[aria-pressed="true"] { background: var(--house-accent); color: var(--house-on-accent); }
