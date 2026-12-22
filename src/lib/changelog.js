@@ -18,6 +18,28 @@
 
 export const CHANGELOG = [
   {
+    date: "December 21, 2026",
+    changes: [
+      { type: "feature", text: "New house: a \"Tiles\" icon set, hand-drawn by the maker of the app. Pick it in Display options → Look → Icons." },
+      { type: "feature", text: "New house: \"Edit page\" lets you drag the edges of the top bar, tools, side bar and bottom bar to resize them, move bars to another side, and style each one." },
+      { type: "feature", text: "New house: tool buttons have their own size, spacing, corners, outline and shadow." },
+    ],
+  },
+  {
+    date: "December 19, 2026",
+    changes: [
+      { type: "fix", text: "Phone apps: importing a backup with lots of pictures no longer runs out of memory, which on iPhone lost the pictures and kept reloading the app." },
+      { type: "improve", text: "Settings → About has a link to join the iPhone and iPad beta on TestFlight." },
+    ],
+  },
+  {
+    date: "December 6, 2026",
+    version: "0.376.5",
+    changes: [
+      { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
+    ],
+  },
+  {
     date: "December 6, 2026",
     changes: [
       { type: "improve", text: "New house: Night is now the default colours; the Resprite cream stays a theme you can pick." },

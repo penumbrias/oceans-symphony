@@ -19,7 +19,7 @@ import { hasPrivateFileCopy } from "@/lib/platform";
 import { APP_VERSION } from "@/lib/appVersion";
 import {
   listMirroredDbKeys, readBestDbMirror, readRegistryMirror, isMirrorableBlob,
-  mirrorDbBlob, mirrorRegistry, hookMirrorLifecycle, listMediaMirror, readMediaMirror, mirrorMedia,
+  mirrorDbBlob, flushMirror, mirrorRegistry, hookMirrorLifecycle, listMediaMirror, readMediaMirror, mirrorMedia,
 } from "@/lib/nativeMirror";
 
 const IDB_NAME = "oceans_symphony";
@@ -130,32 +130,89 @@ export async function restoreFromMirrorIfWiped() {
 // and every picture / font has a private-file copy (this is also how
 // existing users get their first copy), and put back any picture / font
 // the web view lost. Runs once per launch; never throws.
+//
+// v0.376.6 — it can't put the app in a reload loop. On iPhone the system
+// kills a page that runs out of memory and the app reloads it, so a copy
+// too big for the phone would be tried again on every launch, a little
+// while after opening ("it scrolls a bit, then refreshes", over and over).
+// So: it waits until the app has settled, takes one item at a time with a
+// breath between, and writes down the item it's on. If the app was killed
+// during an item, that item is left out for a while (its own copy in the
+// web view is untouched) and everything else carries on.
+const UPKEEP_KEY = "symphony_mirror_upkeep_v1";       // the item in progress
+const UPKEEP_SKIP_KEY = "symphony_mirror_upkeep_skip_v1"; // item → when it was set aside
+const SKIP_FOR_MS = 14 * 24 * 60 * 60 * 1000;
+const START_AFTER_MS = 8000;
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function readSkips() {
+  try {
+    const o = JSON.parse(localStorage.getItem(UPKEEP_SKIP_KEY) || "{}");
+    return o && typeof o === "object" ? o : {};
+  } catch { return {}; }
+}
+// Items set aside because the app died while copying them (and still
+// within their time out).
+export function setAsideUpkeepItems(now = Date.now()) {
+  const skips = readSkips();
+  const live = {};
+  for (const [item, at] of Object.entries(skips)) if (now - Number(at) < SKIP_FOR_MS) live[item] = at;
+  return live;
+}
+function noteKilledItem() {
+  try {
+    const left = JSON.parse(localStorage.getItem(UPKEEP_KEY) || "null");
+    localStorage.removeItem(UPKEEP_KEY);
+    if (!left?.item) return;
+    const skips = setAsideUpkeepItems();
+    skips[left.item] = Date.now();
+    localStorage.setItem(UPKEEP_SKIP_KEY, JSON.stringify(skips));
+    console.warn("[nativeMirror] the app closed while copying", left.item, "— leaving it out for now");
+  } catch { /* no localStorage: nothing to remember with */ }
+}
+function startItem(item) {
+  try { localStorage.setItem(UPKEEP_KEY, JSON.stringify({ item, at: Date.now() })); } catch { /* ok */ }
+}
+function endItem() {
+  try { localStorage.removeItem(UPKEEP_KEY); } catch { /* ok */ }
+}
+
 let _maintained = false;
 export async function runMirrorMaintenance() {
   if (!hasPrivateFileCopy() || _maintained) return;
   _maintained = true;
   hookMirrorLifecycle();
+  noteKilledItem();
+  await pause(START_AFTER_MS);
+  const skips = setAsideUpkeepItems();
   try {
     const idb = await openStore();
     const keys = await idb.getAllKeys(IDB_STORE);
     for (const key of keys.filter(isDataBlobKey)) {
+      const item = `db:${key}`;
+      if (skips[item]) continue;
+      startItem(item);
       const raw = asString(await idb.get(IDB_STORE, key));
-      if (!isMirrorableBlob(raw)) continue;
-      const best = await readBestDbMirror(key);
-      if (!best || best.raw !== raw) mirrorDbBlob(key, raw);
+      if (isMirrorableBlob(raw)) {
+        const best = await readBestDbMirror(key);
+        // Written now, inside this item, so a kill is pinned on it.
+        if (!best || best.raw !== raw) { mirrorDbBlob(key, raw); await flushMirror(); }
+      }
+      endItem();
+      await pause(50);
     }
     const reg = await idb.get(IDB_STORE, REGISTRY_KEY);
     if (reg) {
       const cur = await readRegistryMirror();
       if (JSON.stringify(cur) !== JSON.stringify(reg)) await mirrorRegistry(reg);
     }
-  } catch (e) { console.warn("[nativeMirror] blob upkeep failed", e); }
+  } catch (e) { console.warn("[nativeMirror] blob upkeep failed", e); endItem(); }
 
-  await syncMedia("img");
-  await syncMedia("font");
+  await syncMedia("img", skips);
+  await syncMedia("font", skips);
 }
 
-async function syncMedia(kind) {
+async function syncMedia(kind, skips = {}) {
   try {
     const store = kind === "img" ? await import("@/lib/localImageStorage") : await import("@/lib/localFontStorage");
     const onDevice = new Set(kind === "img" ? await store.listLocalImageIds() : await store.listLocalFontIds());
@@ -163,18 +220,33 @@ async function syncMedia(kind) {
     // Put back anything the web view lost.
     for (const id of inFiles) {
       if (onDevice.has(id)) continue;
+      const item = `${kind}:put-back:${id}`;
+      if (skips[item]) continue;
+      startItem(item);
       const data = await readMediaMirror(kind, id);
-      if (!data) continue;
-      try {
-        if (kind === "img") await store.saveLocalImage(id, data, undefined, { mirror: false });
-        else await store.saveLocalFont(id, data, { mirror: false });
-      } catch (e) { console.warn(`[nativeMirror] restore ${kind} ${id} failed`, e); }
+      if (data) {
+        try {
+          if (kind === "img") await store.saveLocalImage(id, data, undefined, { mirror: false });
+          else await store.saveLocalFont(id, data, { mirror: false });
+        } catch (e) { console.warn(`[nativeMirror] restore ${kind} ${id} failed`, e); }
+      }
+      endItem();
+      await pause(50);
     }
-    // Give everything else its first private-file copy.
+    // Give everything else its first private-file copy. Pictures go as the
+    // stored Blob, read when the copy runs and written in pieces.
     for (const id of onDevice) {
       if (inFiles.has(id)) continue;
-      const data = kind === "img" ? await store.getLocalImageAsDataUrl(id) : await store.getLocalFont(id);
-      if (typeof data === "string") await mirrorMedia(kind, id, data);
+      const item = `${kind}:copy:${id}`;
+      if (skips[item]) continue;
+      startItem(item);
+      if (kind === "img") await mirrorMedia(kind, id, () => store.readLocalImageBlob(id));
+      else {
+        const data = await store.getLocalFont(id);
+        if (typeof data === "string") await mirrorMedia(kind, id, data);
+      }
+      endItem();
+      await pause(50);
     }
-  } catch (e) { console.warn(`[nativeMirror] ${kind} upkeep failed`, e); }
+  } catch (e) { console.warn(`[nativeMirror] ${kind} upkeep failed`, e); endItem(); }
 }

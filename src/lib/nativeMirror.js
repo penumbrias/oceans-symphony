@@ -400,13 +400,70 @@ export async function readRegistryMirror() {
 }
 
 // ── Pictures & fonts ("img" | "font") ──
-export function mirrorMedia(kind, id, dataUrl) {
-  if (!hasPrivateFileCopy() || !id || typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) return Promise.resolve();
+//
+// v0.376.6: one file at a time, made only when its turn comes. Before, a
+// picture was turned into one big base64 string the moment it was saved,
+// and the copy then waited in line. An import of a few hundred pictures
+// (or one long video) made every one of those strings at once, the iPhone
+// app ran out of memory, the system killed the page and it reloaded,
+// mid-import ("none of our pictures came across", then "it keeps
+// refreshing"). Now `source` can be the Blob itself (or a function that
+// reads it): it's read only when the copy runs, and a Blob is streamed to
+// the file in pieces, so the biggest string ever held is one piece. The
+// copy is written beside the real one and moved into place last, so a copy
+// cut short is never taken for a whole one.
+const MEDIA_SLICE_BYTES = 3 * 128 * 1024; // a multiple of 3 → 512 KB of base64
+async function blobSliceBase64(slice) {
+  const { bytesToBase64 } = await import("@/lib/base64");
+  return bytesToBase64(new Uint8Array(await slice.arrayBuffer()));
+}
+async function writeMediaFile(F, path, id, value) {
+  const fs = F.Filesystem;
+  const canStream = typeof fs.appendFile === "function" && typeof fs.rename === "function";
+  if (!canStream) {
+    // Desktop bridge: one write (its file copy has no append), same file.
+    let dataUrl = value;
+    if (value instanceof Blob) {
+      const { blobToBase64 } = await import("@/lib/base64");
+      dataUrl = `data:${value.type || "application/octet-stream"};base64,${await blobToBase64(value)}`;
+    }
+    await writeText(F, path, JSON.stringify({ id, data: dataUrl }));
+    return;
+  }
+  const part = `${path}.part`;
+  const target = { path: `${ROOT}/${part}`, directory: F.dir, encoding: F.utf8 };
+  if (typeof value === "string") {
+    await writeText(F, part, JSON.stringify({ id, data: value }));
+  } else {
+    const head = JSON.stringify(`data:${value.type || "application/octet-stream"};base64,`).slice(0, -1);
+    await fs.writeFile({ ...target, data: `{"id":${JSON.stringify(id)},"data":${head}`, recursive: true });
+    for (let off = 0; off < value.size; off += MEDIA_SLICE_BYTES) {
+      const piece = await blobSliceBase64(value.slice(off, Math.min(off + MEDIA_SLICE_BYTES, value.size)));
+      await nextFrame();
+      await fs.appendFile({ ...target, data: piece });
+    }
+    await fs.appendFile({ ...target, data: '"}' });
+  }
+  await removeFile(F, path);
+  await fs.rename({ from: `${ROOT}/${part}`, to: `${ROOT}/${path}`, directory: F.dir, toDirectory: F.dir });
+}
+
+// `source`: a data URL string, a Blob, or a function returning either
+// (called when the copy's turn comes). Resolves once the copy is written
+// (or skipped); never rejects.
+export function mirrorMedia(kind, id, source) {
+  if (!hasPrivateFileCopy() || !id || !source) return Promise.resolve();
+  if (typeof source === "string" && !source.startsWith("data:")) return Promise.resolve();
   return queue(async () => {
     const F = await fs();
     if (!F) return;
-    try { await writeText(F, `${kind}/${encodeName(id)}.json`, JSON.stringify({ id, data: dataUrl })); noteOk(); }
-    catch (e) { noteErr(e); }
+    try {
+      const value = typeof source === "function" ? await source() : source;
+      const ok = value instanceof Blob ? value.size > 0 : typeof value === "string" && value.startsWith("data:");
+      if (!ok) return;
+      await writeMediaFile(F, `${kind}/${encodeName(id)}.json`, id, value);
+      noteOk();
+    } catch (e) { noteErr(e); }
   });
 }
 export function deleteMediaMirror(kind, id) {

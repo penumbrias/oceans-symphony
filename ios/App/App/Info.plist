@@ -51,6 +51,16 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is only used when you choose to take a photo, for example a profile picture or a picture to attach. Photos stay on your device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Your photo library is only opened when you choose a picture to add, such as a profile picture. Pictures stay on your device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>This lets you save a picture or export from the app into your photo library when you choose to.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is only used when you choose to record a video to attach or use voice typing. Nothing is recorded otherwise, and recordings stay on your device.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Speech recognition is only used when you tap the microphone to type with your voice.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location is only used when you choose to save a location record. It stays on your device and is never sent anywhere.</string>
 	<key>UIBackgroundModes</key>

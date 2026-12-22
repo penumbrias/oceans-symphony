@@ -13,10 +13,14 @@ import {
   ListPlus, GitBranch, LayoutTemplate, Music, ArrowUpDown, Archive, Contact, Copy, Heart, Smile, Zap, Layers,
   Sparkles, BarChart2, BellRing, Bell, PanelTop, MessageSquare, Wrench, Server, ShieldCheck, Upload, Download,
   RefreshCw, Eraser, Lock, Table2, LifeBuoy, EyeOff, Megaphone, Map, Eye, Bug, Stethoscope,
-  MessageSquareHeart, ClipboardList, Package, FileStack,
+  MessageSquareHeart, ClipboardList, Package, FileStack, Smartphone,
   PanelsTopLeft,
 } from "lucide-react";
-import { isNative } from "@/lib/platform";
+import { isNative, getNativePlatform } from "@/lib/platform";
+import { openExternalUrl } from "@/lib/openExternalUrl";
+
+// Public TestFlight group for the iPhone / iPad beta.
+export const IOS_TESTFLIGHT_URL = "https://testflight.apple.com/join/vW1DKFfN";
 import ProfileSettings from "@/components/settings/ProfileSettings";
 import TermsSettings from "@/components/settings/TermsSettings";
 import SystemSwitcherPanel from "@/components/systems/SystemSwitcherPanel";
@@ -265,6 +269,10 @@ export function buildSettingsGroups(ctx) {
           keywords: "preview mode example wiki walkthrough demo", render: () => <PreviewModeSection /> },
         { id: "feedback-survey", label: "Share feedback", hint: "A few questions from the app's creator", icon: MessageSquareHeart,
           keywords: "feedback survey questions creator usability suggestions email", action: () => ctx.openFeedbackSurvey?.() },
+        { id: "ios-beta", label: "Get it on iPhone or iPad", hint: "Join the TestFlight beta", icon: Smartphone,
+          keywords: "iphone ipad ios apple testflight beta download install app store",
+          when: () => getNativePlatform() !== "ios",
+          action: () => openExternalUrl(IOS_TESTFLIGHT_URL) },
         { id: "bug-report", label: "Found a bug?", hint: "Open a report with your build info attached", icon: Bug,
           keywords: "bug report issue feedback github", action: () => ctx.openBugReport?.() },
         { id: "disclaimer", label: "Medical disclaimer", hint: "Not a medical product", icon: Stethoscope,
