@@ -332,7 +332,7 @@ await test("Resprite desktop frame: wave header, File menu, tool row, rail of pl
   assert.match(frame, /<SpriteWave \/>/, "the sprite wave over the header");
   assert.match(frame, /<FileButton /, "the logo is the File button");
   assert.match(frame, /<FileMenu /, "the File menu's contents");
-  assert.match(frame, /<ToolRow label="Quick tools">/, "the tool row under the header");
+  assert.match(frame, /<ToolRow label="Quick tools" side=/, "the tool row under the header");
   assert.match(frame, /<Rail label="Places">/, "the places down the left");
   assert.match(frame, /p\.id === "support" \? "hf-rail-support"/, "Support is on the rail, lifted over old dialogs");
   assert.match(read("src/house/phone/HousePhoneFrame.jsx"), /<FileMenu /, "the phone shares the same File menu");

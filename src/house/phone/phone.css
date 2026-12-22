@@ -94,7 +94,7 @@
    once the frame is gone (this sheet stays loaded until a reload). */
 :root:has([data-house-phone]) [data-os-overlay] { bottom: var(--house-sheet-bottom, 0px); }
 :root:has([data-house-phone]) [data-os-dialog] { --os-sab: var(--house-dialog-sab); }
-:root:has([data-house-phone]) [data-os-sheet][data-side="bottom"] { bottom: var(--house-sheet-bottom, 0px); left: var(--house-sheet-left, 0px); --os-sab: 0px; }
+:root:has([data-house-phone]) [data-os-sheet][data-side="bottom"] { bottom: var(--house-sheet-bottom, 0px); left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); --os-sab: 0px; }
 :root:has([data-house-phone]) [data-os-sheet][data-side="left"],
 :root:has([data-house-phone]) [data-os-sheet][data-side="right"] { bottom: var(--house-sheet-bottom, 0px); height: auto; }
 [data-house].hp-bottom { pointer-events: auto; }
@@ -119,15 +119,18 @@
    under the same wave. */
 [data-house].hp-head[data-wave="sprite"] {
   --hp-art-deep: #092236; --hp-art-cream: #EFE9C8;
-  min-height: var(--house-target); flex-wrap: nowrap;
+  min-height: var(--house-target);
   padding-top: min(env(safe-area-inset-top, 0px), 64px);
   background: var(--hp-art-deep); color: var(--hp-art-cream);
   border-bottom: 1px solid var(--house-outline);
 }
+/* On a row of its own, the name keeps clear of the drawn logo (138 px). */
+@container hp-head (max-width: 20em) {
+  [data-house] .hk-swave ~ .hp-titles { flex: 1 0 calc(100% - 146px); margin-left: 138px; }
+}
 [data-house].hp-head[data-wave="sprite"] .hp-title { text-shadow: 1px 1px 0 var(--hp-art-deep); }
 [data-house].hp-head[data-wave="sprite"] .hp-sub { color: var(--hp-art-cream); opacity: 0.85; }
 [data-house].hp-head:not([data-wave="sprite"]) { min-height: var(--house-target); flex-wrap: nowrap; }
-[data-house].hp-head .hk-swave { top: min(env(safe-area-inset-top, 0px), 64px); }
 [data-house].hp-head > :not(.hk-swave):not(.hk-wave) { position: relative; z-index: 1; }
 [data-house] .hp-head .hp-titles { padding: 0 var(--house-space-1); }
 [data-house] .hp-head .hp-title { font-size: var(--house-frame-text-sm); }
@@ -139,7 +142,7 @@
 [data-house-phone] .hp-mid > .hp-canvas { flex: 1 1 auto; min-width: 0; }
 
 /* Sheets and the old dialogs start right of the rail (Support stays live). */
-:root:has([data-house-phone]) [data-os-overlay] { left: var(--house-sheet-left, 0px); }
+:root:has([data-house-phone]) [data-os-overlay] { left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); }
 [data-house].hp-head > .hk-swave { position: absolute; left: 0; right: 0; z-index: 0; }
 /* Header buttons over the art: the prototype's dark glass, cream glyphs. */
 [data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary) {
@@ -150,5 +153,8 @@
 /* The old dialogs (full width on a phone) start right of the rail too, so
    Support on the rail stays one tap away with one open (§14). */
 :root:has([data-house-phone]) [data-os-dialog][data-state="open"] {
-  left: var(--house-sheet-left, 0px); right: 0; width: auto; max-width: none; transform: none; translate: none;
+  left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); width: auto; max-width: none; transform: none; translate: none;
 }
+/* The side bar on the other side (edit mode). */
+[data-house-phone] .hp-mid[data-rail="right"] > .hp-rail-wrap { order: 2; }
+[data-house].hp-head { --hb-head-safe: min(env(safe-area-inset-top, 0px), 64px); }

@@ -39,7 +39,8 @@ import { AlterSessionEdit } from "@/components/timeline/AlterSessionPopover";
 import { SymptomSessionPopup } from "@/components/timeline/SymptomSessionPopup";
 import QuickCheckInModal from "@/components/emotions/QuickCheckInModal";
 import { Button, IconButton } from "@/house/kit/Button";
-import { Panel, PageTabs, TabPanel } from "@/house/kit/Panel";
+import { Panel } from "@/house/kit/Panel";
+import { FoldList, FoldSection } from "@/house/kit/FoldList";
 import { Segmented } from "@/house/kit/Choices";
 import { AlterPicker, ColourField } from "@/house/kit/Pickers";
 import { Sheet } from "@/house/kit/Sheet";
@@ -248,7 +249,6 @@ export function DayLayersPanel({ prefs, title = "Layers" }) {
 export function TimelineOptionsSheet({ open, onClose, page = "timeline" }) {
   const terms = useTerms();
   const prefs = useLayerPrefs(page);
-  const [tab, setTab] = useState("content");
   const labels = rangeLabels(page);
   const add = hiddenLayerMenu(prefs);
   const layers = prefs.order.map((id) => DAY_LAYERS.find((l) => l.id === id)).filter(Boolean)
@@ -259,12 +259,10 @@ export function TimelineOptionsSheet({ open, onClose, page = "timeline" }) {
     showToast({ message: "The timeline's content is back to how it started.", detail: "Layers, Show and Whose.", action: { label: "Undo", onClick: () => restoreTimelinePrefs(before) } });
   };
   const title = `${page === "home" ? "Widget options" : "Options"}: Timeline`;
-  const tabs = [{ id: "content", label: "Content", icon: List }, { id: "colour", label: "Colour", icon: Palette }];
   return (
     <Sheet open={open} onClose={onClose} title={title} size="half" className="hd-options">
-      <PageTabs label={`${title}: sections`} idPrefix={`hd-opt-${page}`} withPanels tabs={tabs} value={tab} onChange={setTab} />
-      {tab === "content" ? (
-        <TabPanel idPrefix={`hd-opt-${page}`} id="content" className="hd-opt-tab">
+      <FoldList label={title}>
+        <FoldSection title="Content" icon={List} defaultOpen>
           <div className="hd-opt-row">
             <span className="hd-opt-label house-label">Show</span>
             <Segmented label="Show" options={["day", "hours6", "week"].map((r) => ({ value: r, label: labels[r] }))} value={prefs.view.range}
@@ -283,9 +281,8 @@ export function TimelineOptionsSheet({ open, onClose, page = "timeline" }) {
           {add.length ? <Menu label="Add a layer" items={add} icon={Plus} rank="secondary">Add a layer</Menu> : null}
           <p className="hd-hint">{`A layer shows one kind of record: plans, events, meds, sleep, journals, places and more. Recolour one on Colour. Whose shows one ${terms.alter}'s records.`}</p>
           <div className="hd-opt-foot"><Button rank="secondary" onClick={reset}>Reset content</Button></div>
-        </TabPanel>
-      ) : (
-        <TabPanel idPrefix={`hd-opt-${page}`} id="colour" className="hd-opt-tab">
+        </FoldSection>
+        <FoldSection title="Colour" icon={Palette} mark={Object.keys(prefs.colours).length > 0}>
           {layers.filter((l) => l.id !== "fronting").map((l) => (
             <ColourField key={l.id} label={l.label} value={prefs.colours[l.id] || null}
               onChange={(c) => setLayerColour(l.id, c)} onClear={() => setLayerColour(l.id, null)} />
@@ -295,8 +292,8 @@ export function TimelineOptionsSheet({ open, onClose, page = "timeline" }) {
             <Button rank="secondary" onClick={() => { for (const id of Object.keys(prefs.colours)) setLayerColour(id, null); }}
               disabledReason={Object.keys(prefs.colours).length ? undefined : "No layer has its own colour yet"}>Reset colour</Button>
           </div>
-        </TabPanel>
-      )}
+        </FoldSection>
+      </FoldList>
     </Sheet>
   );
 }

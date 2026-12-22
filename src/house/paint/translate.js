@@ -304,7 +304,8 @@ export function translatePaint(settingsRow, opts = {}) {
     // house's 1 px line and bevel, square corners).
     line: px.line ?? null,
     pxCorners: px.corners ?? null,
-    icons: px.icons === "classic" ? "classic" : null,
+    icons: px.icons || null, // null: the drawn tiles
+    frame: px.frame || null,
     guide: px.guide || "shown",
     source: colours.source,
   };
@@ -353,7 +354,7 @@ export function translatePaint(settingsRow, opts = {}) {
     if (typeof c === "string" && HEX.test(c)) alterColours[id] = c;
   }
   const overrides = {
-    pixel: Object.fromEntries(["outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "type", "line", "icons", "wave", "guide", "swatches"].filter((k) => px[k] != null).map((k) => [k, clone(px[k])])),
+    pixel: Object.fromEntries(["outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "type", "line", "icons", "frame", "wave", "guide", "swatches"].filter((k) => px[k] != null).map((k) => [k, clone(px[k])])),
     alterColours,
     levelColours,
     icons: isObj(uiV2.icons) ? clone(uiV2.icons) : null,

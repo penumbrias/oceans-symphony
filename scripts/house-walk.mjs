@@ -271,7 +271,7 @@ async function setLook(page, look) {
   await navigate(page, '/settings');
   await sleep(800);
   if (!(await clickIf(page, 'text=Display options', 4000))) return false;
-  await clickIf(page, '[role="tab"]:has-text("Shape")', 3000);
+  await clickIf(page, '[role="tab"]:has-text("Shape"), #inspector-tab-shape', 3000);
   const label = look === 'pixel' ? 'Pixel' : 'Smooth';
   await clickIf(page, `button:text-is("${label}"), [role="radio"]:has-text("${label}")`, 3000);
   await page.waitForFunction((l) => (document.documentElement.getAttribute('data-ui-look') || 'smooth') === l, look, { timeout: 5000 }).catch(() => {});

@@ -264,7 +264,7 @@ html.a11y-reduce-motion [data-house] .hk-ph { animation: none; }
 /* ── Toast ───────────────────────────────────────────────────────── */
 /* Above everything but a sheet's own space: while a sheet is open the host
    moves it above the sheet's top edge, or holds it (Toast.jsx). */
-[data-house] .hk-toast-region { position: fixed; left: var(--house-sheet-left, 0px); right: 0; bottom: calc(var(--house-sheet-bottom, 0px) + var(--house-space-4)); display: flex; justify-content: center; padding: 0 var(--house-space-4); pointer-events: none; z-index: 300; }
+[data-house] .hk-toast-region { position: fixed; left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); bottom: calc(var(--house-sheet-bottom, 0px) + var(--house-space-4)); display: flex; justify-content: center; padding: 0 var(--house-space-4); pointer-events: none; z-index: 300; }
 [data-house] .hk-toast-region--inline { position: static; padding: 0; justify-content: flex-start; }
 [data-house] .hk-toast-region { container-type: inline-size; }
 [data-house] .hk-toast-more { display: none; }
@@ -298,9 +298,9 @@ html.a11y-reduce-motion [data-house] .hk-ph { animation: none; }
 
 /* ── Sheets ──────────────────────────────────────────────────────── */
 /* The scrim stops where sheets stop: the bottom bar (and Support on it) stays one tap away. */
-[data-house] .hk-scrim { position: fixed; inset: 0 0 var(--house-sheet-bottom, 0px) var(--house-sheet-left, 0px); background: rgb(0 0 0 / 0.55); }
+[data-house] .hk-scrim { position: fixed; inset: 0 var(--house-sheet-right, 0px) var(--house-sheet-bottom, 0px) var(--house-sheet-left, 0px); background: rgb(0 0 0 / 0.55); }
 [data-house] .hk-sheet {
-  position: fixed; left: var(--house-sheet-left, 0px); right: 0; bottom: var(--house-sheet-bottom, 0px);
+  position: fixed; left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); bottom: var(--house-sheet-bottom, 0px);
   display: flex; flex-direction: column; min-height: 0;
   max-width: 48rem; margin: 0 auto;
   background: var(--house-panel); color: var(--house-text);
@@ -316,7 +316,7 @@ html.a11y-reduce-motion [data-house] .hk-ph { animation: none; }
 [data-house] .hk-sheet[data-size="peek"] { height: calc(7.5rem + var(--house-h-control)); }
 [data-house] .hk-sheet[data-size="half"] { height: min(50dvh, calc(100dvh - var(--house-sheet-bottom, 0px) - 3rem)); min-height: min(20rem, 80dvh); }
 [data-house] .hk-sheet[data-size="full"] { height: calc(100dvh - var(--house-sheet-bottom, 0px) - env(safe-area-inset-top, 0px)); max-width: none; border-radius: 0; }
-[data-house] .hk-sheet[data-side="right"] { left: auto; right: 0; top: 0; bottom: var(--house-sheet-bottom, 0px); height: auto; width: min(26rem, 100vw); max-width: none; border-radius: 0; border-bottom: var(--house-border-w) solid var(--house-border); }
+[data-house] .hk-sheet[data-side="right"] { left: auto; right: var(--house-sheet-right, 0px); top: 0; bottom: var(--house-sheet-bottom, 0px); height: auto; width: min(26rem, 100vw); max-width: none; border-radius: 0; border-bottom: var(--house-border-w) solid var(--house-border); }
 [data-house] .hk-sheet[data-inline="true"] { position: relative; left: auto; right: auto; bottom: auto; margin: 0; max-width: 100%; height: auto; min-height: 0; padding-bottom: 0; box-shadow: var(--house-surface-shadow), var(--house-raise); border-bottom: var(--house-border-w) solid var(--house-border); border-radius: var(--house-corner); }
 [data-house] .hk-sheet[data-inline="true"] .hk-sheet-body { max-height: 22rem; }
 [data-house] .hk-sheet-grab { display: flex; justify-content: center; align-items: center; width: 100%; min-height: var(--house-target); background: transparent; border: 0; cursor: grab; touch-action: none; flex-shrink: 0; }

@@ -42,3 +42,9 @@ export function writeLookReset(clear, opts = {}) {
 export function restoreLook(undo, waveColour, opts = {}) {
   return writeSettings({ ui_pixel: undo, wave_color_custom: waveColour ?? null }, opts);
 }
+
+// The frame's bars and tool buttons (ui_pixel.frame), whole: edit mode's
+// Done. An empty look clears the key.
+export function writeFrameLook(look, opts = {}) {
+  return writeSettings({ ui_pixel: { frame: look && Object.keys(look).length ? look : undefined } }, opts);
+}

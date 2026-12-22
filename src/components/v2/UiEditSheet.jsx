@@ -2225,7 +2225,7 @@ export default function UiEditSheet({ renderTabs, tab: tabProp = null, scopeless
               <TabBar tabs={tabs} value={tab} onChange={pickTab} />
             </div>
           ))}
-          <div role={stacked ? undefined : "tabpanel"} aria-labelledby={stacked ? undefined : `inspector-tab-${tab}`} className="pt-2">
+          <div role={stacked || tabProp ? undefined : "tabpanel"} aria-labelledby={stacked || tabProp ? undefined : `inspector-tab-${tab}`} className="pt-2">
             {head("text")}{show("text") && <TextTab v2={v2} />}
             {head("shape")}{show("shape") && <ShapeTab v2={v2} />}
             {head("bars")}{show("bars") && <BarsTab v2={v2} alignX={alignX} />}

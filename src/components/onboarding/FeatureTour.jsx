@@ -261,6 +261,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
     }),
     s("dashboard", {
+      emoji: "📐", title: "Edit the bars and buttons",
+      body: `In the new house, tap Edit page, then drag the bright lines to resize a bar, or use its arrow button to move it. Tap a bar to change its colours, outline, shadow, corners and spacing. Nothing is saved until Done.`,
+      route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
       emoji: "🏠", title: "Switch houses in one tap",
       body: `To try the new house, open the ⚙ menu at the top right and choose "Try the new house". To go back, choose "Use the old house" in the new house's ⋯ or More menu. Only this device changes.`,
       route: "/", target: ["header-page-menu", "house-file"], look: `the ⚙ menu at the top right`,
@@ -1491,13 +1496,13 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("settings", {
       emoji: "🪟", title: "Display options as a page",
-      body: `In the new house, Display options opens right inside Settings, with its tabs across the top: Look, Text, Shape, Bars, Colour and Styles. "Open the full options" still opens everything over any page.`,
+      body: `In the new house, Display options opens right inside Settings, as one folding list: Look, Text, Shape, Bars, Colour and Styles. "Open the full options" still opens everything over any page.`,
       route: "/settings#display", target: ["settings-display-inspector", "settings-display-options"], look: `the Display options page`,
     }),
     s("settings", {
-      emoji: "🎨", title: "The look, on one tab",
+      emoji: "🎨", title: "The look, in one place",
       body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges, the header wave and Penumblob's size. Each ${t.alter} keeps their own colour.`,
-      route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look tab`,
+      route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look section`,
     }),
     s("settings", {
       emoji: "👀", title: "Preview, live",

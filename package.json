@@ -41,6 +41,7 @@
     "test:house-reminders": "node scripts/test-house-reminders.mjs",
     "test:house-groups": "node scripts/test-house-groups.mjs",
     "test:house-friends": "node scripts/test-house-friends.mjs",
+    "test:house-frame-edit": "node scripts/test-house-frame-edit.mjs",
     "test:house-polls": "node scripts/test-house-polls.mjs"
   },
   "dependencies": {

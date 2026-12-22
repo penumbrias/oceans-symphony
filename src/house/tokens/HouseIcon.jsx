@@ -13,7 +13,7 @@ import React from "react";
 import { IconSlot } from "@/components/shared/LucideByName";
 import { useHouse } from "@/house/tokens/HouseRoot";
 
-const SIZE_VAR = { inline: "var(--house-icon-inline)", control: "var(--house-icon-control)", bar: "var(--house-icon-bar)", frame: "var(--house-frame-icon)" };
+const SIZE_VAR = { inline: "var(--house-icon-inline)", control: "var(--house-icon-control)", bar: "var(--house-icon-bar)", frame: "var(--house-frame-icon)", tool: "var(--ht-s)" };
 
 export default function HouseIcon({ icon, page, iconKey, size = "control", label, className, style }) {
   const house = useHouse();

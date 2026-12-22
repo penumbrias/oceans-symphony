@@ -142,3 +142,10 @@ body:has([data-house-frame]) .os-float-right { bottom: calc(var(--house-h-contro
    pointer-events:none on <body>. Tapping it goes to Support, and the frame
    closes what's still open the way its own close would. */
 [data-house] .hf-rail-support { position: relative; z-index: 51; pointer-events: auto; }
+
+/* The side bar on the other side, and the tools at the foot (edit mode). A
+   sheet from the right then stops beside the side bar, so Support stays. */
+[data-house-frame] .hf-body[data-rail="right"] > .hf-rail { order: 9; }
+[data-house].hf-tools-low, [data-house].hf-foot { flex: 0 0 auto; }
+[data-house].hf-sheet-host[data-side="right"] { --house-sheet-right: max(var(--house-target), calc(var(--ht-size, 32px) + 8px), min(var(--hb-rail-size, 0px), 25vw)); }
+[data-house].hf-sheet-host[data-sized-status] { --house-sheet-bottom: max(var(--house-h-status), min(var(--hb-status-size, 0px), 14vh)); }

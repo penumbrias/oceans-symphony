@@ -131,13 +131,13 @@
 [data-house][data-house-look="pixel"] .hk-otab-go,
 [data-house][data-house-look="pixel"] .hk-otab-x { font-weight: 400; font-size: var(--house-px-label); }
 [data-house][data-house-look="pixel"] .hk-status {
-  background: var(--house-title); color: var(--house-text);
-  border-top: var(--house-px-line, 1px) solid var(--house-outline);
-  font-family: var(--house-font-label); font-size: var(--house-px-label);
+  background: var(--hb-status-bg, var(--house-title)); color: var(--hb-status-ink, var(--house-text));
+  border-top-color: var(--hb-status-line-colour, var(--house-outline));
+  font-family: var(--house-font-label); font-size: calc(var(--house-px-label) * max(0.86, var(--hb-status-text, 1)));
 }
-[data-house][data-house-look="pixel"] .hk-status-item { color: var(--house-text); }
+[data-house][data-house-look="pixel"] .hk-status-item { color: var(--hb-status-ink, var(--house-text)); }
 /* The page-section tabs (Today · Me · Plans): small bevelled tabs. */
-[data-house][data-house-look="pixel"] .hk-tab { font-family: var(--house-font-label); font-weight: 400; font-size: var(--house-px-label); }
+[data-house][data-house-look="pixel"] .hk-tab { font-family: var(--house-font-label); font-weight: 400; font-size: var(--house-px-label); border-radius: 0.6rem 0.6rem 0 0; }
 [data-house][data-house-look="pixel"] .hk-tab[aria-selected="true"] { background: var(--house-title); box-shadow: inset 1px 1px 0 var(--house-bevel-raised); }
 /* Tick boxes: square and sunken. */
 [data-house][data-house-look="pixel"] .hk-check-box { border-radius: 0; border-width: 1px; box-shadow: var(--house-px-sink-thin); }

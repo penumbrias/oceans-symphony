@@ -1,0 +1,209 @@
+// The new house frame's own look and sizes (owner, 2026-12-21: the red
+// lines on the layout drawing are handles, each resizable and movable in
+// edit mode, "including appearance customization"; the buttons' outline,
+// shadow, corners and spacing all adjustable). Pure: no React, no storage.
+//
+// Two halves, kept where their kind of setting already lives:
+//   look    SystemSettings.ui_pixel.frame: { head, tools, rail, status,
+//           buttons }, each a few optional values. It is paint, so it goes
+//           with the pixel look's other keys (backups, Share this look).
+//   layout  symphony_house_layout_v1 `frame`: { phone, studio }, each the
+//           bars' sizes (rem) and sides. It belongs to one device, so it
+//           sits beside the docks (src/house/frame/dockPrefs.js writes it).
+//
+// Everything is optional; unset is the house's own. Values are clamped on
+// the way in and on the way out, and Support can't be sized or moved away.
+
+export const FRAME_BARS = Object.freeze(["head", "tools", "rail", "status"]);
+export const FRAME_PARTS = Object.freeze([...FRAME_BARS, "buttons"]);
+export const LINE_STYLES = Object.freeze(["solid", "dashed", "dotted", "double"]);
+export const ALIGNS = Object.freeze(["left", "center", "right"]);
+
+// Number fields: [min, max, the house's own value].
+export const BAR_NUMBERS = Object.freeze({
+  line: [0, 6, 1], shadow: [0, 8, 0], corners: [0, 24, 0], pad: [0, 16, 4], margin: [0, 16, 0], textSize: [80, 160, 100],
+});
+export const BUTTON_NUMBERS = Object.freeze({
+  size: [24, 44, 32], gap: [0, 16, 0], corners: [0, 22, 8], line: [0, 4, 0], shadow: [0, 6, 3],
+});
+const BAR_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
+const BUTTON_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
+export const partNumbers = (part) => (part === "buttons" ? BUTTON_NUMBERS : BAR_NUMBERS);
+
+const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const clampNum = (v, lo, hi) => {
+  if (v === "" || v == null || typeof v === "boolean") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null;
+};
+
+/** A stored `ui_pixel.frame`, cleaned. Never throws; junk is left out. */
+export function readFrameLook(raw) {
+  const out = {};
+  if (!isObj(raw)) return out;
+  for (const part of FRAME_PARTS) {
+    const src = raw[part];
+    if (!isObj(src)) continue;
+    const p = {};
+    for (const [k, [lo, hi]] of Object.entries(partNumbers(part))) {
+      const n = clampNum(src[k], lo, hi);
+      if (n != null) p[k] = Math.round(n);
+    }
+    for (const k of part === "buttons" ? BUTTON_COLOURS : BAR_COLOURS) if (typeof src[k] === "string" && HEX.test(src[k])) p[k] = src[k];
+    if (LINE_STYLES.includes(src.lineStyle)) p.lineStyle = src.lineStyle;
+    if (part === "head" && ALIGNS.includes(src.align)) p.align = src.align;
+    if (Object.keys(p).length) out[part] = p;
+  }
+  return out;
+}
+
+/** One change to the look: `value` null, undefined or "" goes back to the house's own. */
+export function withFrameLook(look, parts, key, value) {
+  const next = { ...(isObj(look) ? look : {}) };
+  for (const part of Array.isArray(parts) ? parts : [parts]) {
+    if (!FRAME_PARTS.includes(part)) continue;
+    const p = { ...(isObj(next[part]) ? next[part] : {}) };
+    if (value === null || value === undefined || value === "") delete p[key];
+    else p[key] = value;
+    if (Object.keys(p).length) next[part] = p;
+    else delete next[part];
+  }
+  return readFrameLook(next);
+}
+
+// ── Sizes and sides (per device) ─────────────────────────────────────
+// In rem. The smallest always holds one whole tool, so a bar can never be
+// dragged shut with Support on it: 44 px on a phone; on a computer the
+// drawn button and its space (the CSS keeps 44 px there under a finger).
+export const FRAME_KINDS = Object.freeze(["phone", "studio"]);
+export const BAR_SIZES = Object.freeze({
+  phone: { head: [2.75, 7, 2.75], tools: [2.75, 6, 2.75], rail: [2.75, 6, 2.75], status: [2.75, 5, 2.75] },
+  studio: { head: [2, 8, 2], tools: [2.5, 6, 2.5], rail: [2.5, 9, 2.5], status: [2, 5, 2] },
+});
+export const BAR_SIDES = Object.freeze({ rail: ["left", "right"], tools: ["top", "bottom"] });
+
+export const clampBarSize = (kind, bar, v) => {
+  const lim = BAR_SIZES[kind]?.[bar];
+  if (!lim) return null;
+  const n = clampNum(v, lim[0], lim[1]);
+  return n == null ? null : Math.round(n * 16) / 16;
+};
+
+/** One kind's stored sizes and sides, cleaned. */
+export function readFrameLayout(raw, kind) {
+  const out = {};
+  if (!isObj(raw)) return out;
+  for (const bar of FRAME_BARS) {
+    const n = clampBarSize(kind, bar, raw[bar]);
+    if (n != null) out[bar] = n;
+  }
+  for (const [bar, sides] of Object.entries(BAR_SIDES)) {
+    const k = `${bar}Side`;
+    if (sides.includes(raw[k]) && raw[k] !== sides[0]) out[k] = raw[k];
+  }
+  return out;
+}
+export const barSize = (layout, kind, bar) => layout?.[bar] ?? BAR_SIZES[kind][bar][2];
+export const barSide = (layout, bar) => layout?.[`${bar}Side`] ?? BAR_SIDES[bar]?.[0];
+
+// ── Ready-made button looks (the top of the edit menu) ───────────────
+export const BUTTON_PRESETS = Object.freeze([
+  { id: "tiles", label: "Tiles", buttons: null },
+  { id: "flat", label: "Flat", buttons: { shadow: 0 } },
+  { id: "outlined", label: "Outlined", buttons: { line: 1, shadow: 0 } },
+  { id: "round", label: "Round", buttons: { corners: 22 } },
+  { id: "square", label: "Square", buttons: { corners: 0, line: 1, shadow: 2 } },
+]);
+const SHAPE_KEYS = Object.keys(BUTTON_NUMBERS);
+export function buttonPresetOf(look) {
+  const b = look?.buttons || {};
+  return BUTTON_PRESETS.find((p) => SHAPE_KEYS.every((k) => (b[k] ?? BUTTON_NUMBERS[k][2]) === (p.buttons?.[k] ?? BUTTON_NUMBERS[k][2])))?.id || null;
+}
+/** A preset changes the buttons' shape and keeps their colours. */
+export function applyButtonPreset(look, id) {
+  const p = BUTTON_PRESETS.find((x) => x.id === id);
+  if (!p) return look;
+  const colours = Object.fromEntries(Object.entries(look?.buttons || {}).filter(([k]) => !SHAPE_KEYS.includes(k)));
+  return readFrameLook({ ...look, buttons: { ...colours, ...(p.buttons || {}) } });
+}
+
+// ── CSS variables ────────────────────────────────────────────────────
+function lum(hex) {
+  let h = String(hex).slice(1);
+  if (h.length < 6) h = [...h].map((c) => c + c).join("");
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+/** Words that read on a picked background when no text colour was picked. */
+export const readableOn = (hex) => (lum(hex) > 0.18 ? "#101418" : "#FFFFFF");
+
+/**
+ * The variables the frame's CSS reads: --hb-<bar>-… and --ht-… (tools).
+ * Only what was set is written, so unset keeps the stylesheet's own.
+ * `colours: false` (high contrast) leaves every colour out.
+ */
+export function frameVars(look, layout, kind, { colours = true } = {}) {
+  const v = {};
+  const l = readFrameLook(look);
+  const px = (n) => `${n}px`;
+  for (const bar of FRAME_BARS) {
+    const p = l[bar] || {};
+    const n = `--hb-${bar}`;
+    if (p.line != null) v[`${n}-line`] = px(p.line);
+    if (p.lineStyle) v[`${n}-line-style`] = p.lineStyle;
+    if (p.corners != null) v[`${n}-corner`] = px(p.corners);
+    if (p.pad != null) v[`${n}-pad`] = px(p.pad);
+    if (p.margin != null) v[`${n}-margin`] = px(p.margin);
+    if (p.shadow != null) v[`${n}-shadow`] = px(p.shadow);
+    if (p.textSize != null) v[`${n}-text`] = String(p.textSize / 100);
+    if (p.align) v[`${n}-align`] = p.align;
+    if (colours) {
+      if (p.bg) v[`${n}-bg`] = p.bg;
+      if (p.ink || p.bg) v[`${n}-ink`] = p.ink || readableOn(p.bg);
+      if (p.lineColour) v[`${n}-line-colour`] = p.lineColour;
+      if (p.shadowColour) v[`${n}-shadow-colour`] = p.shadowColour;
+    }
+    if (layout?.[bar] != null) v[`${n}-size`] = `${clampBarSize(kind, bar, layout[bar])}rem`;
+  }
+  const b = l.buttons || {};
+  if (b.size != null) v["--ht-size"] = px(b.size);
+  if (b.gap != null) v["--ht-gap"] = px(b.gap);
+  if (b.corners != null) v["--ht-corner"] = px(b.corners);
+  if (b.line != null) v["--ht-line"] = px(b.line);
+  if (b.lineStyle) v["--ht-line-style"] = b.lineStyle;
+  if (b.shadow != null) v["--ht-shadow"] = px(b.shadow);
+  if (colours) {
+    if (b.bg) v["--ht-bg"] = b.bg;
+    if (b.ink || b.bg) v["--ht-ink"] = b.ink || readableOn(b.bg);
+    if (b.lineColour) v["--ht-line-colour"] = b.lineColour;
+    if (b.shadowColour) v["--ht-shadow-colour"] = b.shadowColour;
+  }
+  return v;
+}
+
+// ── The edit's own history (undo, redo), as a pure reducer ───────────
+export const sameFrame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function startFrameEdit(look, layout) {
+  const now = { look: readFrameLook(look), layout: layout || {} };
+  return { start: now, now, past: [], future: [], key: null, at: 0 };
+}
+/** `key` groups one drag or slider sweep into a single undo step. */
+export function stepFrameEdit(s, change, key = null, at = Date.now()) {
+  const now = { ...s.now, ...change };
+  if (sameFrame(now, s.now)) return s;
+  const joins = key && key === s.key && at - s.at < 800;
+  return { ...s, now, past: joins ? s.past : [...s.past.slice(-49), s.now], future: [], key, at };
+}
+export function undoFrameEdit(s) {
+  if (!s.past.length) return s;
+  return { ...s, now: s.past[s.past.length - 1], past: s.past.slice(0, -1), future: [s.now, ...s.future], key: null };
+}
+export function redoFrameEdit(s) {
+  if (!s.future.length) return s;
+  return { ...s, now: s.future[0], past: [...s.past, s.now], future: s.future.slice(1), key: null };
+}
+export const frameEditChanged = (s) => !!s && !sameFrame(s.now, s.start);

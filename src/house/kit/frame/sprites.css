@@ -15,8 +15,15 @@
 [aria-expanded="true"] .hk-sprite,
 [data-current] .hk-sprite { background-position-y: 100%; }
 
+/* The button-sheet icons (TileIcons.jsx). Drawn for a 24 px tile with room
+   around the glyph; outside a tool there is no tile, so the glyph fills
+   its box like any other icon. */
+.hk-tile { display: block; fill: currentColor; overflow: visible; transform: scale(1.3); }
+.hk-tile-shade { fill: color-mix(in srgb, currentColor 58%, var(--ht-face, var(--house-panel, #112a3e))); }
+
 /* The wave: 18 px frames, drawn at twice their size (36 px high, on the pixel grid: px on purpose). */
-.hk-swave { position: absolute; inset: 0 0 auto 0; height: 36px; overflow: hidden; pointer-events: none; }
+/* The sea sits on the bar's bottom edge: a taller bar gets more night sky. */
+.hk-swave { position: absolute; inset: auto 0 0 0; height: 36px; overflow: hidden; pointer-events: none; }
 .hk-swave-logo,
 .hk-swave-tile {
   position: absolute; top: 0; height: 36px;

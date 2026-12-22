@@ -18,11 +18,12 @@
 
 export const CHANGELOG = [
   {
-    date: "December 21, 2026",
+    date: "December 22, 2026",
     changes: [
-      { type: "feature", text: "New house: a \"Tiles\" icon set, hand-drawn by the maker of the app. Pick it in Display options → Look → Icons." },
+      { type: "feature", text: "New house: a \"Tiles\" icon set, hand-drawn by the maker of the app. The earlier sets are still in Display options → Look → Icons." },
       { type: "feature", text: "New house: \"Edit page\" lets you drag the edges of the top bar, tools, side bar and bottom bar to resize them, move bars to another side, and style each one." },
       { type: "feature", text: "New house: tool buttons have their own size, spacing, corners, outline and shadow." },
+      { type: "improve", text: "New house: Display options and the timeline's options are one folding list instead of tabs." },
     ],
   },
   {

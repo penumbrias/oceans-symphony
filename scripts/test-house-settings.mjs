@@ -121,7 +121,7 @@ test("one catalogue: the old page and the room build the same pages, search and 
   for (const k of ["openRescue", "openBugReport", "openFeedbackSurvey", "renderTour"]) assert.ok(room.includes(k), `the room hands the catalogue ${k}`);
   assert.ok(room.includes("DataRescuePanel") && room.includes("BugReportModal") && room.includes("FeedbackSurveyModal"), "every action a page can run has its host");
   const look = read("src/house/settings/DisplayLook.jsx");
-  assert.ok(room.includes("DisplayLookPage") && look.includes("<UiEditSheet tab={tab} scopeless renderTabs"), "Display options' other tabs are the one UiEditSheet, under the house's tab strip");
+  assert.ok(room.includes("DisplayLookPage") && look.includes("<UiEditSheet tab={t.id} scopeless renderTabs"), "Display options' other sections are the one UiEditSheet, in the house's folding list");
   assert.ok(/renderTabs \? renderTabs\(/.test(read("src/components/v2/UiEditSheet.jsx")), "without the house the sheet draws its own TabBar");
 });
 
