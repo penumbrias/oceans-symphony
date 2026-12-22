@@ -239,11 +239,11 @@ export async function endSessionNow({ session, alterId, refresh, name, terms }) 
 }
 
 // ── Add at a time (the old long-press picker) ─────────────────────────
-export function AddAtSheet({ open, day, onClose, onFront, onCheckIn }) {
+export function AddAtSheet({ open, day, time: timeProp, onClose, onFront, onCheckIn }) {
   const terms = useTerms();
   const [time, setTime] = useState("");
   const [bad, setBad] = useState(false);
-  useEffect(() => { if (open) setTime(hhmmOf(new Date(), 15)); }, [open]);
+  useEffect(() => { if (open) setTime(timeProp || hhmmOf(new Date(), 15)); }, [open, timeProp]);
   const why = bad || !time ? "Fix the time first" : undefined;
   return (
     <Sheet open={open} onClose={onClose} title="Add something you missed" size="half">

@@ -136,6 +136,14 @@ export function entrySpan(a) {
   return { start, end: mins ? new Date(start.getTime() + mins * 60000) : null };
 }
 
+/** A block's whole stretch in minutes from `dayStart`'s midnight: below 0 when it began on an earlier day, past 1440 when it ends on a later one. */
+export function spanFrom(dayStart, start, minutes) {
+  const s = new Date(start);
+  const days = Math.round((startOfDay(s).getTime() - startOfDay(dayStart).getTime()) / DAY);
+  const from = days * 1440 + s.getHours() * 60 + s.getMinutes();
+  return { spanStart: from, spanEnd: from + Math.max(15, minutes) };
+}
+
 // How an entry looks (board 04): done and logged are filled in their
 // colour; a plan still to come is dashed in its colour; a plan whose time
 // has passed with nobody saying how it went is dashed in the warning
@@ -246,6 +254,13 @@ export function dayColumns({ days = [], activities = [], tasks = [], events = []
       if (t._dueOnly) allDay.push({ key: t.id, kind: "todo", label: t.activity_name || "To-do", item: t, tone: "todo" });
       else timed.push({ ...t, _item: t, start: at, end: new Date(at.getTime() + 30 * 60000) });
     }
+    // On its later days an entry says when it ends, not "midnight".
+    const timeOf = (b) => {
+      if (!b.continuesBefore) return clockWords(b.startMin, fmt);
+      const end = new Date(b._item.timestamp);
+      end.setMinutes(end.getMinutes() + entryMinutes(b._item));
+      return `to ${format(end, "EEE")} ${clockWords(end.getHours() * 60 + end.getMinutes(), fmt)}`;
+    };
     const blocks = layoutDay(timed, dayStart).map((b) => ({
       key: b.id,
       item: b._item,
@@ -255,10 +270,11 @@ export function dayColumns({ days = [], activities = [], tasks = [], events = []
       width: b.width,
       continuesBefore: b.continuesBefore,
       continuesAfter: b.continuesAfter,
+      ...spanFrom(dayStart, b._item.timestamp, entryMinutes(b._item) || b.endMin - b.startMin),
       tone: entryTone(b._item, now),
       colour: b._item?._isTask ? null : colourOf(b._item, byId),
       label: b._item?.activity_name || (b._item?._isTask ? "To-do" : "Activity"),
-      time: clockWords(b.startMin, fmt),
+      time: timeOf(b),
     }));
     return { day: dayStart, key, today: key === todayKey, blocks, allDay };
   });
@@ -338,16 +354,18 @@ export function weekdayLetters(weekStart = 1) {
 }
 
 /** Per day: what's on it (names, in time order), plans still open, and how many. */
-export function entriesByDay(activities = [], { from, to } = {}) {
+export function entriesByDay(activities = [], { from, to, everyDay = false } = {}) {
   const out = new Map();
   for (const a of activities) {
     if (!a) continue;
     const when = a.timestamp ? new Date(a.timestamp) : a.planned_date ? new Date(a.planned_date) : null;
     if (!when || Number.isNaN(when.getTime())) continue;
     if (from && (when < from || when >= to)) continue;
-    const k = dayKeyOf(when);
-    if (!out.has(k)) out.set(k, []);
-    out.get(k).push(a);
+    const put = (d) => { const k = dayKeyOf(d); if (!out.has(k)) out.set(k, []); out.get(k).push(a); };
+    put(when);
+    // `everyDay`: a plan over several days is on each of them, not only the first.
+    const end = everyDay ? entrySpan(a)?.end : null;
+    for (let d = addDays(startOfDay(when), 1), n = 0; end && d < end && n < 60; d = addDays(d, 1), n += 1) put(d);
   }
   for (const list of out.values()) list.sort((x, y) => new Date(x.timestamp || x.planned_date) - new Date(y.timestamp || y.planned_date));
   return out;

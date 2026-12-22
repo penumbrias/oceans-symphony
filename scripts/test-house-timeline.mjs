@@ -37,6 +37,7 @@ const V = await import("../src/house/day/dayView.js");
 const L = await import("../src/house/home/dayLayers.js");
 const P = await import("../src/house/home/layerPrefs.js");
 const S = await import("../src/lib/houseSwitch.js");
+const D = await import("../src/house/kit/timeDownModel.js");
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log(`ok  ${name}`); };
@@ -179,17 +180,54 @@ test("prefs: a saved list older than a layer keeps that layer's default", () => 
 
 test("prefs: Show and Whose are per page; layers are shared", () => {
   const s = memStore();
-  assert.deepEqual(P.readTimelineView("home", s), { range: "day", whose: null });
-  assert.deepEqual(P.readTimelineView("homePhone", s), { range: "hours6", whose: null });
-  assert.deepEqual(P.readTimelineView("timeline", s), { range: "day", whose: null });
+  assert.deepEqual(P.readTimelineView("home", s), { range: "day", whose: null, dir: "across", hourPx: null });
+  assert.deepEqual(P.readTimelineView("homePhone", s), { range: "hours6", whose: null, dir: "across", hourPx: null });
+  assert.deepEqual(P.readTimelineView("timeline", s), { range: "day", whose: null, dir: "across", hourPx: null });
   P.setTimelineView("timeline", { range: "week", whose: "ash" }, s);
-  assert.deepEqual(P.readTimelineView("timeline", s), { range: "week", whose: "ash" });
-  assert.deepEqual(P.readTimelineView("home", s), { range: "day", whose: null }, "the other page keeps its own");
+  assert.deepEqual(P.readTimelineView("timeline", s), { range: "week", whose: "ash", dir: "across", hourPx: null });
+  assert.deepEqual(P.readTimelineView("home", s), { range: "day", whose: null, dir: "across", hourPx: null }, "the other page keeps its own");
   P.setTimelineView("timeline", { whose: null }, s);
-  assert.deepEqual(P.readTimelineView("timeline", s), { range: "week", whose: null });
+  assert.deepEqual(P.readTimelineView("timeline", s), { range: "week", whose: null, dir: "across", hourPx: null });
   assert.equal(P.setTimelineView("nowhere", { range: "day" }, s), null);
   P.setTimelineView("timeline", { range: "month" }, s);
   assert.equal(P.readTimelineView("timeline", s).range, "week", "an unknown range is ignored");
+});
+
+test("time running down: kept per page, with its hour height", () => {
+  const s = memStore();
+  P.setTimelineView("timeline", { dir: "down", hourPx: 80 }, s);
+  P.setTimelineView("timeline", { range: "week" }, s);
+  assert.deepEqual(P.readTimelineView("timeline", s), { range: "week", whose: null, dir: "down", hourPx: 80 });
+  assert.equal(P.readTimelineView("home", s).dir, "across");
+  P.setTimelineView("timeline", { dir: "sideways", hourPx: 9999 }, s);
+  assert.deepEqual(P.readTimelineView("timeline", s), { range: "week", whose: null, dir: "down", hourPx: null });
+});
+
+test("down: every hour in a day, a mark for each day in a week", () => {
+  const day = V.viewWindow("day", at(20, 9));
+  assert.equal(V.downTicks("day", day).length, 24);
+  assert.ok(V.downTicks("day", day).every((t) => !t.day));
+  const week = V.viewWindow("week", at(20, 9), 1);
+  const t = V.downTicks("week", week);
+  assert.equal(t.length, 56);
+  assert.equal(t.filter((x) => x.day).length, 7);
+});
+
+test("down: things at the same time sit side by side, the next one is full width again", () => {
+  const items = [
+    { key: "a", kind: "bar", pos: { left: 10, width: 20 } }, { key: "b", kind: "dot", pos: { left: 12, width: 0 } },
+    { key: "c", kind: "dot", pos: { left: 50, width: 0 } }, { key: "z", kind: "dot", pos: { left: 100, width: 0 } },
+  ];
+  const p = Object.fromEntries(D.placeDown(items, 1000).map((x) => [x.key, x]));
+  assert.deepEqual([p.a.top, p.a.height, p.a.lane, p.a.lanes], [100, 200, 0, 2]);
+  assert.deepEqual([p.b.lane, p.b.lanes], [1, 2]);
+  assert.equal(p.c.lanes, 1);
+  assert.ok(p.z.top + p.z.height <= 1000, "nothing hangs off the end");
+  const cols = D.downColumns([{ id: "g", color: "x", rows: [{ id: "r1", items }, { id: "r2", items: [] }] }], 1000);
+  assert.deepEqual(cols.map((c) => [c.id, c.lanes]), [["r1", 2]], "an empty column steps aside");
+  const win = V.viewWindow("day", at(20, 9));
+  assert.equal(new Date(D.momentAt(win, 500, 1000)).getHours(), 12);
+  assert.ok(D.momentAt(win, 5000, 1000) < win.end);
 });
 
 test("prefs: layer colours, Reset content and its Undo", () => {

@@ -398,6 +398,7 @@ Boards 01-Main and 08-Phone's layered timeline given the whole canvas, with boar
 4. **Edits go through the write paths only**: front sessions through `frontSessionEdit.js` (edit uses the old `AlterSessionEdit`, which already does), plans through `resolvePlan.js`, symptom episodes through `symptomSessions.js`, missed check-ins through `QuickCheckInModal`. Remove goes to the trash with Undo.
 5. **Landings** (`?date`, `?view`, `?focusSessionId`(`&edit=1`), `?highlightStatus`) land once; the one-visit ones are taken off the address.
 6. **Reused old insides**: `AlterSessionEdit`, `SymptomSessionPopup`, `QuickCheckInModal`, `DailyTallyPanel` (in the Tally sheet) keep their old styling until their own rebuild.
+7. **Across or down (v0.404.0).** Each view's `dir` (`across` | `down`) and `hourPx` live in the same key. Down is the kit's `TimeLanesDown` (`timeDownModel.js` places the columns), fed by the same lanes as `TimeLanes`: never give one direction data the other lacks. Its window scrolls inside itself so names and hours stay put; holding empty time opens Add at that time.
 
 ## 18. The Planner room (2026-11-26, branch house/planner-room)
 
@@ -407,6 +408,7 @@ Board 04-Planner built in `src/house/planner/` and drawn by both frames on `/pla
 2. **One row of views.** Day · Week · Month · Year · Plans list is one radio row (board 04's flaw "drawn like add buttons" fixed); + Log, + Event and + Plan sit apart on the right; Insights opens from This week. The keys are the old planner's, so the remembered view carries between the houses.
 3. **Words, not colour alone.** Every block's spoken name carries its time and how it stands (planned, needs a decision, done, partly done, skipped, called off). The outcome is "Called off", never "Cancel" (§1); the old details sheet still says Cancelled until its own rebuild.
 4. **Drags write through `moveActivityTime` only.** A mouse drags at once; touch holds first. Undo goes through `restoreActivityTime` (the time, length and reschedule history as they were). Creating from a drag opens the one editor (`ActivityEditor`); outcomes go through `resolvePlan.js`; series deletes through `deleteSeries` inside `withTrashBatch`.
+   A drag is measured in minutes from the first column's midnight, so a new range, a move or an edge can cross days (v0.404.0). The dragged block stays mounted, unseen, or the browser drops the touch.
 5. **Reused old insides**: `ActivityEditor`, `PlanDetailsSheet`, `EventSheet`, `SeriesDeleteSheet`, `ActivityActionMenu`, the old `PlansList` (inside "Select several…"), `ActivityGoalsPanel`, `PlanCompletionTracker` and `ActivityTallyTracker` keep their old styling until their own rebuild.
 6. **Tests**: `node scripts/test-house-planner.mjs` (the model, drag maths, the move patch, routing, and that the room writes only through the write paths).
 

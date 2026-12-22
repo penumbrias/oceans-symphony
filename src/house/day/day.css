@@ -92,3 +92,9 @@
 [data-house] .hd-timeline > .hk-panel-head > .hk-panel-title { flex: 0 0 auto; }
 [data-house] .hd-timeline > .hk-panel-head > .hk-panel-tools { margin-left: auto; }
 [data-house] .hd-info > .hk-panel-head { flex-wrap: nowrap; }
+
+/* Time running down: the grid scrolls inside itself, so its names and hours
+   can stay put. On a phone it is a tall window of its own. */
+[data-house] .hd-timeline.hd-timeline--down > .hd-timeline-body { display: flex; flex-direction: column; overflow: hidden; }
+[data-house][data-house-size="phone"] .hd-timeline--down .hk-down,
+[data-house][data-house-size="compact"] .hd-timeline--down .hk-down { height: min(68dvh, 44rem); flex: 0 0 auto; }

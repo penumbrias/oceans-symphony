@@ -116,18 +116,24 @@ export function setLayerColour(id, colour, storage) {
 
 // ── What each page shows (board 09: Show · Whose) ─────────────────────
 export const TIMELINE_RANGES = Object.freeze(["day", "hours6", "week"]);
+// Which way time runs, and how tall an hour is when it runs down (null: the
+// range's own height).
+export const TIMELINE_DIRS = Object.freeze(["across", "down"]);
+export const HOUR_PX = Object.freeze({ min: 20, max: 200, day: 48, hours6: 110, week: 32 });
+const hourPxOf = (v) => (Number.isFinite(v) && v >= HOUR_PX.min && v <= HOUR_PX.max ? Math.round(v) : null);
 // Home's studio dock opens on today (board 01), the phone's Home on the
 // next six hours (board 08), the Timeline room on the day.
 const VIEW_DEFAULTS = Object.freeze({ home: { range: "day", whose: null }, homePhone: { range: "hours6", whose: null }, timeline: { range: "day", whose: null } });
 
-/** { range: "day"|"hours6"|"week", whose: alterId|null } for a page ("home" | "homePhone" | "timeline"). */
+/** { range: "day"|"hours6"|"week", whose: alterId|null, dir: "across"|"down", hourPx: number|null } for a page ("home" | "homePhone" | "timeline"). */
 export function readTimelineView(page, storage) {
   const def = VIEW_DEFAULTS[page] || VIEW_DEFAULTS.timeline;
   const v = readObj(storage);
   const mine = v && v.views && typeof v.views === "object" ? v.views[page] : null;
   const range = mine && TIMELINE_RANGES.includes(mine.range) ? mine.range : def.range;
   const whose = mine && typeof mine.whose === "string" && mine.whose ? mine.whose : null;
-  return { range, whose };
+  const dir = mine && TIMELINE_DIRS.includes(mine.dir) ? mine.dir : "across";
+  return { range, whose, dir, hourPx: hourPxOf(mine?.hourPx) };
 }
 
 /** Change what one page shows. Returns the page's view, or null if storage refused. */
@@ -136,9 +142,11 @@ export function setTimelineView(page, patch = {}, storage) {
   const cur = readTimelineView(page, storage);
   const range = TIMELINE_RANGES.includes(patch.range) ? patch.range : cur.range;
   const whose = "whose" in patch ? (typeof patch.whose === "string" && patch.whose ? patch.whose : null) : cur.whose;
+  const dir = TIMELINE_DIRS.includes(patch.dir) ? patch.dir : cur.dir;
+  const hourPx = "hourPx" in patch ? hourPxOf(patch.hourPx) : cur.hourPx;
   const next = writePrefs((base) => {
     const views = base.views && typeof base.views === "object" ? { ...base.views } : {};
-    views[page] = { range, whose };
+    views[page] = { range, whose, dir, hourPx };
     return { views, hidden: readHiddenLayers(storage) };
   }, storage);
   return next ? readTimelineView(page, storage) : null;

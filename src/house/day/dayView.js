@@ -99,6 +99,23 @@ export function daysOf(win) {
   return out;
 }
 
+/** The ruler when time runs down: every hour (every 3 in a week), each day starting with its own mark. */
+export function downTicks(range, win) {
+  const span = win.end - win.start;
+  const step = range === "week" ? 3 : 1;
+  const out = [];
+  for (const d of daysOf(win)) {
+    for (let h = 0; h < 24; h += step) {
+      const at = new Date(d); at.setHours(h);
+      const t = at.getTime();
+      if (t < win.start || t >= win.end) continue;
+      const day = h === 0 && (range === "week" || t > win.start);
+      out.push({ at, left: Math.round(((t - win.start) / span) * 10000) / 100, ...(day ? { day: true } : {}) });
+    }
+  }
+  return out;
+}
+
 /** The ruler: hours for a day (every 2) or six hours (every hour); days for a week. */
 export function rulerTicks(range, win) {
   const span = win.end - win.start;

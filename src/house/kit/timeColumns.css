@@ -61,13 +61,16 @@
 [data-house] .hk-tc-col[data-today] { background-color: color-mix(in srgb, var(--house-accent) 4%, transparent); }
 
 [data-house] .hk-tc-block {
-  position: absolute; z-index: 1; margin: 0; padding: 2px 5px; overflow: hidden;
+  position: absolute; z-index: 1; margin: 0; padding: 2px 5px; overflow: hidden; overflow: clip;
+  display: flex; align-items: flex-start; justify-content: flex-start;
   font: inherit; font-size: var(--house-text-xs); line-height: 1.25; text-align: left; cursor: pointer;
   background: var(--hk-tc-c, var(--house-accent)); color: var(--house-page);
   border: var(--house-px-line, 1px) solid var(--house-outline);
   touch-action: pan-y;
 }
-[data-house] .hk-tc-block[data-one] { white-space: nowrap; text-overflow: ellipsis; }
+[data-house] .hk-tc-words { position: sticky; top: 2px; display: block; width: 100%; min-width: 0; }
+[data-house] .hk-tc-block[data-one] { white-space: nowrap; }
+[data-house] .hk-tc-block[data-one] .hk-tc-words { overflow: hidden; text-overflow: ellipsis; }
 [data-house] .hk-tc-time { font-family: var(--house-font-label); font-size: 0.92em; }
 [data-house] .hk-tc-name { font-size: var(--house-text-sm); }
 [data-house] .hk-tc-block[data-one] .hk-tc-name { font-size: var(--house-text-xs); }
@@ -82,8 +85,10 @@
 [data-house] .hk-tc-block[data-tone="todo"] { background: var(--house-panel); color: var(--house-text); border: 2px dotted var(--house-muted); }
 [data-house] .hk-tc-block[data-tone="running"] { box-shadow: inset 3px 0 0 var(--house-text); }
 [data-house] .hk-tc-block[data-dragging] { z-index: 3; opacity: 0.85; outline: 2px solid var(--house-focus); pointer-events: none; }
+[data-house] .hk-tc-block[data-away] { opacity: 0; }
 [data-house] .hk-tc-block:focus-visible { outline: var(--house-focus-w) solid var(--house-focus); outline-offset: 1px; z-index: 2; }
 [data-house] .hk-tc-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 0.5rem; cursor: ns-resize; }
+@media (pointer: coarse) { [data-house] .hk-tc-block:not([data-one]) .hk-tc-edge { height: 1rem; } }
 
 [data-house] .hk-tc-band {
   position: absolute; width: 3px; z-index: 0; pointer-events: none;
@@ -101,6 +106,11 @@
   background: color-mix(in srgb, var(--house-accent) 30%, transparent); border: 2px dashed var(--house-accent);
 }
 [data-house] .hk-tc-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--house-accent); z-index: 2; pointer-events: none; }
+/* What the drag stands at, just above the finger. */
+[data-house] .hk-tc-drawn {
+  position: absolute; translate: -50% calc(-100% - 2.25rem); z-index: 5; max-width: calc(100% - 1rem); padding: 0.25rem 0.625rem; pointer-events: none;
+  background: var(--house-accent); color: var(--house-on-accent); font-family: var(--house-font-label); font-size: var(--house-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 [data-house] .hk-tc-empty {
   position: absolute; left: var(--hk-tc-gutter); right: 0; top: 5rem; z-index: 3; display: flex; justify-content: center; pointer-events: none;
 }

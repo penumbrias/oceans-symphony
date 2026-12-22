@@ -201,6 +201,28 @@ test("drag maths: 15-minute grain, at least 15 minutes, never out of the day", (
   assert.deepEqual(K.dragBlock({ startMin: 600, endMin: 660 }, -120, "resize"), { startMin: 600, endMin: 615 });
 });
 
+test("drags carry on into other days", () => {
+  const D = 1440;
+  assert.deepEqual(K.dragRange(D + 600, 3 * D + 840, 7 * D), { fromMin: D + 600, toMin: 3 * D + 840 }, "Tue 10:00 to Thu 14:00");
+  assert.deepEqual(K.dragRange(3 * D, D + 600, 7 * D), { fromMin: D + 600, toMin: 3 * D }, "backwards too");
+  assert.deepEqual(K.dragBlock({ startMin: 1380, endMin: 1440 }, 30, "move", { max: 7 * D, spill: true }), { startMin: 1410, endMin: 1470 }, "over midnight");
+  assert.deepEqual(K.dragBlock({ startMin: -600, endMin: 600 }, 60, "move", { max: 7 * D, spill: true }), { startMin: -540, endMin: 660 }, "began last week");
+  assert.deepEqual(K.dragBlock({ startMin: 600, endMin: 660 }, 2 * D, "resize", { max: 8 * D }), { startMin: 600, endMin: 2 * D + 660 });
+  assert.deepEqual(K.pieceOn(600, 2 * D + 60, 1), { startMin: 0, endMin: D });
+  assert.equal(K.pieceOn(600, D, 1), null);
+});
+
+test("a plan over several days: each piece knows the whole stretch, the month shows every day", () => {
+  const trip = { id: "t", status: "scheduled", timestamp: iso(at(21, 10)), duration_minutes: 2 * 1440 + 240, activity_name: "Trip" };
+  const days = [21, 22, 23, 24].map((d) => at(d, 0));
+  const cols = M.dayColumns({ days, activities: [trip], now: at(20, 9) });
+  assert.deepEqual(cols.map((c) => c.blocks.length), [1, 1, 1, 0]);
+  assert.deepEqual(cols.slice(0, 3).map((c) => [c.blocks[0].spanStart, c.blocks[0].spanEnd]), [[600, 3720], [-840, 2280], [-2280, 840]]);
+  const m = M.entriesByDay([trip], { everyDay: true });
+  assert.equal(m.size, 3);
+  assert.equal(M.entriesByDay([trip]).size, 1, "counts stay one per entry");
+});
+
 test("a drag's patch: the same length field, reschedule history for a plan, nothing else", () => {
   const plan = { id: "p", status: "scheduled", timestamp: iso(at(21, 9)), duration_minutes: 60, activity_name: "Gym", notes: "x" };
   const p = P.movePatch(plan, { start: at(21, 10), minutes: 90 }, now);

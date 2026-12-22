@@ -652,6 +652,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/timeline", target: "timeline-jump", look: `the highlighted date and Now`,
     }),
     s("timeline", {
+      emoji: "↕️", title: "Across or down",
+      body: `In the new house, this button turns the timeline: time runs across the page, or down it with a column for each ${t.alter} and layer. Running down, hold an empty spot to add something at that time.`,
+      route: "/timeline", target: ["timeline-direction", "timeline-container"], look: `the highlighted button`,
+    }),
+    s("timeline", {
       emoji: "🎛️", title: "Timeline options",
       body: `Options sets what the timeline shows: the range, Whose (one ${t.alter}'s records or everyone's), the layers and their colours. Reset puts it back.`,
       route: "/timeline", target: ["timeline-options", "timeline-container"], look: `the highlighted Options button`,
@@ -838,7 +843,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("activities", {
       emoji: "🖐️", title: "Drag to move",
-      body: `In the new house, drag an entry to another time or day, and drag its bottom edge to change its length. On a touch screen, hold it first. Undo is on the note that follows.`,
+      body: `In the new house, drag an entry to another time or day, and drag its bottom edge to change its length, into other days too. On a touch screen, hold it first. Undo is on the note that follows.`,
       route: "/planner", target: ["planner-sections", "planner"],
     }),
     s("activities", {

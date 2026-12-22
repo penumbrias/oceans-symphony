@@ -1,0 +1,59 @@
+/* The kit's time lanes running down (TimeLanesDown.jsx). House tokens
+   only; every class is hk-down-. */
+
+[data-house] .hk-down {
+  --hk-down-gutter: 3.5rem; --hk-down-alter: 2.5rem; --hk-down-col: 5rem;
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto;
+  font-size: var(--house-text-sm); color: var(--house-text);
+}
+[data-house] .hk-down[data-compact] { --hk-down-gutter: 2.875rem; --hk-down-alter: 2.25rem; --hk-down-col: 3.75rem; }
+[data-house] .hk-down-head,
+[data-house] .hk-down-body { display: grid; min-width: 100%; width: max-content; }
+
+/* The names stay on top; the hours stay at the left. */
+[data-house] .hk-down-head {
+  position: sticky; top: 0; z-index: 6; align-items: stretch; min-height: 2rem;
+  background: var(--house-title); border-bottom: var(--house-border-w) solid var(--house-outline);
+}
+[data-house] .hk-down-corner { position: sticky; left: 0; z-index: 1; background: var(--house-title); border-right: var(--house-border-w) solid var(--house-outline); }
+[data-house] .hk-down-name {
+  display: flex; align-items: center; justify-content: center; min-width: 0; padding: 2px; overflow: hidden;
+  font-family: var(--house-font-label); font-size: var(--house-text-xs); line-height: 1.15; text-align: center;
+  box-shadow: inset 0 -3px 0 var(--hk-down-c, transparent);
+}
+[data-house] .hk-down-nametext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+[data-house] .hk-down-allday { position: sticky; left: 0; display: flex; flex-wrap: wrap; gap: 0 var(--house-space-2); padding: 2px var(--house-space-2); border-bottom: 2px dotted var(--house-accent); }
+[data-house] .hk-down-alldayitem { min-height: var(--house-h-row, 1.75rem); padding: 0 var(--house-space-1); border: 0; background: transparent; color: var(--house-accent-text); font: inherit; font-size: var(--house-text-xs); cursor: pointer; }
+[data-house] .hk-down-more { position: sticky; left: 0; display: flex; justify-content: center; }
+[data-house] .hk-down-empty { position: sticky; left: 0; margin: var(--house-space-3); color: var(--house-muted); }
+
+[data-house] .hk-down-body { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+[data-house] .hk-down-rules { position: absolute; inset: 0; pointer-events: none; }
+[data-house] .hk-down-rule { position: absolute; left: 0; right: 0; border-top: 1px solid var(--house-divider); }
+[data-house] .hk-down-rule[data-day] { border-top: 2px solid var(--house-accent); }
+[data-house] .hk-down-hours {
+  position: sticky; left: 0; z-index: 4; background: var(--house-panel); border-right: var(--house-border-w) solid var(--house-outline);
+  font-family: var(--house-font-value); font-size: var(--house-text-xs); color: var(--house-muted);
+}
+[data-house] .hk-down-hour { position: absolute; left: 0.25rem; padding-top: 1px; white-space: nowrap; }
+[data-house] .hk-down-hour[data-day] { left: 0; right: 0; padding: 1px 0.25rem; background: var(--house-title); color: var(--house-text); border-top: 2px solid var(--house-accent); }
+[data-house] .hk-down-nowtag { position: absolute; left: 0; right: 0; z-index: 1; translate: 0 -50%; background: var(--house-accent); color: var(--house-on-accent); text-align: center; white-space: nowrap; overflow: hidden; }
+[data-house] .hk-down-now { position: absolute; left: var(--hk-down-gutter); right: 0; z-index: 1; border-top: 2px solid var(--house-accent); pointer-events: none; }
+[data-house] .hk-down-col { position: relative; min-width: 0; border-right: 1px solid var(--house-divider); }
+
+[data-house] .hk-down-item {
+  position: absolute; z-index: 2; margin: 0; padding: 1px 3px; overflow: hidden; display: flex; align-items: flex-start; justify-content: flex-start;
+  background: color-mix(in srgb, var(--hk-down-c, var(--house-accent)) 45%, var(--house-panel));
+  border: 2px solid var(--hk-down-c, var(--house-accent)); border-radius: 0;
+  color: var(--house-text); font: inherit; font-size: var(--house-text-xs); line-height: 1.2; text-align: left; cursor: pointer;
+}
+[data-house] .hk-down-item[data-front] { padding: 2px 0; justify-content: center; }
+[data-house] .hk-down-item[data-tone="plan"],
+[data-house] .hk-down-item[data-tone="open"] { background: var(--house-panel); border-style: dashed; }
+[data-house] .hk-down-item[data-tone="open"] { color: var(--house-accent-text); }
+[data-house] .hk-down-item[data-tone="skipped"] .hk-down-text { text-decoration: line-through; }
+[data-house] .hk-down-item[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--house-text); z-index: 3; }
+[data-house] .hk-down-item:focus-visible,
+[data-house] .hk-down-alldayitem:focus-visible { outline: var(--house-focus-w) solid var(--house-focus); outline-offset: 1px; z-index: 3; }
+[data-house] .hk-down-text { min-width: 0; max-height: 100%; overflow: hidden; overflow-wrap: anywhere; }

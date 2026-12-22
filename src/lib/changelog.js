@@ -20,6 +20,8 @@ export const CHANGELOG = [
   {
     date: "December 22, 2026",
     changes: [
+      { type: "feature", text: "New house: the timeline can run down the page, like the old one. The button beside + switches between across and down." },
+      { type: "fix", text: "New house: in the planner, pressing and dragging can now run across several days, and so can dragging the end of a plan." },
       { type: "improve", text: "New house: every button, tab, field and arrow now uses the hand-drawn pixel buttons, with their stepped corners and shadow." },
       { type: "improve", text: "New house: the Night colours are now the blues from the hand-drawn design. The amber is gone." },
       { type: "feature", text: "New house: a \"Tiles\" icon set, hand-drawn by the maker of the app. The earlier sets are still in Display options → Look → Icons." },

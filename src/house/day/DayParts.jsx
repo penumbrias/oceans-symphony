@@ -5,7 +5,8 @@
 //   useDayTimeline(page)  the stretch on screen (a day, six hours or a week),
 //                         its lanes and ruler, from the timeline's own slice
 //   DayTimelinePanel      the "Timeline" panel: Day · 6 hours · Week, the
-//                         date (Go to a day), ‹ Now ›, Add, Options, the lanes
+//                         date (Go to a day), ‹ Now ›, Across/Down, Add, Options,
+//                         the lanes (TimeLanes, or TimeLanesDown)
 //   DayInfoPanel          Info for the picked thing, with what it can do
 //   DayLayersPanel        Layers: show, hide, reorder, "+ add"
 //   TimelineOptionsSheet  board 09: Show, Whose, Layers, Colour, Reset
@@ -20,7 +21,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal, List, Palette } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal, List, Palette, Columns3, Rows3 } from "lucide-react";
 import { useTerms } from "@/lib/useTerms";
 import { useAlterLabel } from "@/lib/useAlterLabel";
 import { useTimelineSources, sliceTimelineDay } from "@/lib/timelineData";
@@ -41,7 +42,7 @@ import QuickCheckInModal from "@/components/emotions/QuickCheckInModal";
 import { Button, IconButton } from "@/house/kit/Button";
 import { Panel } from "@/house/kit/Panel";
 import { FoldList, FoldSection } from "@/house/kit/FoldList";
-import { Segmented } from "@/house/kit/Choices";
+import { Segmented, SliderRow } from "@/house/kit/Choices";
 import { AlterPicker, ColourField } from "@/house/kit/Pickers";
 import { Sheet } from "@/house/kit/Sheet";
 import { showToast } from "@/house/kit/Toast";
@@ -50,14 +51,15 @@ import Layers from "@/house/kit/Layers";
 import Menu from "@/house/kit/Menu";
 import { EmptyBlock } from "@/house/kit/States";
 import TimeLanes from "@/house/kit/TimeLanes";
+import TimeLanesDown from "@/house/kit/TimeLanesDown";
 import { spanIn } from "@/house/home/homeModel";
 import { DAY_LAYERS, buildDayLanes, visibleGroups, otherKindPage } from "@/house/home/dayLayers";
 import {
-  HOUSE_HOME_LAYERS_EVENT, HOUSE_HOME_LAYERS_KEY, readHiddenLayers, readLayerOrder, readLayerColours, readTimelineView,
+  HOUR_PX, HOUSE_HOME_LAYERS_EVENT, HOUSE_HOME_LAYERS_KEY, readHiddenLayers, readLayerOrder, readLayerColours, readTimelineView,
   setLayerShown, setLayerOrder, setLayerColour, setTimelineView, resetTimelinePrefs, restoreTimelinePrefs,
 } from "@/house/home/layerPrefs";
 import {
-  nowAnchor, anchorForDay, viewWindow, stepAnchor, holdsNow, switchRange, daysOf, rulerTicks, mergeSlices, filterWhose,
+  nowAnchor, anchorForDay, viewWindow, stepAnchor, holdsNow, switchRange, daysOf, rulerTicks, downTicks, mergeSlices, filterWhose,
   weekEventItems, rangeLabels, timeOnDay,
 } from "@/house/day/dayView";
 import {
@@ -157,6 +159,9 @@ export function useDayTimeline(page = "timeline") {
   const groups = useMemo(() => placeGroups(visibleGroups(lanes, prefs.hidden, prefs.order), win, prefs.colours), [lanes, prefs, win]);
   const ticks = rulerTicks(range, win).filter((t) => t.left >= 0 && t.left < 100)
     .map((t) => ({ ...t, label: t.day ? t.at.toLocaleDateString([], { weekday: "short", day: "numeric" }) : hourOf(t.at) }));
+  const dir = prefs.view.dir;
+  const down = dir === "down" ? downTicks(range, win)
+    .map((t) => ({ ...t, label: t.day ? t.at.toLocaleDateString([], { weekday: "short", day: "numeric" }) : hourOf(t.at) })) : [];
   const isNow = holdsNow(range, anchor, now, weekStart);
   const nowLeft = isNow ? spanIn(win, now, null)?.left ?? null : null;
   const words = range === "week"
@@ -164,11 +169,12 @@ export function useDayTimeline(page = "timeline") {
     : range === "hours6" ? `${dayWords(win.start)}, ${hourOf(win.start)}–${hourOf(win.end)}` : dayWords(win.start);
   const any = groups.some((g) => g.rows.some((r) => r.items.length)) || (lanes.allDay || []).length > 0;
   return {
-    page, terms, range, whose, prefs, weekStart, now, anchor, win, words, isNow, nowLeft, ticks, groups, lanes, slice, daySlices, src, any,
+    page, terms, range, whose, dir, down, hourPx: prefs.view.hourPx ?? HOUR_PX[range], prefs, weekStart, now, anchor, win, words, isNow, nowLeft, ticks, groups, lanes, slice, daySlices, src, any,
     alterMap, categoryMap, symptomMap, medMap, nameOf, firstDay: new Date(win.start),
     setRange: (r) => setTimelineView(page, { range: r }),
     setWhose: (id) => setTimelineView(page, { whose: id || null }),
-    step: (dir) => setAnchor((a) => stepAnchor(range, a, dir, weekStart)),
+    setDir: (d) => setTimelineView(page, { dir: d }),
+    step: (by) => setAnchor((a) => stepAnchor(range, a, by, weekStart)),
     goNow: () => setAnchor(nowAnchor(range, new Date(), weekStart)),
     goDay: (d) => setAnchor(anchorForDay(range, d, new Date(), weekStart)),
   };
@@ -185,17 +191,22 @@ export function DayTimelinePanel({ tl, selected, onSelect, onOptions, onAdd, ran
   const label = `${tl.words}, layer by layer${tl.whose ? `, ${tl.nameOf(tl.whose)} only` : ""}`;
   const show = <Segmented label="Show" options={ranges.map((r) => ({ value: r, label: labels[r] }))} value={ranges.includes(tl.range) ? tl.range : ranges[0]}
     onChange={(v) => tl.setRange(v)} />;
+  const [before, after] = tl.range === "week" ? ["The week before", "The week after"] : tl.range === "hours6" ? ["Six hours before", "Six hours after"] : ["The day before", "The day after"];
   const stepper = (
     <>
       <Button rank="quiet" className="hd-tl-date" onClick={() => setGoOpen(true)} aria-label={`${tl.words}: go to a day`}>{tl.words}</Button>
-      <IconButton icon={ChevronLeft} label={tl.range === "week" ? "The week before" : tl.range === "hours6" ? "Six hours before" : "The day before"} onClick={() => tl.step(-1)} />
+      <IconButton icon={ChevronLeft} label={before} onClick={() => tl.step(-1)} />
       <Button rank="quiet" aria-pressed={tl.isNow} onClick={tl.goNow}>Now</Button>
-      <IconButton icon={ChevronRight} label={tl.range === "week" ? "The week after" : tl.range === "hours6" ? "Six hours after" : "The day after"} onClick={() => tl.step(1)} />
+      <IconButton icon={ChevronRight} label={after} onClick={() => tl.step(1)} />
     </>
   );
+  const isDown = tl.dir === "down";
+  const pickIt = (it) => onSelect?.({ key: it.key, label: it.label, ref: it.ref });
   const acts = (
     <>
-      {onAdd ? <IconButton icon={Plus} label="Add something you missed" onClick={onAdd} data-tour="timeline-add" /> : null}
+      <IconButton icon={isDown ? Rows3 : Columns3} label={isDown ? "Run time across" : "Run time down the page"} data-tour="timeline-direction"
+        onClick={() => tl.setDir(isDown ? "across" : "down")} />
+      {onAdd ? <IconButton icon={Plus} label="Add something you missed" onClick={() => onAdd()} data-tour="timeline-add" /> : null}
       {onOptions ? <IconButton icon={SlidersHorizontal} label="Options for the timeline" onClick={onOptions} data-tour="timeline-options" /> : null}
     </>
   );
@@ -205,18 +216,24 @@ export function DayTimelinePanel({ tl, selected, onSelect, onOptions, onAdd, ran
     ? tl.ticks.filter((t) => t.at.getHours() % (tl.range === "day" ? 6 : 2) === 0)
     : tl.ticks;
   return (
-    <Panel title={title} className={`hd-panel hd-timeline ${className}`} bodyClassName={`hd-timeline-body ${bodyClassName}`}
+    <Panel title={title} className={`hd-panel hd-timeline ${isDown ? "hd-timeline--down " : ""}${className}`} bodyClassName={`hd-timeline-body ${bodyClassName}`}
       tools={compact
         ? <span className="hd-tl-tools">{acts}</span>
         : <span className="hd-tl-tools" data-tour="timeline-jump">{show}{stepper}{acts}</span>}>
       {compact ? <div className="hd-tl-bar" data-tour="timeline-jump">{show}<span className="hd-tl-step">{stepper}</span></div> : null}
-      <TimeLanes label={label} ticks={ticks} now={tl.nowLeft} nowLabel={tl.nowLeft != null ? timeOf(tl.now) : null}
+      {isDown ? (
+        <TimeLanesDown label={label} ticks={tl.down} now={tl.nowLeft} nowLabel={tl.nowLeft != null ? timeOf(tl.now) : null} win={tl.win} hourPx={tl.hourPx}
+          groups={tl.groups} allDay={tl.prefs.hidden.includes("events") ? [] : tl.lanes.allDay} selected={selected} onSelect={pickIt}
+          onHoldAt={onAdd ? (ms) => onAdd(new Date(ms)) : undefined} onEarlier={() => tl.step(-1)} onLater={() => tl.step(1)}
+          earlierWords={before} laterWords={after} alterOf={(id) => tl.alterMap[id]} scrollKey={`${tl.range}:${tl.win.start}`}
+          compact={compact} empty={emptyWords} />
+      ) : <TimeLanes label={label} ticks={ticks} now={tl.nowLeft} nowLabel={tl.nowLeft != null ? timeOf(tl.now) : null}
         groups={tl.groups} allDay={tl.prefs.hidden.includes("events") ? [] : tl.lanes.allDay} selected={selected}
-        onSelect={(it) => onSelect?.({ key: it.key, label: it.label, ref: it.ref })}
+        onSelect={pickIt}
         folded={folded} onFold={(id) => setFolded((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
         onHideLayer={compact ? undefined : (id) => setLayerShown(id, false)} compact={compact}
-        empty={emptyWords} />
-      {!tl.any && tl.groups.length ? <p className="hd-hint hd-tl-empty">{emptyWords}</p> : null}
+        empty={emptyWords} />}
+      {!isDown && !tl.any && tl.groups.length ? <p className="hd-hint hd-tl-empty">{emptyWords}</p> : null}
       <GoToDaySheet open={goOpen} day={tl.firstDay} onClose={() => setGoOpen(false)} onGo={(d) => tl.goDay(d)} />
     </Panel>
   );
@@ -256,7 +273,7 @@ export function TimelineOptionsSheet({ open, onClose, page = "timeline" }) {
   const reset = () => {
     const { ok, before } = resetTimelinePrefs(page);
     if (!ok) { showToast({ tone: "failed", message: "Couldn't reset the timeline here.", detail: "Your records are safe; only how it looks didn't change." }); return; }
-    showToast({ message: "The timeline's content is back to how it started.", detail: "Layers, Show and Whose.", action: { label: "Undo", onClick: () => restoreTimelinePrefs(before) } });
+    showToast({ message: "The timeline's content is back to how it started.", detail: "Layers, Show, direction and Whose.", action: { label: "Undo", onClick: () => restoreTimelinePrefs(before) } });
   };
   const title = `${page === "home" ? "Widget options" : "Options"}: Timeline`;
   return (
@@ -268,6 +285,17 @@ export function TimelineOptionsSheet({ open, onClose, page = "timeline" }) {
             <Segmented label="Show" options={["day", "hours6", "week"].map((r) => ({ value: r, label: labels[r] }))} value={prefs.view.range}
               onChange={(v) => setTimelineView(page, { range: v })} />
           </div>
+          {page !== "homePhone" ? (
+            <div className="hd-opt-row">
+              <span className="hd-opt-label house-label">Time runs</span>
+              <Segmented label="Time runs" options={[{ value: "across", label: "Across" }, { value: "down", label: "Down" }]} value={prefs.view.dir}
+                onChange={(v) => setTimelineView(page, { dir: v })} />
+            </div>
+          ) : null}
+          {page !== "homePhone" && prefs.view.dir === "down" ? (
+            <SliderRow label="Hour height" value={prefs.view.hourPx} fallback={HOUR_PX[prefs.view.range]} min={HOUR_PX.min} max={HOUR_PX.max} step={4} unit="px"
+              onChange={(v) => setTimelineView(page, { hourPx: v })} onClear={() => setTimelineView(page, { hourPx: null })} />
+          ) : null}
           <div className="hd-opt-row hd-opt-whose">
             <AlterPicker label="Whose" value={prefs.view.whose} onChange={(id) => setTimelineView(page, { whose: id || null })} showNone noneLabel="Everyone" placeholder="Everyone" />
           </div>
@@ -308,7 +336,7 @@ export function useDayEditors() {
       <ReassignSheet open={open?.kind === "reassign"} session={open?.session} alter={open?.alter} onClose={close} />
       <RemoveSessionConfirm open={open?.kind === "remove"} session={open?.session} alter={open?.alter} onClose={close} onDone={open?.onDone} />
       <AddPastFrontSheet open={open?.kind === "addFront"} day={open?.day} start={open?.start} onClose={close} />
-      <AddAtSheet open={open?.kind === "addAt"} day={open?.day} onClose={close}
+      <AddAtSheet open={open?.kind === "addAt"} day={open?.day} time={open?.time} onClose={close}
         onFront={(t) => setOpen({ kind: "addFront", day: open?.day, start: t })}
         onCheckIn={(t) => setOpen({ kind: "checkIn", at: timeOnDay(open?.day || new Date(), t) })} />
       {open?.kind === "editSession" ? <AlterSessionEdit session={open.session} alter={open.alter} onClose={close} /> : null}

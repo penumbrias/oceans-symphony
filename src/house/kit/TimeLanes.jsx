@@ -21,7 +21,7 @@ import HouseIcon from "@/house/tokens/HouseIcon";
 import "@/house/kit/kit.css";
 import "@/house/kit/timeLanes.css";
 
-const TONE_WORDS = { open: "not ticked off yet", plan: "still to do", done: "done", skipped: "skipped", logged: "logged" };
+export const TONE_WORDS = { open: "not ticked off yet", plan: "still to do", done: "done", skipped: "skipped", logged: "logged" };
 
 function LaneItem({ item, row, selected, onSelect }) {
   const pos = item.pos;

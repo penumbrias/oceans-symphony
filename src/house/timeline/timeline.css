@@ -23,7 +23,7 @@
   background: var(--house-panel); border-left: var(--house-px-line, 1px) solid var(--house-outline);
 }
 /* Compact studio: one column, the side panels under the timeline. */
-[data-house].ht--studio[data-house-size="compact"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow-y: auto; }
+[data-house].ht--studio[data-house-size="compact"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; overflow-y: auto; }
 [data-house].ht--studio[data-house-size="compact"] .ht-timeline-body { max-height: none; overflow: visible; }
 [data-house].ht--studio[data-house-size="compact"] .ht-side {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-left: 0; overflow: visible;

@@ -23,4 +23,5 @@ export { HousePopups } from "@/house/kit/KitLayer";
 // The chart set is its own import (it brings recharts): import Chart from "@/house/kit/Charts".
 // Step 5.1 (the Planner room): time columns and month grids.
 export { default as TimeColumns } from "@/house/kit/TimeColumns";
+export { default as TimeLanesDown } from "@/house/kit/TimeLanesDown";
 export { MiniMonth, MonthBoard, YearBoard } from "@/house/kit/MonthGrid";

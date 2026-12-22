@@ -46,6 +46,7 @@ import { Row, AlterAvatar } from "@/house/kit/Content";
 import { Checkbox } from "@/house/kit/Choices";
 import { EmptyBlock } from "@/house/kit/States";
 import TimeLanes from "@/house/kit/TimeLanes";
+import { hhmmOf } from "@/house/day/dayView";
 import {
   todayPlanItems, planTitle, guideItem, routineRows, latestStatus,
 } from "@/house/home/homeModel";
@@ -408,7 +409,7 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
         </div>
         <DayTimelinePanel tl={tl} selected={shown?.key} onSelect={select} className="hh-timeline" bodyClassName="hh-timeline-body"
           ranges={tl.range === "hours6" ? ["day", "hours6", "week"] : ["day", "week"]}
-          onAdd={() => editors.open({ kind: "addAt", day: tl.firstDay })} onOptions={() => setOptionsOpen(true)} />
+          onAdd={(at) => editors.open({ kind: "addAt", day: at || tl.firstDay, time: at ? hhmmOf(at) : undefined })} onOptions={() => setOptionsOpen(true)} />
       </div>
       <aside className="hh-side" aria-label="Info and layers">
         <DayInfoPanel pick={shown} tl={tl} editors={editors} onSetFront={onSetFront} onClose={pick ? () => setPick(null) : undefined} />
