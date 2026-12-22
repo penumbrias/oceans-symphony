@@ -12,6 +12,15 @@
 //   text  — a note (body), written with the app's usual grammar, and
 //           [[Page title]] links to other pages
 //   link  — a connection to another page (target_goal_id, label)
+// A section can have a tick of its own (v0.377.0): a to-do or checkbox that
+// was made into a section keeps its GoalStep, with section_goal_id = the
+// section. The two show as one row, the section's heading with the line's
+// tick; the to-do stays on the To-Do list. While that section exists the
+// line isn't listed by itself; if the section is ever gone, it is again, so
+// nothing is lost (an older app version simply shows both). The line always
+// sits on the page its section sits on: movePage moves both, updatePage
+// renames both.
+//
 // Sections and lines share one `order` scale inside their page, so a
 // section can sit between two to-dos.
 //
@@ -37,7 +46,7 @@ import { stepState } from "@/lib/goals";
 
 export const MAX_PAGE_DEPTH = 24;
 export const PAGE_VIEWS = ["outline", "board", "map"];
-export const ADDABLE_KINDS = ["text", "todo", "check", "section", "link", "activity_count", "list_done", "deck_cards", "deck_study"];
+export const ADDABLE_KINDS = ["text", "todo", "check", "section", "link", "activity_count", "list_done", "deck_cards", "deck_study", "tally"];
 
 const byIdOf = (goals) => {
   const m = new Map();
@@ -149,6 +158,10 @@ export function liveSteps(steps) {
   return (steps || []).filter((s) => s && !s.removed_at);
 }
 
+// The tick of a section: the to-do or checkbox it was made from (or null).
+export const tickOf = (steps, sectionId) =>
+  (sectionId && liveSteps(steps).find((s) => s.section_goal_id === sectionId)) || null;
+
 // Done / total over a page and everything inside it (notes and links don't
 // count; rhythms and daily tasks never finish, so they don't either).
 const UNCOUNTED_KINDS = new Set(["text", "link"]);
@@ -156,7 +169,8 @@ export function subtreeProgress(index, steps, ctx, pageId) {
   const ids = new Set([pageId, ...descendantIds(index, pageId)]);
   let done = 0, total = 0, notes = 0;
   for (const s of liveSteps(steps)) {
-    if (!ids.has(s.goal_id)) continue;
+    // A section's own tick counts on the page it sits on, not inside itself.
+    if (!ids.has(s.goal_id) || s.section_goal_id === pageId) continue;
     if (UNCOUNTED_KINDS.has(s.kind)) { notes += 1; continue; }
     const st = stepState(s, ctx);
     if (st.ongoing) continue;
@@ -167,9 +181,13 @@ export function subtreeProgress(index, steps, ctx, pageId) {
 }
 
 // Sections and lines on one page, in order: [{ type: "page"|"item", rec }].
+// A line that is a section's tick is on that section's entry (`tick`).
 export function pageEntries(index, steps, pageId) {
-  const items = liveSteps(steps).filter((s) => s.goal_id === pageId).map((rec) => ({ type: "item", rec }));
-  const pages = childPages(index, pageId).map((rec) => ({ type: "page", rec }));
+  const live = liveSteps(steps);
+  const items = live.filter((s) => s.goal_id === pageId && !(s.section_goal_id && index.byId.has(s.section_goal_id)))
+    .map((rec) => ({ type: "item", rec }));
+  const ticks = new Map(live.filter((s) => s.section_goal_id).map((s) => [s.section_goal_id, s]));
+  const pages = childPages(index, pageId).map((rec) => ({ type: "page", rec, tick: ticks.get(rec.id) || null }));
   return [...pages, ...items].sort((a, b) => byOrder(a.rec, b.rec));
 }
 
@@ -278,8 +296,28 @@ export function createPage({ title, parent_id = null, order = null, ...rest } = 
   });
 }
 
-export function updatePage(id, patch) {
-  return base44.entities.Goal.update(id, patch);
+// A section's own tick, read fresh for a write.
+async function readTick(sectionId) {
+  const rows = (await base44.entities.GoalStep.filter({ section_goal_id: sectionId }).catch(() => [])) || [];
+  return tickOf(rows, sectionId);
+}
+
+export async function updatePage(id, patch) {
+  const out = await base44.entities.Goal.update(id, patch);
+  // A section that is also a to-do has one name everywhere.
+  if (typeof patch?.title === "string") {
+    const tick = await readTick(id);
+    if (tick && tick.title !== patch.title) await renameItem(tick, patch.title);
+  }
+  return out;
+}
+
+// A line's words, and its to-do's.
+export async function renameItem(item, title) {
+  await base44.entities.GoalStep.update(item.id, { title });
+  if (item.kind === "todo" && item.ref_id) {
+    try { await base44.entities.Task.update(item.ref_id, { title }); } catch { /* its to-do was deleted */ }
+  }
 }
 
 // Move a page under another (or to the top level). Refuses loops.
@@ -287,7 +325,12 @@ export async function movePage(index, id, newParentId, order = null) {
   if (wouldNest(index, id, newParentId)) throw new Error("A page can't go inside one of its own sections.");
   const patch = { parent_id: newParentId || null };
   if (order !== null) patch.order = order;
-  return base44.entities.Goal.update(id, patch);
+  const out = await base44.entities.Goal.update(id, patch);
+  // Its tick goes with it. A top-level page has no page around it, so its
+  // tick sits on the page itself.
+  const tick = await readTick(id);
+  if (tick) await moveItem(tick, newParentId || id, order ?? tick.order);
+  return out;
 }
 
 export function addItem(pageId, fields, order) {
@@ -336,6 +379,19 @@ export async function putTaskOnPage(task, pageId) {
   const onPage = live.filter((x) => x.goal_id === pageId);
   const order = onPage.reduce((m, x) => (Number.isFinite(Number(x.order)) && Number(x.order) > m ? Number(x.order) : m), 0) + 1;
   if (line) {
+    // The to-do is a section: the whole section moves.
+    if (line.section_goal_id) {
+      const index = indexPages((await base44.entities.Goal.list().catch(() => [])) || []);
+      if (index.byId.has(line.section_goal_id)) {
+        if (wouldNest(index, line.section_goal_id, pageId)) {
+          // Already inside its own section: it stays where it is.
+          if (task.goal_id !== line.goal_id) await base44.entities.Task.update(task.id, { goal_id: line.goal_id });
+        } else if (index.parent.get(line.section_goal_id) !== pageId) {
+          await movePage(index, line.section_goal_id, pageId, order);
+        }
+        return line;
+      }
+    }
     if (line.goal_id !== pageId) await moveItem(line, pageId, order);
     else if (task.goal_id !== pageId) await base44.entities.Task.update(task.id, { goal_id: pageId });
     return line;
@@ -351,12 +407,53 @@ export async function itemToTodo(item) {
   return base44.entities.GoalStep.update(item.id, { kind: "todo", ref_id: task.id, title: item.title || item.body || "To-do" });
 }
 
-// A line becomes a section in the same spot. The line goes to the trash
-// (one batch with nothing else), so it can be put back.
+export const canBeTick = (item) => ["check", "todo"].includes(item?.kind || "check");
+
+// A line becomes a section in the same spot. A to-do or checkbox stays one:
+// its line is kept as the section's tick. A note becomes the section's
+// title, and its line goes to the trash so it can be put back.
 export async function itemToSection(item) {
+  if (canBeTick(item)) {
+    const fresh = (await base44.entities.GoalStep.get(item.id).catch(() => null)) || item;
+    const already = fresh.section_goal_id
+      ? await base44.entities.Goal.get(fresh.section_goal_id).catch(() => null) : null;
+    if (already) return already;
+    const page = await createPage({ title: fresh.title || "Section", parent_id: fresh.goal_id, order: fresh.order ?? null, status: null });
+    await base44.entities.GoalStep.update(item.id, { section_goal_id: page.id });
+    return page;
+  }
   const page = await createPage({ title: item.title || item.body || "Section", parent_id: item.goal_id, order: item.order ?? null });
   await base44.entities.GoalStep.delete(item.id);
   return page;
+}
+
+// A plain section gets a tick of its own.
+export function addTickToSection(page, parentId) {
+  return addItem(parentId || page.id, { kind: "check", title: page.title || "", section_goal_id: page.id }, page.order ?? null);
+}
+
+// Take the tick off a section. The section and what's in it stay; a to-do
+// stays on the To-Do list.
+export const removeTick = (tick) => base44.entities.GoalStep.delete(tick.id);
+
+// Nothing in the section but its name, so going back to a plain line loses
+// nothing (a note, tags, a day, a filed note or a link to it count as something).
+export function isBareSection(index, steps, page, { noteLists = [], activities = [] } = {}) {
+  return pageEntries(index, steps, page.id).length === 0
+    && !noteLists.some((l) => l?.notebook_page_id === page.id)
+    && !activities.some((a) => a?.goal_id === page.id)
+    && !connectionsOf(page.id, [...index.byId.values()], steps).incoming.length
+    && !["why", "impact", "target_date", "icon", "word_target"].some((k) => page[k])
+    && !(page.tags || []).length && !(page.activity_category_ids || []).length;
+}
+
+// Back to a plain to-do or checkbox, where the section was.
+export async function sectionToItem(page, tick) {
+  await base44.entities.GoalStep.update(tick.id, { section_goal_id: null, order: page.order ?? tick.order, title: page.title || tick.title });
+  await withTrashBatch(async () => {
+    await base44.entities.Goal.delete(page.id);
+    await trashProfileBoards(PAGE_BOARD_OWNER_TYPE, goalBoardPageId(page.id));
+  });
 }
 
 // Delete a line. A to-do line asks whether its to-do goes too.
@@ -376,12 +473,14 @@ export const goalBoardPageId = (goalId) => `goal:${goalId}`;
 export async function deletePage(index, steps, id) {
   const ids = [id, ...descendantIds(index, id)];
   const set = new Set(ids);
-  const lines = liveSteps(steps).filter((s) => set.has(s.goal_id));
+  // With the ticks of the sections going: each is the same thing as its section.
+  const lines = liveSteps(steps).filter((s) => set.has(s.goal_id) || set.has(s.section_goal_id));
   await withTrashBatch(async () => {
     let tasks = [];
     try { tasks = (await base44.entities.Task.list()) || []; } catch { tasks = []; }
     const taskIds = new Set(tasks.filter((t) => t.goal_id && set.has(t.goal_id) && !t.parent_task_id).map((t) => t.id));
     for (const s of lines) if (s.kind === "todo" && s.ref_id && tasks.some((t) => t.id === s.ref_id && t.goal_id && set.has(t.goal_id))) taskIds.add(s.ref_id);
+    for (const s of lines) if (s.kind === "todo" && s.ref_id && set.has(s.section_goal_id) && tasks.some((t) => t.id === s.ref_id)) taskIds.add(s.ref_id);
     if (lines.length) await base44.entities.GoalStep.bulkDelete(lines.map((s) => s.id));
     for (const tid of taskIds) await deleteTask(tid);
     await base44.entities.Goal.bulkDelete(ids);

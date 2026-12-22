@@ -844,7 +844,17 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("activities", {
       emoji: "📄", title: "What a page holds",
-      body: `Notes, to-dos (round, and also on your to-do list), checkboxes (square, page only), links and activity trackers. Type [[a page's title]] in a note to link to it.`,
+      body: `Notes, to-dos (round, and also on your to-do list), checkboxes (square, page only), links and trackers. Type [[a page's title]] in a note to link to it.`,
+      route: "/goals", target: "goals-page",
+    }),
+    s("activities", {
+      emoji: "🪜", title: "Break a to-do into steps",
+      body: `Tap a to-do or checkbox on a page, then Make a section. It keeps its tick and opens with room for smaller steps, notes and links inside. Edit text is there too.`,
+      route: "/goals", target: "goals-page",
+    }),
+    s("activities", {
+      emoji: "🔢", title: "Track anything",
+      body: `A Tracker counts anything you name, with a tap on +1, or one of your activities by itself. Tap the tracker to change it, or fix when each one was and who it was.`,
       route: "/goals", target: "goals-page",
     }),
     s("activities", {

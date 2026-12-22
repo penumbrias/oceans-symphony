@@ -2,8 +2,7 @@
 // list), a quick checkbox (square — it stays on the page), a link to
 // another page, or one of the older counted kinds (shown by StepRow).
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Check, MoreHorizontal, ArrowRight, Link2 } from "lucide-react";
+import { MoreHorizontal, ArrowRight, Link2, Pencil, Plus } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -13,18 +12,18 @@ import MentionTextarea from "@/components/shared/MentionTextarea";
 import { confirm, promptText } from "@/components/shared/ConfirmDialog";
 import { StepRow } from "@/components/goals/GoalCard";
 import { prepareAuthoredText, recordAuthoredText, isLogCommandError } from "@/lib/authoredText";
-import { setTaskCompleted } from "@/lib/linkedCompletion";
 import { stepState } from "@/lib/goals";
 import { useTerms } from "@/lib/useTerms";
 import { toast } from "sonner";
-import { base44 } from "@/api/base44Client";
 import {
-  updateItem, deleteItem, itemToTodo, itemToSection, indentEntry, outdentEntry, nudgeEntry, moveItem,
+  updateItem, updatePage, renameItem, tickOf, addTickToSection, removeTick, isBareSection, sectionToItem, deleteItem, itemToTodo, itemToSection, indentEntry, outdentEntry, nudgeEntry, moveItem,
   pageEntries, orderAfter, splitWikiLinks, findPageByTitle, movePage, deletePage, descendantIds,
 } from "@/lib/goalTree";
 import MovePageDialog from "./MovePageDialog";
 import TagEditor from "./TagEditor";
 import { SectionStyleSub } from "./SectionStyleMenu";
+import LineTick, { LineDue } from "./LineTick";
+import TrackerSheet from "./TrackerSheet";
 import { countWords, formatWords, sectionStyleOf } from "@/lib/goalWriting";
 import { useWorkspace, inputCls } from "./WorkspaceContext";
 
@@ -86,8 +85,20 @@ function NoteEditor({ initial, onCancel, onSave, saving, writing = false }) {
   );
 }
 
-// The ⋯ menu shared by lines and sections.
-export function EntryMenu({ entry, pageId, label }) {
+// Makes a line into a section, then opens that section's "+ Add" ready to
+// type the first step inside it.
+export function useMakeSection() {
+  const { run, setAddInto, setActiveLine } = useWorkspace();
+  return (item) => run(async () => {
+    const page = await itemToSection(item);
+    setActiveLine(null);
+    setAddInto(page.id);
+  });
+}
+
+// The ⋯ menu shared by lines and sections. `trigger` draws another button
+// for the same menu; `onEditTracker` opens a tracker's sheet.
+export function EntryMenu({ entry, pageId, label, trigger = null, onEditTracker = null }) {
   const ws = useWorkspace();
   const { index, steps, run, open } = ws;
   const [moving, setMoving] = useState(false);
@@ -95,13 +106,16 @@ export function EntryMenu({ entry, pageId, label }) {
   const isPage = entry.type === "page";
   const rec = entry.rec;
   const kind = rec.kind || "check";
+  // The section's own to-do or checkbox, when it has one.
+  const tick = isPage ? tickOf(steps, rec.id) : null;
+  const makeSection = useMakeSection();
 
   const remove = async () => {
     if (isPage) {
       const inside = descendantIds(index, rec.id).length;
       const ok = await confirm({
         title: `Delete "${rec.title || "this section"}"?`,
-        body: `It goes to the trash${inside ? ` with the ${inside === 1 ? "section" : `${inside} sections`} inside it` : ""}, its lines and the to-dos made on it. You can put it all back from the trash.`,
+        body: `It goes to the trash${inside ? ` with the ${inside === 1 ? "section" : `${inside} sections`} inside it` : ""}, its lines and the to-dos made on it${tick?.kind === "todo" ? ", and it leaves the To-Do list" : ""}. You can put it all back from the trash.`,
         confirmLabel: "Delete", destructive: true,
       });
       if (ok) run(() => deletePage(index, steps, rec.id), "Moved to the trash");
@@ -114,20 +128,37 @@ export function EntryMenu({ entry, pageId, label }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={`More for ${label}`} className="p-1 rounded text-muted-foreground hover:text-foreground flex-shrink-0">
+          {trigger || <button type="button" aria-label={`More for ${label}`} className="p-1 rounded text-muted-foreground hover:text-foreground flex-shrink-0">
             <MoreHorizontal className="w-4 h-4" />
-          </button>
+          </button>}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {isPage && <DropdownMenuItem onSelect={() => open(rec.id)}>Open as its own page</DropdownMenuItem>}
           {isPage && (
             <DropdownMenuItem onSelect={async () => {
               const v = await promptText({ title: "Rename", defaultValue: rec.title || "" });
-              if (v && v.trim()) run(() => base44.entities.Goal.update(rec.id, { title: v.trim() }));
+              if (v && v.trim()) run(() => updatePage(rec.id, { title: v.trim() }));
             }}>Rename</DropdownMenuItem>
           )}
           {isPage && <DropdownMenuItem onSelect={() => setTagging(true)}>Tags…</DropdownMenuItem>}
           {isPage && <SectionStyleSub page={rec} />}
+          {isPage && !tick && (
+            <DropdownMenuItem onSelect={() => run(() => addTickToSection(rec, pageId))}>Give it a checkbox</DropdownMenuItem>
+          )}
+          {tick?.kind === "check" && (
+            <DropdownMenuItem onSelect={() => run(() => itemToTodo(tick), "Added to the To-Do list")}>Make it a to-do</DropdownMenuItem>
+          )}
+          {tick && isBareSection(index, steps, rec, ws.ctx) && (
+            <DropdownMenuItem onSelect={() => run(() => sectionToItem(rec, tick))}>
+              {tick.kind === "todo" ? "Back to a plain to-do" : "Back to a plain checkbox"}
+            </DropdownMenuItem>
+          )}
+          {tick && (
+            <DropdownMenuItem onSelect={() => run(() => removeTick(tick), tick.kind === "todo" ? "It's still on your To-Do list" : null)}>
+              {tick.kind === "todo" ? "Only a section here (keep the to-do)" : "Take the checkbox off"}
+            </DropdownMenuItem>
+          )}
+          {onEditTracker && <DropdownMenuItem onSelect={onEditTracker}>Edit tracker…</DropdownMenuItem>}
           <DropdownMenuItem onSelect={() => run(() => nudgeEntry(index, steps, pageId, entry, -1))}>Move up</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => run(() => nudgeEntry(index, steps, pageId, entry, 1))}>Move down</DropdownMenuItem>
           {pageId && (
@@ -144,8 +175,8 @@ export function EntryMenu({ entry, pageId, label }) {
           {!isPage && (kind === "check" || kind === "text") && (
             <DropdownMenuItem onSelect={() => run(() => itemToTodo(rec), "Added to the To-Do list")}>Make it a to-do</DropdownMenuItem>
           )}
-          {!isPage && (kind === "check" || kind === "text") && (
-            <DropdownMenuItem onSelect={() => run(() => itemToSection(rec))}>Make it a section</DropdownMenuItem>
+          {!isPage && (kind === "check" || kind === "todo" || kind === "text") && (
+            <DropdownMenuItem onSelect={() => makeSection(rec)}>Make it a section</DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-destructive" onSelect={remove}>
@@ -186,9 +217,10 @@ export function EntryMenu({ entry, pageId, label }) {
 export default function ItemRow({ item, pageId, page }) {
   const writing = !!sectionStyleOf(page);
   const ws = useWorkspace();
-  const { ctx, busy, run, goals, alters, open } = ws;
+  const { ctx, busy, run, goals, alters, open, activeLine, setActiveLine } = ws;
   const t = useTerms();
-  const navigate = useNavigate();
+  const makeSection = useMakeSection();
+  const [trackerOpen, setTrackerOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(item.title || "");
   const kind = item.kind || "check";
@@ -198,19 +230,19 @@ export default function ItemRow({ item, pageId, page }) {
     setEditing(false);
     const v = title.trim();
     if (!v || v === item.title) { setTitle(item.title || ""); return; }
-    run(async () => {
-      await updateItem(item.id, { title: v });
-      if (kind === "todo" && item.ref_id) await base44.entities.Task.update(item.ref_id, { title: v }).catch(() => {});
-    });
+    run(() => renameItem(item, v));
   };
+  const active = activeLine === item.id;
+  const startEditing = () => { setTitle(item.title || ""); setEditing(true); setActiveLine(null); };
 
   const titleField = (done) => editing ? (
     <input className={`${inputCls} py-1`} value={title} autoFocus aria-label="Line"
       onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle}
       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setTitle(item.title || ""); setEditing(false); } }} />
   ) : (
-    <button type="button" onClick={() => { setTitle(item.title || ""); setEditing(true); }}
-      className={`text-left text-sm min-w-0 break-words ${done ? "line-through text-muted-foreground" : "text-foreground"}`}>
+    <button type="button" aria-expanded={active} onClick={() => setActiveLine(active ? null : item.id)}
+      onKeyDown={(e) => { if (e.key === "Escape" && active) setActiveLine(null); }}
+      className={`block w-full text-left text-sm min-w-0 break-words ${done ? "line-through text-muted-foreground" : "text-foreground"}`}>
       {item.title || "Untitled"}
     </button>
   );
@@ -260,30 +292,33 @@ export default function ItemRow({ item, pageId, page }) {
 
   if (kind === "check" || kind === "todo") {
     const state = stepState(item, ctx);
-    const round = kind === "todo" && !state.missing;
-    const toggle = () => run(async () => {
-      if (round) await setTaskCompleted(state.linked.id, !state.linked.completed);
-      else await updateItem(item.id, { done_at: state.done ? null : new Date().toISOString() });
-    });
+    const actionCls = "min-h-[44px] px-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-lg text-xs font-medium text-primary hover:bg-primary/10 disabled:opacity-40";
     return (
-      <li className="flex items-start gap-2" data-highlight-id={item.id}>
-        <button type="button" role="checkbox" aria-checked={state.done} aria-label={item.title || "Line"} disabled={busy}
-          onClick={toggle}
-          className={`mt-0.5 w-5 h-5 border flex items-center justify-center flex-shrink-0 disabled:opacity-60 ${round ? "rounded-full" : "rounded"} ${
-            state.done ? "bg-primary border-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
-          {state.done && <Check className="w-3 h-3" />}
-        </button>
-        <div className="flex-1 min-w-0">
-          {titleField(state.done)}
-          {kind === "todo" && state.missing && <p className="text-xs text-muted-foreground">Its to-do was deleted; this stays as a checkbox.</p>}
-          {round && state.linked?.due_date && (
-            <button type="button" className="block text-xs text-muted-foreground hover:text-foreground"
-              onClick={() => navigate(`/todo?highlight=${state.linked.id}`)}>
-              Due {new Date(`${state.linked.due_date}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
-            </button>
-          )}
+      <li data-highlight-id={item.id} className={active ? "rounded-lg bg-primary/5 px-1 -mx-1" : ""}>
+        <div className="flex items-start gap-2">
+          <LineTick item={item} className="mt-0.5" />
+          <div className="flex-1 min-w-0">
+            {titleField(state.done)}
+            {kind === "todo" && state.missing && <p className="text-xs text-muted-foreground">Its to-do was deleted; this stays as a checkbox.</p>}
+            <LineDue item={item} />
+          </div>
+          <EntryMenu entry={entry} pageId={pageId} label={item.title || "this line"} />
         </div>
-        <EntryMenu entry={entry} pageId={pageId} label={item.title || "this line"} />
+        {active && !editing && (
+          <div role="group" aria-label={`What to do with ${item.title || "this line"}`} className="flex flex-wrap items-center gap-x-1 pl-4">
+            <button type="button" className={actionCls} onClick={startEditing}>
+              <Pencil className="w-4 h-4" aria-hidden="true" /> Edit text
+            </button>
+            <button type="button" className={actionCls} disabled={busy} onClick={() => makeSection(item)}>
+              <Plus className="w-4 h-4" aria-hidden="true" /> Make a section
+            </button>
+            <EntryMenu entry={entry} pageId={pageId} label={item.title || "this line"} trigger={(
+              <button type="button" className={actionCls}>
+                <MoreHorizontal className="w-4 h-4" aria-hidden="true" /> More
+              </button>
+            )} />
+          </div>
+        )}
       </li>
     );
   }
@@ -291,10 +326,12 @@ export default function ItemRow({ item, pageId, page }) {
   // Counted and older kinds (activity × times, weekly minutes, plans,
   // daily tasks, groups of to-dos) keep their existing row.
   const state = stepState(item, ctx);
+  const tracker = kind === "tally" || kind === "activity_count";
   return (
     <li className="flex items-start gap-1" data-highlight-id={item.id}>
-      <ul className="flex-1 min-w-0"><StepRow step={item} state={state} steps={[item]} goal={page} ctx={ctx} busy={busy} run={run} /></ul>
-      <EntryMenu entry={entry} pageId={pageId} label={item.title || "this line"} />
+      <ul className="flex-1 min-w-0"><StepRow step={item} state={state} steps={[item]} goal={page} ctx={ctx} busy={busy} run={run} onEdit={() => setTrackerOpen(true)} /></ul>
+      <EntryMenu entry={entry} pageId={pageId} label={item.title || "this line"} onEditTracker={tracker ? () => setTrackerOpen(true) : null} />
+      {tracker && trackerOpen && <TrackerSheet step={item} open onClose={() => setTrackerOpen(false)} />}
     </li>
   );
 }

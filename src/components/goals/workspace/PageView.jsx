@@ -10,7 +10,7 @@ import {
 import { GOAL_STATUSES, goalStatusLabel, setGoalStatus } from "@/lib/goals";
 import { useTerms } from "@/lib/useTerms";
 import {
-  ancestorsOf, updatePage, deletePage, descendantIds, movePage, pageEntries, orderAfter, connectionsOf,
+  ancestorsOf, updatePage, tickOf, deletePage, descendantIds, movePage, pageEntries, orderAfter, connectionsOf,
 } from "@/lib/goalTree";
 import RichText from "@/components/shared/RichText";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { useSubtreeProgress } from "./Outline";
 import MovePageDialog from "./MovePageDialog";
 import { TagChips } from "./TagEditor";
 import PageInfoSheet from "./PageInfoSheet";
+import LineTick, { LineDue } from "./LineTick";
 import { sectionHeading, pageWordCount, wordTargetOf, wordProgressLabel } from "@/lib/goalWriting";
 import { prepareNote, recordNote, NoteText } from "./ItemRow";
 import { useWorkspace } from "./WorkspaceContext";
@@ -152,6 +153,7 @@ export default function PageView({ page, body, onEditLayout = null, layoutEditin
   useEffect(() => { setInfoOpen(false); }, [page.id]);
   const openInfo = (tab = "info") => { setInfoTab(tab); setInfoOpen(true); };
   const isTop = !index.parent.get(page.id);
+  const tick = tickOf(steps, page.id);
   const crumbs = ancestorsOf(index, page.id).reverse();
   const { done, total } = useSubtreeProgress(page.id);
   const heading = sectionHeading(index, page);
@@ -162,7 +164,7 @@ export default function PageView({ page, body, onEditLayout = null, layoutEditin
     const inside = descendantIds(index, page.id).length;
     const ok = await confirm({
       title: `Delete "${page.title || "this page"}"?`,
-      body: `It goes to the trash${inside ? ` with the ${inside === 1 ? "section" : `${inside} sections`} inside it` : ""}, its lines and the to-dos made on it. "Reached" or "Let go" keep it instead. You can put it all back from the trash.`,
+      body: `It goes to the trash${inside ? ` with the ${inside === 1 ? "section" : `${inside} sections`} inside it` : ""}, its lines and the to-dos made on it${tick?.kind === "todo" ? ", and it leaves the To-Do list" : ""}. "Reached" or "Let go" keep it instead. You can put it all back from the trash.`,
       confirmLabel: "Delete", destructive: true,
     });
     if (!ok) return;
@@ -203,6 +205,11 @@ export default function PageView({ page, body, onEditLayout = null, layoutEditin
         titleSlot={layoutEditing ? null : <TitleField page={page} />}
         after={<>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums">
+          {tick && (
+            <span className="inline-flex items-center gap-2 min-h-[1.75rem] mr-1">
+              <LineTick item={tick} /> {tick.kind === "todo" ? "On the To-Do list" : "Checkbox"} <LineDue item={tick} />
+            </span>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="px-2 py-1 rounded-full bg-primary/10 text-primary flex items-center gap-0.5 min-h-[1.75rem]"

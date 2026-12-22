@@ -7,6 +7,10 @@ const Ctx = createContext(null);
 
 export function WorkspaceProvider({ value, children }) {
   const [busy, setBusy] = useState(false);
+  // The line that was tapped (its Edit / Make it a section / More row shows).
+  const [activeLine, setActiveLine] = useState(null);
+  // The section whose "+ Add" should open, ready to type in.
+  const [addInto, setAddInto] = useState(null);
   const { refresh } = value;
   // Every write goes through run: one at a time, errors become a toast,
   // and the lists refresh afterwards.
@@ -24,7 +28,7 @@ export function WorkspaceProvider({ value, children }) {
       refresh();
     }
   }, [refresh]);
-  return <Ctx.Provider value={{ ...value, busy, run }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...value, busy, run, activeLine, setActiveLine, addInto, setAddInto }}>{children}</Ctx.Provider>;
 }
 
 export function useWorkspace() {

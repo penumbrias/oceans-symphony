@@ -739,13 +739,14 @@ export function buildWishRecords({ items = [], alters = [] }) {
 export function buildGoalRecords({ items = [], steps = [], alters = [] }) {
   const alterById = new Map(alters.map((a) => [a.id, a]));
   const stepTitles = new Map();
+  const goalById = new Map(items.filter(Boolean).map((g) => [g.id, g]));
   for (const s of steps || []) {
     if (!s || s.removed_at || !s.goal_id) continue;
     if (!stepTitles.has(s.goal_id)) stepTitles.set(s.goal_id, []);
+    if (s.section_goal_id && goalById.has(s.section_goal_id)) continue; // that section is its own result
     stepTitles.get(s.goal_id).push(s.title, s.kind === "text" ? stripHtml(s.body) : null, s.label);
   }
   // Sections are pages too: their subtitle names the page they sit in.
-  const goalById = new Map(items.filter(Boolean).map((g) => [g.id, g]));
   return items.filter(Boolean).map((g) => {
     const ownerNames = (g.owner_alter_ids || []).map((id) => alterById.get(id)).filter(Boolean).map((a) => a.name || a.alias).filter(Boolean);
     const status = { paused: "paused", done: "reached", let_go: "let go" }[g.status];

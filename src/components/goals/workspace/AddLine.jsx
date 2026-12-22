@@ -1,16 +1,16 @@
 // The "+ add" row at the end of a page or section. Pick what kind of line
 // it is (the last pick is remembered), type, Enter. Shortcuts while typing:
 // "# " starts a section, "[] " a checkbox, "() " a to-do.
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MentionTextarea from "@/components/shared/MentionTextarea";
 import { SearchableSelect } from "@/components/shared/SearchableSelect";
-import { flattenCategoryTree } from "@/lib/categoryTreeUtils";
 import { useTerms } from "@/lib/useTerms";
 import { addItem, addTodoItem, createPage, pageEntries, orderAfter, flattenPages } from "@/lib/goalTree";
 import { sectionStyleOf, sectionStyleMeta, countWords, formatWords } from "@/lib/goalWriting";
 import { prepareNote, recordNote } from "./ItemRow";
+import { useCategoryOptions, indentOption } from "./categoryOptions";
 import { useWorkspace, inputCls } from "./WorkspaceContext";
 import { isItemList, isDeck, listLabel } from "@/lib/noteLists";
 
@@ -35,21 +35,15 @@ const KINDS = [
   { id: "list_done", label: "List" },
   { id: "deck", label: "Flash cards" },
 ];
+// Kinds that start by typing in the one-line box.
+const TYPED_KINDS = new Set(["todo", "check", "section"]);
 const LAST_KIND_KEY = "symphony_goals_last_line_kind";
 const readKind = () => { try { return localStorage.getItem(LAST_KIND_KEY) || "todo"; } catch { return "todo"; } };
 const writeKind = (k) => { try { localStorage.setItem(LAST_KIND_KEY, k); } catch { /* fine */ } };
 
-const indentOption = (o) => (
-  <span className="flex items-center gap-2 min-w-0">
-    {o._depth > 0 && <span style={{ width: o._depth * 12 }} className="flex-shrink-0 text-muted-foreground text-xs text-right">↳</span>}
-    {o.color && <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: o.color }} />}
-    <span className="truncate text-sm">{o.label}</span>
-  </span>
-);
-
 export default function AddLine({ pageId, page, compact = false, kinds = null }) {
   const ws = useWorkspace();
-  const { index, steps, run, busy, alters, ctx } = ws;
+  const { index, steps, run, busy, alters, ctx, addInto, setAddInto } = ws;
   const t = useTerms();
   const [openForm, setOpenForm] = useState(!compact);
   // Inside a chapter, part or scene the add row starts on writing.
@@ -60,6 +54,7 @@ export default function AddLine({ pageId, page, compact = false, kinds = null })
   const [label, setLabel] = useState("");
   const [target, setTarget] = useState(null);
   const [categoryId, setCategoryId] = useState(null);
+  const [trackWhat, setTrackWhat] = useState("any"); // any | activity
   const [count, setCount] = useState("3");
   const [period, setPeriod] = useState("week");
   // List / deck points.
@@ -70,6 +65,22 @@ export default function AddLine({ pageId, page, compact = false, kinds = null })
   const [studyMins, setStudyMins] = useState("20");
   const [studyPeriod, setStudyPeriod] = useState("week");
   const setKind = (k) => { setKindState(k); writeKind(k); };
+  // A line was just made into this section: open ready to type its first step.
+  const inputRef = useRef(null);
+  const [focusNext, setFocusNext] = useState(false);
+  useEffect(() => {
+    if (addInto !== pageId) return;
+    setOpenForm(true);
+    setKindState((k) => (TYPED_KINDS.has(k) ? k : "todo"));
+    setFocusNext(true);
+    setAddInto(null);
+  }, [addInto, pageId, setAddInto]);
+  useEffect(() => {
+    if (!focusNext || !openForm || !inputRef.current) return;
+    inputRef.current.focus();
+    inputRef.current.scrollIntoView({ block: "nearest" });
+    setFocusNext(false);
+  }, [focusNext, openForm, kind]);
   const shownKinds = (kinds ? KINDS.filter((k) => kinds.includes(k.id)) : KINDS)
     .map((k) => (k.id === "section" && childStyle ? { ...k, label: childStyle.label } : k));
 
@@ -78,10 +89,7 @@ export default function AddLine({ pageId, page, compact = false, kinds = null })
   const listOptions = useMemo(() => (ctx.noteLists || [])
     .filter((l) => (kind === "deck" ? isDeck(l) : isItemList(l)))
     .map((l) => ({ id: l.id, label: listLabel(l) })), [ctx.noteLists, kind]);
-  const categoryOptions = useMemo(
-    () => flattenCategoryTree(ctx.categories || []).map((c) => ({ id: c.id, label: c.name, color: c.color, _depth: c._depth })),
-    [ctx.categories],
-  );
+  const categoryOptions = useCategoryOptions();
 
   const save = () => run(async () => {
     const order = orderAfter(pageEntries(index, steps, pageId));
@@ -113,11 +121,17 @@ export default function AddLine({ pageId, page, compact = false, kinds = null })
       return;
     }
     if (k === "activity_count") {
+      const times = { target_count: Math.max(1, Math.round(Number(count) || 0)), count_period: period === "week" ? "week" : "total" };
+      if (trackWhat === "any") {
+        if (!v) return;
+        await addItem(pageId, { kind: "tally", title: v, tally_log: [], ...times }, order);
+        setText("");
+        return;
+      }
       if (!categoryId) return;
       const cat = (ctx.categories || []).find((c) => c.id === categoryId);
       await addItem(pageId, {
-        kind: "activity_count", title: cat?.name || "Activity", category_id: categoryId,
-        target_count: Math.max(1, Math.round(Number(count) || 0)), count_period: period === "week" ? "week" : "total",
+        kind: "activity_count", title: cat?.name || "Activity", category_id: categoryId, ...times,
       }, order);
       setCategoryId(null);
       return;
@@ -167,7 +181,7 @@ export default function AddLine({ pageId, page, compact = false, kinds = null })
       )}
       {(kind === "todo" || kind === "check" || kind === "section") && (
         <div className="flex gap-2">
-          <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} aria-label="New line"
+          <input ref={inputRef} className={inputCls} value={text} onChange={(e) => setText(e.target.value)} aria-label="New line"
             placeholder={kind === "section" ? `New ${childStyle ? childStyle.label.toLowerCase() : "section"}…` : kind === "todo" ? "New to-do (goes on your To-Do list)…" : "New checkbox (stays on this page)…"}
             onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape" && compact) setOpenForm(false); }} />
           <Button size="sm" variant="outline" disabled={busy || !text.trim()} onClick={save} aria-label="Add"><Plus className="w-4 h-4" /></Button>
@@ -186,22 +200,22 @@ export default function AddLine({ pageId, page, compact = false, kinds = null })
       )}
       {kind === "activity_count" && (
         <div className="space-y-1.5">
+          {radio(trackWhat, setTrackWhat, [["any", "Anything"], ["activity", "An activity"]], "What it counts")}
+          {trackWhat === "any" ? (
+            <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} aria-label="What to track"
+              placeholder="What to track: glasses of water, pages, calls…" onKeyDown={(e) => { if (e.key === "Enter") save(); }} />
+          ) : (
           <SearchableSelect value={categoryId} onChange={(id) => setCategoryId(id || null)} options={categoryOptions}
             placeholder="Which activity?" searchPlaceholder="Search activities…" renderOption={indentOption} />
+          )}
           <div className="flex flex-wrap gap-2 items-center">
             <input className={`${inputCls} w-20`} type="number" min={1} inputMode="numeric" value={count}
               onChange={(e) => setCount(e.target.value)} aria-label="How many times" />
             <span className="text-xs text-muted-foreground">times</span>
-            <div role="radiogroup" aria-label="Counted" className="flex gap-1">
-              {[["week", "each week"], ["total", "in total"]].map(([id, l]) => (
-                <button key={id} type="button" role="radio" aria-checked={period === id} onClick={() => setPeriod(id)}
-                  className={`text-xs px-2 py-0.5 rounded-full border ${period === id ? "border-primary bg-primary/10 text-primary" : "border-border/60 text-muted-foreground"}`}>
-                  {l}
-                </button>
-              ))}
-            </div>
-            <Button size="sm" variant="outline" disabled={busy || !categoryId} onClick={save} aria-label="Add tracker"><Plus className="w-4 h-4" /></Button>
+            {radio(period, setPeriod, [["week", "each week"], ["total", "in total"]], "Counted")}
+            <Button size="sm" variant="outline" disabled={busy || (trackWhat === "any" ? !text.trim() : !categoryId)} onClick={save} aria-label="Add tracker"><Plus className="w-4 h-4" /></Button>
           </div>
+          <p className="text-xs text-muted-foreground">{trackWhat === "any" ? "You count it yourself, with a tap on +1." : "Counts by itself when you log the activity."}</p>
         </div>
       )}
       {(kind === "list_done" || kind === "deck") && (

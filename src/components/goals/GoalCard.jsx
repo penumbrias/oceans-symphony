@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import {
-  Check, ListTodo, CalendarPlus, Repeat, CheckSquare, X, Sparkles, Hash, ListChecks, Layers,
+  Check, ListTodo, CalendarPlus, Repeat, CheckSquare, X, Sparkles, Hash, ListChecks, Layers, Plus,
 } from "lucide-react";
 import { listLabel, notesPath } from "@/lib/noteLists";
 import { formatMinutes } from "@/lib/goalTree";
@@ -15,7 +15,7 @@ import StudyDeckButton from "@/components/goals/StudyDeckButton";
 import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/shared/ConfirmDialog";
 import PlanTimeChoice from "@/components/planner/PlanTimeChoice";
-import { shouldNudge, addSmallerStepBefore, dismissNudge, removeStep, toggleStep, stepToTodo, stepToPlan, SMALLER_EXAMPLES,
+import { addTally, shouldNudge, addSmallerStepBefore, dismissNudge, removeStep, toggleStep, stepToTodo, stepToPlan, SMALLER_EXAMPLES,
   DERIVED_KINDS,
 } from "@/lib/goals";
 
@@ -24,7 +24,7 @@ const LIST_STEP_KINDS = new Set(["list_done", "deck_cards", "deck_study"]);
 const small = "text-xs px-2 py-1 rounded-full border border-border/60 text-muted-foreground hover:text-foreground flex items-center gap-1 disabled:opacity-40";
 const inputCls = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 
-export function StepRow({ step, state, steps, goal, ctx, busy, run }) {
+export function StepRow({ step, state, steps, goal, ctx, busy, run, onEdit = null }) {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(null); // null | "plan" | "smaller"
   const [smaller, setSmaller] = useState("");
@@ -42,6 +42,7 @@ export function StepRow({ step, state, steps, goal, ctx, busy, run }) {
       const cat = ctx.categories.find((c) => c.id === step.category_id);
       return `${cat?.name || step.title} × ${state.target}${step.count_period === "week" ? " a week" : ""}`;
     }
+    if (kind === "tally") return `${step.title} × ${state.target}${step.count_period === "week" ? " a week" : ""}`;
     if (LIST_STEP_KINDS.has(kind)) {
       const name = state.linkedList ? listLabel(state.linkedList) : step.title;
       if (kind === "list_done") return `Finish ${name}`;
@@ -63,7 +64,7 @@ export function StepRow({ step, state, steps, goal, ctx, busy, run }) {
     if (kind === "daily_task") return state.missing ? "That task was removed" : state.done ? "Done this time round" : "Not done yet this time round";
     if (kind === "rhythm") return `${state.current} of ${state.target} min this week`;
     if (kind === "todos") return `${state.current} of ${state.target} to-dos done`;
-    if (kind === "activity_count") return `${state.current} of ${state.target} times${step.count_period === "week" ? " this week" : " so far"}`;
+    if (kind === "activity_count" || kind === "tally") return `${state.current} of ${state.target} times${step.count_period === "week" ? " this week" : " so far"}`;
     if (LIST_STEP_KINDS.has(kind) && state.missing) return "That list was deleted";
     if (kind === "list_done") return state.target ? `${state.current} of ${state.target} ticked` : "Nothing on it yet";
     if (kind === "deck_cards") return `${state.current} of ${state.target} made${step.count_period === "total" ? "" : " since this was added"}`;
@@ -83,7 +84,7 @@ export function StepRow({ step, state, steps, goal, ctx, busy, run }) {
         {derived ? (
           <span className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${state.done ? "bg-primary border-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
             aria-hidden="true">
-            {kind === "rhythm" ? <Repeat className="w-3 h-3" /> : kind === "activity_count" ? <Hash className="w-3 h-3" />
+            {kind === "rhythm" ? <Repeat className="w-3 h-3" /> : kind === "activity_count" || kind === "tally" ? <Hash className="w-3 h-3" />
               : kind === "list_done" ? <ListChecks className="w-3 h-3" /> : kind === "deck_cards" || kind === "deck_study" ? <Layers className="w-3 h-3" />
               : <CheckSquare className="w-3 h-3" />}
           </span>
@@ -104,6 +105,7 @@ export function StepRow({ step, state, steps, goal, ctx, busy, run }) {
               else if (kind === "plan" && state.linked) navigate(`/planner?activityId=${state.linked.id}`);
               else if (kind === "daily_task") navigate("/tasks");
               else if (kind === "todos") navigate("/todo");
+              else if (kind === "tally") onEdit?.();
               else if (kind === "activity_count" && step.category_id) navigate(`/activities?category=${step.category_id}`);
               else if (LIST_STEP_KINDS.has(kind) && state.linkedList) navigate(notesPath(state.linkedList.id));
             }}>
@@ -118,13 +120,20 @@ export function StepRow({ step, state, steps, goal, ctx, busy, run }) {
             </ul>
           )}
           {kind === "deck_study" && !state.missing && <StudyDeckButton deck={state.linkedList} goalId={step.goal_id} busy={busy} run={run} />}
-          {(kind === "rhythm" || kind === "activity_count" || LIST_STEP_KINDS.has(kind)) && state.target > 0 && (
+          {(kind === "rhythm" || kind === "activity_count" || kind === "tally" || LIST_STEP_KINDS.has(kind)) && state.target > 0 && (
             <div className="mt-1 h-1.5 rounded-full bg-muted overflow-hidden" aria-hidden="true">
               <div className="h-full bg-primary" style={{ width: `${Math.min(100, (state.current / state.target) * 100)}%` }} />
             </div>
           )}
         </div>
         <div className="flex items-center gap-0.5 flex-shrink-0">
+          {kind === "tally" && (
+            <button type="button" disabled={busy} aria-label={`Count ${step.title} once`} title="Count one"
+              className="min-w-[44px] min-h-[44px] -my-1.5 px-2 inline-flex items-center justify-center gap-0.5 rounded-lg text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-40"
+              onClick={() => run(() => addTally(step))}>
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />1
+            </button>
+          )}
           {plain && !state.done && (
             <>
               <button type="button" disabled={busy} aria-label={`Add "${step.title}" to the to-do list`} title="Add to the to-do list"

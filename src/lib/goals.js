@@ -26,6 +26,7 @@ import { goalWeekWindow, countActivityTimes, activityMinutesThisWeek } from "@/l
 import { isTemplateDoneNow } from "@/lib/dailyTaskSystem";
 import { createTask } from "@/lib/taskCreate";
 import { setTaskCompleted } from "@/lib/linkedCompletion";
+import { tallyCount, withTallyEntry, withTallyEdit } from "@/lib/goalTally";
 import { itemsForList, listProgress, deckCardCount, deckStudyMinutes } from "@/lib/noteListModel";
 
 export const GOALS_QUERY_KEY = ["goals"];
@@ -51,9 +52,13 @@ export const isOpenGoal = (g) => !["done", "let_go"].includes(g?.status || "acti
 // count_period "new" = made since the point was added, "total" = the whole
 // deck). deck_study: minutes studying a deck (target_minutes; "week" or
 // "total"), from study sessions logged with study_list_id (noteLists.js).
-export const STEP_KINDS = ["check", "todo", "todos", "activity_count", "plan", "daily_task", "rhythm", "list_done", "deck_cards", "deck_study"];
+// tally: anything at all, counted by hand target_count times (in total, or
+// each week), its times in tally_log (goalTally.js).
+// A check or todo with section_goal_id is the tick of that section: see
+// goalTree.js.
+export const STEP_KINDS = ["check", "todo", "todos", "activity_count", "plan", "daily_task", "rhythm", "list_done", "deck_cards", "deck_study", "tally"];
 // Points worked out from other records — never ticked by hand.
-export const DERIVED_KINDS = new Set(["todos", "activity_count", "list_done", "deck_cards", "deck_study"]);
+export const DERIVED_KINDS = new Set(["todos", "activity_count", "list_done", "deck_cards", "deck_study", "tally"]);
 
 // Days an unfinished step sits untouched before it offers to get smaller.
 export const NUDGE_AFTER_DAYS = 7;
@@ -102,6 +107,11 @@ export function stepState(step, ctx = {}) {
   if (kind === "activity_count") {
     const target = Math.max(1, Number(step.target_count) || 1);
     const current = activityCount(step, ctx);
+    return { done: current >= target, ongoing: step.count_period === "week", current, target };
+  }
+  if (kind === "tally") {
+    const target = Math.max(1, Number(step.target_count) || 1);
+    const current = tallyCount(step, now);
     return { done: current >= target, ongoing: step.count_period === "week", current, target };
   }
   if (kind === "list_done" || kind === "deck_cards") {
@@ -210,11 +220,32 @@ export function removeStep(step) {
   return base44.entities.GoalStep.update(step.id, { removed_at: new Date().toISOString() });
 }
 
+// Count a hand-counted tracker once more. Who it was follows the person's
+// "Entries belong to" setting; the tracker's sheet can change it later.
+export async function addTally(step, { when = new Date() } = {}) {
+  const { defaultAttributionIds } = await import("@/lib/checkinEntry");
+  const alter_ids = (await defaultAttributionIds().catch(() => [])) || [];
+  const entry = { id: crypto.randomUUID(), timestamp: when.toISOString(), alter_ids };
+  const fresh = (await base44.entities.GoalStep.get(step.id)) || step;
+  await base44.entities.GoalStep.update(step.id, { tally_log: withTallyEntry(fresh.tally_log, entry) });
+  return entry;
+}
+
+export async function editTally(step, entryId, patch) {
+  const fresh = (await base44.entities.GoalStep.get(step.id)) || step;
+  return base44.entities.GoalStep.update(step.id, { tally_log: withTallyEdit(fresh.tally_log, entryId, patch) });
+}
+
+// Taken off the count, kept (marked) in the record, so Undo can clear the mark.
+export const removeTally = (step, entryId) => editTally(step, entryId, { removed_at: new Date().toISOString() });
+export const restoreTally = (step, entryId) => editTally(step, entryId, { removed_at: null });
+
 // Tick / untick a one-off step. A to-do step ticks its to-do (and that
 // to-do's own plans, like the To-Do page does). A plan step is resolved
 // as done through the planner's own resolve path.
 export async function toggleStep(step, state) {
   const kind = step.kind || "check";
+  if (kind === "tally") { await addTally(step); return; }
   if (DERIVED_KINDS.has(kind)) return; // counted from the list, deck or activities
   if (kind === "todo" && state?.linked) {
     const completed = !state.linked.completed;
