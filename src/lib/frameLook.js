@@ -28,6 +28,10 @@ export const BUTTON_NUMBERS = Object.freeze({
   // (src/lib/pixelButton.js), so any of them stays pixel art.
   size: [24, 72, 32], gap: [0, 12, 0], corners: [0, 11, 4], line: [0, 3, 0], shadow: [0, 4, 2],
 });
+// "full": the drawn buttons with pixels big enough to see, in steps instead
+// of a sliding size (src/lib/pixelButton.js). Unset: fine pixels, any size.
+export const BUTTON_STEPS = Object.freeze(["s", "m", "l"]);
+export const FULL_SIZE = Object.freeze({ s: 36, m: 48, l: 60 });
 const BAR_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
 const BUTTON_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
 export const partNumbers = (part) => (part === "buttons" ? BUTTON_NUMBERS : BAR_NUMBERS);
@@ -54,6 +58,9 @@ export function readFrameLook(raw) {
     }
     for (const k of part === "buttons" ? BUTTON_COLOURS : BAR_COLOURS) if (typeof src[k] === "string" && HEX.test(src[k])) p[k] = src[k];
     if (LINE_STYLES.includes(src.lineStyle)) p.lineStyle = src.lineStyle;
+    if (part === "status" && src.version === false) p.version = false; // the version number, shown unless switched off
+    if (part === "buttons" && src.pixels === "full") p.pixels = "full";
+    if (part === "buttons" && BUTTON_STEPS.includes(src.step) && src.step !== "m") p.step = src.step;
     if (part === "head" && ALIGNS.includes(src.align)) p.align = src.align;
     if (Object.keys(p).length) out[part] = p;
   }
@@ -78,10 +85,12 @@ export function withFrameLook(look, parts, key, value) {
 // In rem. The smallest always holds one whole tool, so a bar can never be
 // dragged shut with Support on it: 44 px on a phone; on a computer the
 // drawn button and its space (the CSS keeps 44 px there under a finger).
+// The bottom bar holds no tool, only words and Edit page, so it is slimmer
+// than the others and can go down to one line (owner, 2026-12-23).
 export const FRAME_KINDS = Object.freeze(["phone", "studio"]);
 export const BAR_SIZES = Object.freeze({
-  phone: { head: [2.75, 7, 2.75], tools: [2.75, 6, 2.75], rail: [2.75, 6, 2.75], status: [2.75, 5, 2.75] },
-  studio: { head: [2, 8, 2], tools: [2.5, 6, 2.5], rail: [2.5, 9, 2.5], status: [2, 5, 2] },
+  phone: { head: [2.75, 7, 2.75], tools: [2.75, 6, 2.75], rail: [2.75, 6, 2.75], status: [1.5, 5, 2] },
+  studio: { head: [2, 8, 2], tools: [2.5, 6, 2.5], rail: [2.5, 9, 2.5], status: [1.5, 5, 2] },
 });
 export const BAR_SIDES = Object.freeze({ rail: ["left", "right"], tools: ["top", "bottom"] });
 
@@ -176,7 +185,8 @@ export function frameVars(look, layout, kind, { colours = true } = {}) {
   // buttons of the smooth look, which has no pixels.
   const b = l.buttons || {};
   if (b.gap != null) v["--ht-gap"] = String(b.gap);
-  if (b.size != null) v["--ht-size"] = px(b.size);
+  if (b.pixels === "full") v["--ht-size"] = px(FULL_SIZE[b.step || "m"]);
+  else if (b.size != null) v["--ht-size"] = px(b.size);
   if (b.corners != null) v["--ht-corner"] = px(b.corners * 2);
   if (b.line != null) v["--ht-line"] = px(b.line);
   if (b.lineStyle) v["--ht-line-style"] = b.lineStyle;

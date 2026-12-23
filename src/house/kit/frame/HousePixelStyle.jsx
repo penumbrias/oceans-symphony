@@ -12,5 +12,6 @@ const KEEP = /^--p[bdgtf]\b|^--ht-ap$/;
 export default function HousePixelStyle({ tokens }) {
   if (tokens?.look !== "pixel") return null;
   const vars = Object.entries(tokens.vars).filter(([k]) => KEEP.test(k)).map(([k, v]) => `${k}:${v}`).join(";");
-  return <style data-house-pixel="">{`:root{${vars}}`}</style>;
+  // Full pixel buttons need more room: pixelButtons.css asks for this mark.
+  return <style data-house-pixel="" data-full={tokens.vars["--pb-full"]}>{`:root{${vars}}`}</style>;
 }

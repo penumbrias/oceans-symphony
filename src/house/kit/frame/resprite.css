@@ -182,19 +182,21 @@
   font-size: calc(var(--house-frame-text-xs) * max(1, var(--hb-status-text, 1)));
 }
 [data-house][data-loose-status] .hk-status { border-width: var(--hb-status-line, var(--house-bar-line, 1px)); }
-[data-house][data-sized-status][data-house-size] .hk-status { min-height: max(var(--house-h-status), min(var(--hb-status-size, 0px), 14vh)); }
-[data-house][data-house-size="phone"] .hk-status,
-[data-house][data-sized-status][data-house-size="phone"] .hk-status { min-height: max(var(--house-target), min(var(--hb-status-size, 0px), 14vh)); }
-[data-house][data-sized-status][data-house-size="compact"] .hk-status { min-height: max(var(--house-h-control), min(var(--hb-status-size, 0px), 14vh)); }
+[data-house][data-sized-status][data-house-size] .hk-status { min-height: min(var(--hb-status-size, 0px), 14vh); }
+[data-house][data-house-size="phone"] .hk-status { min-height: var(--house-h-status); }
+/* A failed save's Try again gets the whole control height back. */
+[data-house][data-house-size] .hk-status.hk-status[data-tall] { min-height: var(--house-h-control); }
+/* The version gives way first when the bar is full. */
+[data-house] .hk-status-version { min-width: 0; flex: 0 1 auto; overflow: hidden; justify-content: flex-start; font-variant-numeric: tabular-nums; }
 [data-house][data-ink-status] .hk-status-item[data-strong],
 [data-house][data-ink-status] .hk-status-item[data-tone="label"] { color: inherit; }
 /* Edit page is the drawing's button at the foot: the same face, as a pill. */
 [data-house] .hk-status-edit {
-  flex: 0 0 auto; align-self: center; min-height: 0; height: 1.625rem; position: relative; padding: 0 var(--house-space-2); margin: 0 var(--house-space-2) 0 0;
+  flex: 0 0 auto; align-self: center; min-height: 0; height: 1.375rem; position: relative; padding: 0 var(--house-space-2); margin: 0 var(--house-space-2) 0 0;
   background: var(--ht-bg, var(--house-title)); color: var(--ht-ink, var(--house-text));
   border: var(--ht-line, 0px) var(--ht-line-style, solid) var(--ht-line-colour, var(--house-outline));
   border-radius: min(var(--ht-corner, 8px), 0.8rem);
   box-shadow: min(var(--ht-shadow, 2px), 2px) min(var(--ht-shadow, 2px), 2px) 0 var(--ht-shadow-colour, var(--house-bevel-raised));
 }
-[data-house] .hk-status-edit::after { content: ""; position: absolute; inset: calc((1.625rem - var(--house-target)) / 2) 0; }
+[data-house] .hk-status-edit::after { content: ""; position: absolute; inset: calc((1.375rem - var(--house-target)) / 2) 0; }
 [data-house] .hk-status-edit[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--house-accent); }

@@ -18,7 +18,16 @@
 
 export const CHANGELOG = [
   {
+    date: "December 23, 2026",
+    changes: [
+      { type: "fix", text: "New house: popups on a phone no longer hang off the bottom of the screen, so you can reach their last buttons." },
+      { type: "feature", text: "New house: buttons can be \"Full pixel\", with big visible pixels in small, medium or large. It's in Edit page → Buttons." },
+      { type: "improve", text: "New house: the bottom bar is slimmer and shows the app's version. You can make it slimmer still, or hide the version, in Edit page → Bottom bar." },
+    ],
+  },
+  {
     date: "December 22, 2026",
+    version: "0.404.0",
     changes: [
       { type: "feature", text: "New house: the timeline can run down the page, like the old one. The button beside + switches between across and down." },
       { type: "fix", text: "New house: in the planner, pressing and dragging can now run across several days, and so can dragging the end of a plan." },

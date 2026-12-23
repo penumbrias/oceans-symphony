@@ -268,7 +268,7 @@ function FrameStatus({ size, look, edit, glyph }) {
       <StatusButton label="Look: change it in Display options" onClick={() => window.dispatchEvent(new CustomEvent("os-open-display-options"))}>
         {`Look: ${look === "pixel" ? "Pixel" : "Smooth"}${size === "compact" ? " · compact" : ""}`}
       </StatusButton>
-      <StatusItem>{`v${APP_VERSION}`}</StatusItem>
+      {edit.look.status?.version === false ? null : <StatusItem className="hk-status-version" title="The app's version">{`v${APP_VERSION}`}</StatusItem>}
     </StatusBar>
   );
 }

@@ -5,7 +5,7 @@
 //   node scripts/test-pixel-button.mjs
 
 import assert from "node:assert/strict";
-import { artPixel, boxImage, boxPixels, cornerSteps, pixelButtonVars } from "../src/lib/pixelButton.js";
+import { artPixel, fullPixel, boxImage, boxPixels, cornerSteps, pixelButtonVars } from "../src/lib/pixelButton.js";
 
 let ran = 0;
 const test = (name, fn) => { fn(); ran++; console.log(`ok   ${name}`); };
@@ -80,6 +80,15 @@ test("one art pixel is always whole screen pixels", () => {
   }
   assert.equal(artPixel(32, 1), 2);
   assert.equal(artPixel(32, 3), 1.3333);
+});
+
+test("full pixel: three sizes, each its own, always whole screen pixels", () => {
+  for (const dpr of [1, 1.25, 1.5, 2, 2.625, 3, 3.5]) for (const t of [1, 1.3]) {
+    const [s, m, l] = ["s", "m", "l"].map((k) => fullPixel(k, dpr, t));
+    assert.ok(s < m && m < l, `${dpr}`);
+    for (const n of [s, m, l]) assert.ok(Math.abs(n * dpr - Math.round(n * dpr)) < 0.001);
+  }
+  assert.equal(fullPixel("m", 3), 2);
 });
 
 test("any corner keeps to whole pixels, and nothing breaks at the ends", () => {

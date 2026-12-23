@@ -146,8 +146,17 @@
 /* The old dialogs (full width on a phone) start right of the rail too, so
    Support on the rail stays one tap away with one open (§14). */
 :root:has([data-house-phone]) [data-os-dialog][data-state="open"] {
-  left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); width: auto; max-width: none; transform: none; translate: none;
+  left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); width: auto; max-width: none;
+  /* Only the sideways centring goes: their top is still the middle of the
+     free space, so without the upward half a tall one hangs off the foot of
+     the screen where no scrolling reaches it. */
+  --tw-translate-x: 0px; --tw-enter-translate-x: 0px; --tw-exit-translate-x: 0px;
 }
 /* The side bar on the other side (edit mode). */
 [data-house-phone] .hp-mid[data-rail="right"] > .hp-rail-wrap { order: 2; }
 [data-house].hp-head { --hb-head-safe: min(env(safe-area-inset-top, 0px), 64px); }
+
+/* An older page draws some of its popups inside itself, so they used to lie
+   under the bars with their foot out of reach. While one is open, the page
+   comes up over the bars, as those popups expect. */
+[data-house-phone] .hp-canvas:has(:is(.fixed.inset-0, .fixed[role="dialog"], .fixed[role="menu"], .fixed[role="listbox"]):not(.pointer-events-none)) { z-index: 60; }

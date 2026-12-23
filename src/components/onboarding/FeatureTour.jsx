@@ -266,6 +266,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {
+      emoji: "🟦", title: "Smooth or full pixel buttons",
+      body: `In the new house, tap Edit page and open Buttons. Smooth has fine pixels and any size; Full pixel has big ones in small, medium or large. The Bottom bar section can hide the version number.`,
+      route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
       emoji: "🏠", title: "Switch houses in one tap",
       body: `To try the new house, open the ⚙ menu at the top right and choose "Try the new house". To go back, choose "Use the old house" in the new house's ⋯ or More menu. Only this device changes.`,
       route: "/", target: ["header-page-menu", "house-file"], look: `the ⚙ menu at the top right`,

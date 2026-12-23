@@ -142,4 +142,9 @@ body:has([data-house-frame]) .os-float-right { bottom: calc(var(--house-h-contro
 [data-house-frame] .hf-body[data-rail="right"] > .hf-rail { order: 9; }
 [data-house].hf-tools-low, [data-house].hf-foot { flex: 0 0 auto; }
 [data-house].hf-sheet-host[data-side="right"] { --house-sheet-right: max(var(--house-target), calc(var(--ht-size, 32px) + 8px), min(var(--hb-rail-size, 0px), 25vw)); }
-[data-house].hf-sheet-host[data-sized-status] { --house-sheet-bottom: max(var(--house-h-status), min(var(--hb-status-size, 0px), 14vh)); }
+[data-house].hf-sheet-host[data-sized-status] { --house-sheet-bottom: min(var(--hb-status-size, 0px), 14vh); }
+
+/* An older page draws some of its popups inside itself, so they used to lie
+   under the bars with their foot out of reach. While one is open, the page
+   comes up over the bars, as those popups expect. */
+[data-house-frame] .hf-canvas:has(:is(.fixed.inset-0, .fixed[role="dialog"], .fixed[role="menu"], .fixed[role="listbox"]):not(.pointer-events-none)) { z-index: 60; }

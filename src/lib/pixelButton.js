@@ -119,6 +119,20 @@ export function artPixel(size = 32, dpr = 1, textScale = 1) {
 }
 
 /**
+ * "Full pixel": the same drawing with pixels big enough to see, so it only
+ * comes in steps (owner, 2026-12-23: small, medium, large). In CSS px, a
+ * whole number of screen pixels, and each step a different size on any screen.
+ */
+export const FULL_STEPS = Object.freeze({ s: 1.5, m: 2, l: 2.5 });
+export function fullPixel(step = "m", dpr = 1, textScale = 1) {
+  const d = (dpr > 0 ? dpr : 1);
+  const at = (k) => Math.round(FULL_STEPS[k] * d * Math.max(1, textScale || 1));
+  const m = Math.max(2, at("m"));
+  const n = step === "s" ? Math.max(1, Math.min(m - 1, at("s"))) : step === "l" ? Math.max(m + 1, at("l")) : m;
+  return Math.round((n / d) * 10000) / 10000;
+}
+
+/**
  * The CSS variables pixelButtons.css draws every button from.
  *   c      the colours: { face, cast, glyph, shade, text, hover, down, on,
  *          onCast, onText, danger, dangerCast, onDanger, outline,
@@ -137,9 +151,14 @@ export function pixelButtonVars(c, b = {}, { dpr = 1, textScale = 1, round = nul
   const base = { ...c, ...own, ...inks(c), ...(b.shadowColour ? { cast: b.shadowColour } : {}) };
   const bar = { ...c.frame, ...own, ...inks(c.frame), ...(b.shadowColour ? { cast: b.shadowColour } : {}) };
   const outline = b.lineColour || c.outline;
+  // The pages' own buttons stop at medium: a page is not a bar, its words
+  // need the room. The bottom bar's button is always the small one.
+  const full = b.pixels === "full" ? b.step || "m" : null;
   const v = {
-    "--pb-ap": `${artPixel(32, dpr, textScale)}px`,
-    "--ht-ap": `${artPixel(b.size ?? 32, dpr, textScale)}px`,
+    "--pb-ap": `${full ? fullPixel(full === "l" ? "m" : full, dpr, textScale) : artPixel(32, dpr, textScale)}px`,
+    "--ht-ap": `${full ? fullPixel(full, dpr, textScale) : artPixel(b.size ?? 32, dpr, textScale)}px`,
+    "--pb-low": `${full ? fullPixel("s", dpr, textScale) : artPixel(32, dpr, textScale)}px`,
+    ...(full ? { "--pb-full": full } : {}),
     "--pb-d": String(shape.shadow),
     "--pb-rep": shape.lineStyle === "dashed" || shape.lineStyle === "dotted" ? "round" : "stretch",
     "--pb-face": base.face, "--pb-glyph": base.glyph, "--pb-shade": base.shade,
@@ -157,7 +176,7 @@ export function pixelButtonVars(c, b = {}, { dpr = 1, textScale = 1, round = nul
   };
   const down = { down: true };
   draw("--pt", 11, [["", bar.face, bar.cast], ["hover", bar.hover, bar.cast], ["down", bar.down, null, down]]);
-  draw("--pf", 7, [["", bar.face, bar.cast], ["down", bar.down, null, down]]);
+  draw("--pf", 5, [["", bar.face, bar.cast], ["down", bar.down, null, down]]);
   draw("--pb", 7, [
     ["", base.face, base.cast], ["hover", base.hover, base.cast], ["down", base.down, null, down],
     ["on", c.on, c.onCast], ["on-down", c.on, null, down], ["danger", c.danger, c.dangerCast],

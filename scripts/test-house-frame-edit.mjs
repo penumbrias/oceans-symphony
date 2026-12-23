@@ -42,6 +42,19 @@ test("a stored look is cleaned: numbers clamped, colours checked, junk left out"
   assert.deepEqual(l, { rail: { line: 6, corners: 4, ink: "#abc" }, buttons: { size: 24, shadow: 2 } });
 });
 
+test("full pixel buttons and the hidden version are kept, and only when they differ", () => {
+  assert.deepEqual(F.readFrameLook({ buttons: { pixels: "full", step: "l" }, status: { version: false } }), { buttons: { pixels: "full", step: "l" }, status: { version: false } });
+  assert.deepEqual(F.readFrameLook({ buttons: { pixels: "yes", step: "m" }, status: { version: true } }), {});
+  assert.deepEqual(F.withFrameLook({}, ["status"], "version", false), { status: { version: false } });
+  assert.deepEqual(F.applyButtonPreset({ buttons: { pixels: "full", step: "s" } }, "flat").buttons, { pixels: "full", step: "s", shadow: 0 });
+});
+
+test("the old dialogs keep their upward half on a phone, or their foot leaves the screen", () => {
+  const css = fs.readFileSync(new URL("../src/house/phone/phone.css", import.meta.url), "utf8");
+  const rule = css.slice(css.indexOf('[data-os-dialog][data-state="open"] {')).split("}")[0];
+  assert.ok(!/transform:\s*none|translate:\s*none/.test(rule));
+});
+
 test("clearing the last value of a part removes the part", () => {
   const l = F.withFrameLook({}, ["head", "rail"], "bg", "#112233");
   assert.deepEqual(l, { head: { bg: "#112233" }, rail: { bg: "#112233" } });
@@ -49,7 +62,8 @@ test("clearing the last value of a part removes the part", () => {
 });
 
 test("no bar can shrink under one whole tool", () => {
-  for (const bar of F.FRAME_BARS) assert.equal(F.clampBarSize("phone", bar, 0), 2.75);
+  for (const bar of F.FRAME_BARS) assert.equal(F.clampBarSize("phone", bar, 0), bar === "status" ? 1.5 : 2.75);
+  assert.ok(F.BAR_SIZES.phone.status[2] < F.BAR_SIZES.phone.tools[2], "the bottom bar is slimmer than the others");
   for (const bar of ["tools", "rail"]) assert.equal(F.clampBarSize("studio", bar, 0), 2.5);
   for (const kind of F.FRAME_KINDS) {
     for (const bar of F.FRAME_BARS) assert.ok(F.BAR_SIZES[kind][bar][2] >= F.BAR_SIZES[kind][bar][0]);

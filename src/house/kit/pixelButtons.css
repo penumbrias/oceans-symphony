@@ -88,6 +88,19 @@
   [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
   [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
 }
+/* Full pixel: the tile needs 52 px (39 at small). Where a page gives less,
+   it is the drawn round button, never a squeezed tile. */
+@container (max-width: 51px) or (max-height: 51px) {
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn::before {
+    --hk-side: calc(11 * var(--pb-ap));
+    border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+  }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn[aria-pressed="true"]::before { border-image-source: var(--pd-on); }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-tile { display: none; }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+}
 /* One screen pixel each (an ordinary monitor): art pixels are 2 px, so a
    tile no longer fits a mouse's 32 px button. */
 @media (max-resolution: 1.24dppx) {
@@ -128,14 +141,15 @@
 
 /* The bottom bar's Edit page: the drawn pill at its foot. */
 [data-house][data-house-look="pixel"] .hk-status-edit {
-  height: calc(17 * var(--pb-ap)); min-height: 0; margin: 0 var(--house-space-3) 0 0; padding: 0 var(--house-space-2);
+  --pb-ap: var(--pb-low); --hk-slim: calc(13 * var(--pb-ap)); /* the sheet's slim pill */
+  height: var(--hk-slim); min-height: 0; margin: 0 var(--house-space-3) 0 0; padding: 0 var(--house-space-2);
   background: none; border: 0; border-radius: 0; box-shadow: none; isolation: isolate; color: var(--pt-text); --hk-shade: var(--pt-shade); --hk-face: var(--pf);
 }
 [data-house][data-house-look="pixel"] .hk-status-edit::before {
   content: ""; position: absolute; z-index: -1; box-sizing: border-box; inset: 0 calc(var(--pb-d) * var(--pb-ap) * -1) calc(var(--pb-d) * var(--pb-ap) * -1) 0;
   border: 1px solid transparent; border-image: var(--hk-face) var(--pf-n) fill / calc(var(--pf-s) * var(--pb-ap)) / 0 var(--pb-rep);
 }
-[data-house][data-house-look="pixel"] .hk-status-edit::after { inset: calc((17 * var(--pb-ap) - var(--house-target)) / 2) 0; }
+[data-house][data-house-look="pixel"] .hk-status-edit::after { inset: calc((var(--hk-slim) - var(--house-target)) / 2) 0; }
 [data-house][data-house-look="pixel"] .hk-status-edit:is([aria-pressed="true"], :active) { --hk-face: var(--pf-down); box-shadow: none; }
 
 /* ── Fields: the drawn blank button, holding words ───────────────── */

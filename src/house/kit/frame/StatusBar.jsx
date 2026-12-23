@@ -24,8 +24,8 @@ export function StatusBar({ label = "Status", tall = false, children }) {
   );
 }
 
-export function StatusItem({ tone, strong = false, children, title }) {
-  return <span className="hk-status-item" data-tone={tone || undefined} data-strong={strong || undefined} title={title}>{children}</span>;
+export function StatusItem({ tone, strong = false, children, title, className = "" }) {
+  return <span className={`hk-status-item${className ? ` ${className}` : ""}`} data-tone={tone || undefined} data-strong={strong || undefined} title={title}>{children}</span>;
 }
 
 export function StatusLink({ to, tone, strong = false, children, title }) {

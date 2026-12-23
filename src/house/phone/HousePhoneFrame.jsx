@@ -67,6 +67,7 @@ import { SpriteWave } from "@/house/kit/frame/Sprites";
 import { frameGlyph } from "@/house/kit/frame/TileIcons";
 import useFrameEdit from "@/house/frame/useFrameEdit";
 import { ToolRow, ToolButton, ToolSep, ToolPush, ToolCorner, Rail, FileButton } from "@/house/kit/frame/RespriteChrome";
+import { APP_VERSION } from "@/lib/appVersion";
 import { StatusBar, StatusItem, StatusButton, StatusSpacer } from "@/house/kit/frame/StatusBar";
 import { retrySave } from "@/lib/localDb";
 import { PixelHome, PixelAlters, PixelTimeline, PixelPen, PixelSupport, PixelSearch, PixelDots, PixelPlus, PixelBack, PixelHeart, PixelSwitch, PixelCalendar, PixelBubble } from "@/house/tokens/PixelGlyphs";
@@ -554,6 +555,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
                 </StatusButton>
               )}
             <StatusSpacer />
+            {edit.look.status?.version === false ? null : <StatusItem className="hk-status-version" title="The app's version">{`v${APP_VERSION}`}</StatusItem>}
             {preview ? (
               <span data-house-example=""><StatusItem tone="label" title="Preview Mode: example data, not yours. Leave it from the ⋯ menu.">{`Example ${terms.system}`}</StatusItem></span>
             ) : null}

@@ -150,7 +150,7 @@ One bar for every mode: layout editing, map Move/Place, and selection.
 - The menu is one folding list (`FoldList` / `FoldSection` in the kit) with joining lines, not tabs. Display options and the timeline's options use it too. New option menus in the house do as well.
 - State is `useFrameEdit.js`, handles and menu `FrameEditor.jsx` (loaded on first use), rules `src/lib/frameLook.js` (pure).
 - Looks are saved in `ui_pixel.frame`; sizes and sides are per device, in the docks' own field (`frame.phone` / `frame.studio`). Unset is always the house's own.
-- Support stays a live link while editing and no bar gets smaller than one whole tool (44 px on a phone and under a finger; with a mouse, the button and its space).
+- Support stays a live link while editing and no bar with tools gets smaller than one whole tool (44 px on a phone and under a finger; with a mouse, the button and its space). The bottom bar holds no tool, so it is slimmer: 2 rem, down to 1.5 (owner, 2026-12-23). Edit page's tap area reaches past the bar, and a failed save gives the bar its 44 px back. It shows the version unless `status.version` is false.
 - A page's own board editor is still there: "Edit {page} itself" at the foot of the menu, and in ⋯ / More.
 - Not built: bringing an unfinished frame edit back after the app closes. Closing drops the draft; what was saved stays.
 
@@ -225,6 +225,7 @@ Borders and bevels are their own tokens (step 1.1), never spacing.
 - `src/lib/pixelButton.js` (pure) builds each shape from the sheet's own pixels as a 9-slice picture: tool tile, pill, tab, small round button, pressed state. `scripts/test-pixel-button.mjs` compares them with the sheet row by row.
 - `houseTokens` hands them out as `--pt` (tile), `--pf` (pill on a bar), `--pb` (pill, field, tab), `--pd` (small round) and `--pg-*` (the ring and dot). `src/house/kit/pixelButtons.css` draws with them; a room never draws its own button, tab or field box.
 - One art pixel is `--pb-ap`, always a whole number of device pixels, so edges stay sharp. Corners, shadow, outline and gap in Edit page count in art pixels.
+- **Smooth or Full pixel** (`buttons.pixels`, v0.405.0). Smooth is fine pixels at any size; Full pixel is the same art at 1.5, 2 or 2.5 px (`step`: s, m, l), never in between. Page buttons stop at medium, and an icon button without room for a whole tile (52 px) is the drawn round one.
 - Night's colours are the drawing's: page #092236, panels #0E2E48, bars #13385A, side bar #295683, buttons #112A3E, icons #4A7CB2. Never the drawing's grey page.
 - An icon with a drawing uses it (`kit/frame/drawnIcons.jsx`); under 31 px it is the small round button. One without a drawing keeps its line icon until the owner draws it.
 - Older pages not rebuilt yet get the same shapes through `HousePixelStyle.jsx` and `oldButtons.css`.

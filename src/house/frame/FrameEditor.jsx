@@ -16,7 +16,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, MoveHorizontal, MoveVertical, Redo2, Undo2 } from "lucide-react";
 import { useEdgeSafeSliders } from "@/lib/gestureExclusion";
 import { Button, IconButton } from "@/house/kit/Button";
-import { Segmented, SliderRow } from "@/house/kit/Choices";
+import { Segmented, SliderRow, Switch } from "@/house/kit/Choices";
 import { ColourField } from "@/house/kit/Pickers";
 import { FoldList, FoldSection } from "@/house/kit/FoldList";
 import {
@@ -199,6 +199,11 @@ function BarBody({ edit, bar, waveOn }) {
           {bar === "head" && kind === "phone" ? <Choice label="Line up" value={part.get("align") || "left"} onChange={(v) => part.set("align", v === "left" ? null : v)} options={ALIGNS.map((a) => ({ value: a, label: a === "center" ? "Middle" : SIDE_WORDS[a] }))} /> : null}
         </Fold>
       ) : null}
+      {bar === "status" ? (
+        <Fold title="What it shows" part={part} keys={["version"]}>
+          <Switch label="Version number" checked={part.get("version") !== false} onChange={(on) => part.set("version", on ? null : false)} />
+        </Fold>
+      ) : null}
       <Fold title="Background" part={part} keys={["bg", "ink"]}>
         <ColourRow part={part} k="bg" label="Background" />
         <ColourRow part={part} k="ink" label="Words" />
@@ -220,13 +225,18 @@ const DOTS = "";
 function ButtonsBody({ edit }) {
   const part = usePart(edit, ["buttons"]);
   const spec = BUTTON_NUMBERS;
+  const pixel = edit.tokens?.look === "pixel"; // the smooth look has no drawn pixels
+  const full = pixel && part.get("pixels") === "full";
   return (
     <>
-      <Fold title="Size and spacing" part={part} keys={["size", "gap"]}>
-        <NumberRow part={part} spec={spec} k="size" label="Button size" />
-        <p className="fe-note">Buttons grow in whole pixels, so they stay sharp. The numbers below count the drawing&apos;s own pixels.</p>
+      <FoldSection title="Size and spacing" defaultOpen mark={part.own(["pixels", "step", "size", "gap"])} onReset={() => part.clear(["pixels", "step", "size", "gap"])}>
+        {pixel ? <Choice label="Drawing" value={full ? "full" : "fine"} onChange={(v) => part.set("pixels", v === "full" ? "full" : null)} options={[{ value: "fine", label: "Smooth" }, { value: "full", label: "Full pixel" }]} /> : null}
+        {full
+          ? <Choice label="Button size" value={part.get("step") || "m"} onChange={(v) => part.set("step", v === "m" ? null : v)} options={[{ value: "s", label: "Small" }, { value: "m", label: "Medium" }, { value: "l", label: "Large" }]} />
+          : <NumberRow part={part} spec={spec} k="size" label="Button size" />}
+        <p className="fe-note">{full ? "Full pixel comes in three sizes, so every drawn pixel stays square and sharp." : "Buttons grow in whole pixels, so they stay sharp."} The numbers below count the drawing&apos;s own pixels.</p>
         <NumberRow part={part} spec={spec} k="gap" label="Extra space between" unit={DOTS} />
-      </Fold>
+      </FoldSection>
       <Fold title="Shape" part={part} keys={["corners"]}><NumberRow part={part} spec={spec} k="corners" label="Corner rounding" unit={DOTS} /></Fold>
       <Fold title="Outline" part={part} keys={["line", "lineStyle", "lineColour"]}><OutlineRows part={part} spec={spec} unit={DOTS} /></Fold>
       <Fold title="Shadow" part={part} keys={["shadow", "shadowColour"]}><ShadowRows part={part} spec={spec} unit={DOTS} /></Fold>
@@ -243,7 +253,7 @@ export default function FrameEditor({ edit, rootRef, waveOn = false, page = null
   const phone = edit.kind === "phone";
   const rects = useBarRects(rootRef, JSON.stringify([edit.layout, edit.look]));
   const [listOpen, setListOpen] = useState(!phone);
-  const [open, setOpen] = useState({ ready: true });
+  const [open, setOpen] = useState({ ready: true, buttons: true });
   const [asking, setAsking] = useState(false);
   const panelRef = useRef(null);
   const listRef = useRef(null);
