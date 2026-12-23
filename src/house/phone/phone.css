@@ -117,7 +117,7 @@
    art keeps its own deep navy, so the cream theme and Night both sit
    under the same wave. */
 [data-house].hp-head[data-wave="sprite"] {
-  --hp-art-deep: #092236; --hp-art-cream: #EFE9C8;
+  --hp-art-deep: var(--hb-head-bg, #092236); --hp-art-cream: #EFE9C8;
   min-height: var(--house-target);
   padding-top: min(env(safe-area-inset-top, 0px), 64px);
   background: var(--hp-art-deep); color: var(--hp-art-cream);

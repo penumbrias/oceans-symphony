@@ -271,6 +271,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {
+      emoji: "🌊", title: "Colour the header wave",
+      body: `In the new house, tap Edit page and open Top bar. Wave sets the wave and its edge, Logo sets the two words, and Background sets the sky. The bar shows each colour as you pick it.`,
+      route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
       emoji: "🏠", title: "Switch houses in one tap",
       body: `To try the new house, open the ⚙ menu at the top right and choose "Try the new house". To go back, choose "Use the old house" in the new house's ⋯ or More menu. Only this device changes.`,
       route: "/", target: ["header-page-menu", "house-file"], look: `the ⚙ menu at the top right`,

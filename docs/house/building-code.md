@@ -226,6 +226,7 @@ Borders and bevels are their own tokens (step 1.1), never spacing.
 - `houseTokens` hands them out as `--pt` (tile), `--pf` (pill on a bar), `--pb` (pill, field, tab), `--pd` (small round) and `--pg-*` (the ring and dot). `src/house/kit/pixelButtons.css` draws with them; a room never draws its own button, tab or field box.
 - One art pixel is `--pb-ap`, always a whole number of device pixels, so edges stay sharp. Corners, shadow, outline and gap in Edit page count in art pixels.
 - **Smooth or Full pixel** (`buttons.pixels`, v0.405.0). Smooth is fine pixels at any size; Full pixel is the same art at 1.5, 2 or 2.5 px (`step`: s, m, l), never in between. Page buttons stop at medium, and an icon button without room for a whole tile (52 px) is the drawn round one.
+- **The header wave is recoloured, never redrawn** (`src/lib/wavePalette.js`, v0.406.0). Its two PNGs hold five palette colours; the top bar's `wave`, `waveEdge`, `bg` (the sky), `logoTop` and `logoBottom` are written into that palette. New wave art must keep the palette order sky, edge, wave, top word, bottom word.
 - Night's colours are the drawing's: page #092236, panels #0E2E48, bars #13385A, side bar #295683, buttons #112A3E, icons #4A7CB2. Never the drawing's grey page.
 - An icon with a drawing uses it (`kit/frame/drawnIcons.jsx`); under 31 px it is the small round button. One without a drawing keeps its line icon until the owner draws it.
 - Older pages not rebuilt yet get the same shapes through `HousePixelStyle.jsx` and `oldButtons.css`.

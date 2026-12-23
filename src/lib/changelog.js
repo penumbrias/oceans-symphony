@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "December 23, 2026",
     changes: [
+      { type: "feature", text: "New house: pick your own colours for the header wave, its sky and the logo, in Edit page → Top bar." },
       { type: "fix", text: "New house: popups on a phone no longer hang off the bottom of the screen, so you can reach their last buttons." },
       { type: "feature", text: "New house: buttons can be \"Full pixel\", with big visible pixels in small, medium or large. It's in Edit page → Buttons." },
       { type: "improve", text: "New house: the bottom bar is slimmer and shows the app's version. You can make it slimmer still, or hide the version, in Edit page → Bottom bar." },

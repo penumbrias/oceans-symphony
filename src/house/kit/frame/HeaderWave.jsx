@@ -35,7 +35,7 @@ export default function HeaderWave() {
   const override = useSyncExternalStore(subscribePageWaveOverride, getPageWaveOverride, () => null);
   const smooth = useHouse()?.paint?.tokens?.waveShape === "smooth";
   return (
-    <svg className="hk-wave" style={override ? { "--house-wave": override } : undefined} width="2560" height="40" viewBox="0 0 2560 40" shapeRendering={smooth ? "geometricPrecision" : "crispEdges"} aria-hidden="true" focusable="false">
+    <svg className="hk-wave" style={override ? { "--hk-wave-page": override } : undefined} width="2560" height="40" viewBox="0 0 2560 40" shapeRendering={smooth ? "geometricPrecision" : "crispEdges"} aria-hidden="true" focusable="false">
       <path d={smooth ? SMOOTH_PATH : PATH} />
     </svg>
   );

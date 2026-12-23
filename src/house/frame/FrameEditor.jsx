@@ -21,8 +21,9 @@ import { ColourField } from "@/house/kit/Pickers";
 import { FoldList, FoldSection } from "@/house/kit/FoldList";
 import {
   ALIGNS, applyButtonPreset, BAR_NUMBERS, BAR_SIDES, BAR_SIZES, BUTTON_NUMBERS, BUTTON_PRESETS, buttonPresetOf, barSide, barSize,
-  clampBarSize, FRAME_BARS, LINE_STYLES, withFrameLook,
+  clampBarSize, FRAME_BARS, LINE_STYLES, LOGO_COLOURS, WAVE_COLOURS, withFrameLook,
 } from "@/lib/frameLook";
+import { waveColours } from "@/lib/wavePalette";
 import "./frameEdit.css";
 
 const NAMES = { head: "Top bar", tools: "Tools", rail: "Side bar", status: "Bottom bar", buttons: "Buttons", all: "All bars" };
@@ -144,9 +145,9 @@ function NumberRow({ part, spec, k, label, unit = "px" }) {
   const [min, max, fallback] = spec[k];
   return <SliderRow label={label} value={part.get(k)} fallback={fallback} min={min} max={max} unit={unit} onChange={(v) => part.set(k, Math.round(v))} onClear={() => part.set(k, null)} />;
 }
-function ColourRow({ part, k, label }) {
+function ColourRow({ part, k, label, shown, from = "From your theme" }) {
   const v = part.get(k);
-  return <ColourField label={label} value={v || null} onChange={(c) => part.set(k, c)} onClear={v ? () => part.set(k, null) : undefined} hint={v ? undefined : "From your theme"} />;
+  return <ColourField label={label} value={v || shown || null} onChange={(c) => part.set(k, c)} onClear={v ? () => part.set(k, null) : undefined} hint={v ? undefined : from} />;
 }
 function Choice({ label, value, onChange, options }) {
   return <div className="fe-choice"><span className="hk-label" aria-hidden="true">{label}</span><Segmented label={label} value={value} onChange={onChange} options={options} /></div>;
@@ -172,7 +173,7 @@ function Fold({ title, part, keys, children }) {
   return <FoldSection title={title} mark={part.own(keys)} onReset={() => part.clear(keys)}>{children}</FoldSection>;
 }
 
-function BarBody({ edit, bar, waveOn }) {
+function BarBody({ edit, bar, wave }) {
   const parts = bar === "all" ? FRAME_BARS : [bar];
   const part = usePart(edit, parts);
   const { kind, layout } = edit;
@@ -181,6 +182,7 @@ function BarBody({ edit, bar, waveOn }) {
   const sized = lim ? layout[bar] != null || (sides && barSide(layout, bar) !== sides[0]) : false;
   // The drawing's own bars have no outline; other themes draw a line.
   const spec = edit.tokens?.vars?.["--house-bar-line"] ? { ...BAR_NUMBERS, line: [...BAR_NUMBERS.line.slice(0, 2), 0] } : BAR_NUMBERS;
+  const art = bar === "head" && wave === "sprite" ? waveColours(edit.look.head) : null;
   return (
     <>
       {lim ? (
@@ -204,10 +206,22 @@ function BarBody({ edit, bar, waveOn }) {
           <Switch label="Version number" checked={part.get("version") !== false} onChange={(on) => part.set("version", on ? null : false)} />
         </Fold>
       ) : null}
+      {bar === "head" && wave !== "off" ? (
+        <Fold title="Wave" part={part} keys={WAVE_COLOURS}>
+          <ColourRow part={part} k="wave" label="Wave" shown={art?.wave} from={art ? "As drawn" : undefined} />
+          {art ? <ColourRow part={part} k="waveEdge" label="Wave's edge" shown={art.waveEdge} from="Follows the wave and the sky" /> : null}
+          <p className="fe-note">{art ? "The sky behind the wave is Background, below. " : ""}Display options, Look, Header wave turns it off or changes its shape.</p>
+        </Fold>
+      ) : null}
+      {art ? (
+        <Fold title="Logo" part={part} keys={LOGO_COLOURS}>
+          <ColourRow part={part} k="logoTop" label="Top word" shown={art.logoTop} from="As drawn" />
+          <ColourRow part={part} k="logoBottom" label="Bottom word" shown={art.logoBottom} from="As drawn" />
+        </Fold>
+      ) : null}
       <Fold title="Background" part={part} keys={["bg", "ink"]}>
-        <ColourRow part={part} k="bg" label="Background" />
+        <ColourRow part={part} k="bg" label={art ? "Sky" : "Background"} shown={art?.sky} from={art ? "As drawn" : undefined} />
         <ColourRow part={part} k="ink" label="Words" />
-        {bar === "head" && waveOn ? <p className="fe-note">The wave covers most of the top bar. Turn it off in Display options, Look, Header wave, to see this colour.</p> : null}
       </Fold>
       <Fold title="Spacing" part={part} keys={bar === "head" ? ["margin"] : ["pad", "margin"]}>
         {bar === "head" ? null : <NumberRow part={part} spec={spec} k="pad" label="Inside" />}
@@ -249,7 +263,7 @@ function ButtonsBody({ edit }) {
 }
 
 // ── The editor ───────────────────────────────────────────────────────
-export default function FrameEditor({ edit, rootRef, waveOn = false, page = null }) {
+export default function FrameEditor({ edit, rootRef, wave = "off", page = null }) {
   const phone = edit.kind === "phone";
   const rects = useBarRects(rootRef, JSON.stringify([edit.layout, edit.look]));
   const [listOpen, setListOpen] = useState(!phone);
@@ -343,7 +357,7 @@ export default function FrameEditor({ edit, rootRef, waveOn = false, page = null
               <FoldSection title={NAMES.buttons} mark={hasOwn("buttons")} {...sectionProps("buttons")}><ButtonsBody edit={edit} /></FoldSection>
               <FoldSection title={NAMES.all} {...sectionProps("all")}><BarBody edit={edit} bar="all" /></FoldSection>
               {FRAME_BARS.map((bar) => (
-                <FoldSection key={bar} title={NAMES[bar]} mark={hasOwn(bar)} {...sectionProps(bar)}><BarBody edit={edit} bar={bar} waveOn={waveOn} /></FoldSection>
+                <FoldSection key={bar} title={NAMES[bar]} mark={hasOwn(bar)} {...sectionProps(bar)}><BarBody edit={edit} bar={bar} wave={wave} /></FoldSection>
               ))}
             </FoldList>
             <div className="fe-foot">

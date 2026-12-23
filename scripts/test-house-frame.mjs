@@ -329,7 +329,7 @@ await test("Support over old dialogs: primitives carry the hooks, the frames' CS
 
 await test("Resprite desktop frame: wave header, File menu, tool row, rail of places", () => {
   const frame = read("src/house/frame/HouseFrame.jsx");
-  assert.match(frame, /<SpriteWave \/>/, "the sprite wave over the header");
+  assert.match(frame, /<SpriteWave colours=/, "the sprite wave over the header");
   assert.match(frame, /<FileButton /, "the logo is the File button");
   assert.match(frame, /<FileMenu /, "the File menu's contents");
   assert.match(frame, /<ToolRow label="Quick tools" side=/, "the tool row under the header");

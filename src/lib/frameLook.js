@@ -33,6 +33,10 @@ export const BUTTON_NUMBERS = Object.freeze({
 export const BUTTON_STEPS = Object.freeze(["s", "m", "l"]);
 export const FULL_SIZE = Object.freeze({ s: 36, m: 48, l: 60 });
 const BAR_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
+// The top bar also has the wave's own colours (src/lib/wavePalette.js).
+export const WAVE_COLOURS = Object.freeze(["wave", "waveEdge"]);
+export const LOGO_COLOURS = Object.freeze(["logoTop", "logoBottom"]);
+const HEAD_COLOURS = [...BAR_COLOURS, ...WAVE_COLOURS, ...LOGO_COLOURS];
 const BUTTON_COLOURS = ["bg", "ink", "lineColour", "shadowColour"];
 export const partNumbers = (part) => (part === "buttons" ? BUTTON_NUMBERS : BAR_NUMBERS);
 
@@ -56,7 +60,7 @@ export function readFrameLook(raw) {
       const n = clampNum(src[k], lo, hi);
       if (n != null) p[k] = Math.round(n);
     }
-    for (const k of part === "buttons" ? BUTTON_COLOURS : BAR_COLOURS) if (typeof src[k] === "string" && HEX.test(src[k])) p[k] = src[k];
+    for (const k of part === "buttons" ? BUTTON_COLOURS : part === "head" ? HEAD_COLOURS : BAR_COLOURS) if (typeof src[k] === "string" && HEX.test(src[k])) p[k] = src[k];
     if (LINE_STYLES.includes(src.lineStyle)) p.lineStyle = src.lineStyle;
     if (part === "status" && src.version === false) p.version = false; // the version number, shown unless switched off
     if (part === "buttons" && src.pixels === "full") p.pixels = "full";
@@ -175,6 +179,7 @@ export function frameVars(look, layout, kind, { colours = true } = {}) {
     if (colours) {
       if (p.bg) v[`${n}-bg`] = p.bg;
       if (p.ink || p.bg) v[`${n}-ink`] = p.ink || readableOn(p.bg);
+      if (p.wave) v[`${n}-wave`] = p.wave;
       if (p.lineColour) v[`${n}-line-colour`] = p.lineColour;
       if (p.shadowColour) v[`${n}-shadow-colour`] = p.shadowColour;
     }

@@ -7,6 +7,7 @@
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import zlib from "node:zlib";
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 
@@ -23,6 +24,7 @@ register(`data:text/javascript,${encodeURIComponent(`
 `)}`);
 
 const F = await import("../src/lib/frameLook.js");
+const W = await import("../src/lib/wavePalette.js");
 const D = await import("../src/house/frame/dockPrefs.js");
 const { readPixelLook } = await import("../src/lib/pixelLook.js");
 const { TILE_ICONS } = await import("../src/house/kit/frame/sprites/tileIcons.js");
@@ -53,6 +55,33 @@ test("the old dialogs keep their upward half on a phone, or their foot leaves th
   const css = fs.readFileSync(new URL("../src/house/phone/phone.css", import.meta.url), "utf8");
   const rule = css.slice(css.indexOf('[data-os-dialog][data-state="open"] {')).split("}")[0];
   assert.ok(!/transform:\s*none|translate:\s*none/.test(rule));
+});
+
+test("the wave and logo colours belong to the top bar only", () => {
+  const c = { wave: "#ff0000", waveEdge: "#00ff00", logoTop: "#0000ff", logoBottom: "#123456" };
+  assert.deepEqual(F.readFrameLook({ head: { ...c, wave2: "#fff" }, tools: c }), { head: c });
+  assert.deepEqual(F.readFrameLook({ head: { wave: "red" } }), {});
+  assert.equal(F.frameVars({ head: c }, {}, "phone")["--hb-head-wave"], "#ff0000");
+  assert.equal(F.frameVars({ head: c }, {}, "phone", { colours: false })["--hb-head-wave"], undefined);
+});
+
+test("recolouring the wave changes its palette and not one pixel", () => {
+  for (const f of ["logo", "tile"]) {
+    const file = fs.readFileSync(new URL(`../src/house/kit/frame/sprites/wave-${f}.png`, import.meta.url));
+    const url = `data:image/png;base64,${file.toString("base64")}`;
+    assert.equal(W.recolourWave(url, W.waveColours(null)), url); // as drawn
+    const c = W.waveColours({ bg: "#102030", wave: "#f0a", waveEdge: "#405060", logoTop: "#708090", logoBottom: "#a0b0c0" });
+    const out = Buffer.from(W.recolourWave(url, c).split(",")[1], "base64");
+    const at = file.indexOf("PLTE") + 4;
+    assert.equal(out.length, file.length);
+    assert.equal(out.subarray(at, at + 15).toString("hex"), "102030405060ff00aa708090a0b0c0");
+    assert.ok(out.subarray(0, at).equals(file.subarray(0, at)));
+    const len = file.readUInt32BE(at - 8);
+    assert.ok(out.subarray(at + len + 4).equals(file.subarray(at + len + 4)));
+    assert.equal(out.readUInt32BE(at + len), zlib.crc32(out.subarray(at - 4, at + len)));
+  }
+  assert.equal(W.recolourWave("junk", W.waveColours({ wave: "#fff" })), "junk");
+  assert.equal(W.waveColours({ wave: "#FFFFFF", bg: "#000000" }).waveEdge, "#8C8C8C"); // between the two
 });
 
 test("clearing the last value of a part removes the part", () => {

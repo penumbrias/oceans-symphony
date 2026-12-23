@@ -51,7 +51,7 @@
    whole bar, the logo as the File button, the words and buttons over the
    art in its own deep navy and cream, as on the phone. */
 [data-house] .hf-topbar[data-wave="sprite"] {
-  --hf-art-deep: #092236; --hf-art-cream: #EFE9C8;
+  --hf-art-deep: var(--hb-head-bg, #092236); --hf-art-cream: #EFE9C8;
   min-height: var(--house-target); padding: 0 var(--house-space-2) 0 0;
   background: var(--hf-art-deep); color: var(--hf-art-cream);
   border-bottom: 1px solid var(--house-outline);

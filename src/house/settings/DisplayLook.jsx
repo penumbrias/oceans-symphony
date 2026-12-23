@@ -30,12 +30,14 @@ import ColorPicker from "@/components/shared/ColorPicker";
 import { useTheme } from "@/lib/ThemeContext";
 import { useTerms } from "@/lib/useTerms";
 import { useT } from "@/lib/i18n";
-import { writeUiLook, writeHouseSwatch, writeWaveColour, writeLookReset, restoreLook } from "@/lib/houseLookWrites";
+import { writeUiLook, writeHouseSwatch, writeFrameLook, writeWaveColour, writeLookReset, restoreLook } from "@/lib/houseLookWrites";
 import { usePixelLook } from "@/lib/uiLook";
 import { pickPrimarySystemSettings } from "@/lib/systemSettingsSingleton";
 import { readPixelLook } from "@/lib/pixelLook";
 import { houseLookFromRow } from "@/house/tokens/roles";
 import { themeColours, readDevicePaint, HOUSE_DEFAULT_THEME, HOUSE_THEMES, houseThemeShowing } from "@/house/paint/translate";
+import { withFrameLook } from "@/lib/frameLook";
+import { WAVE_ART } from "@/lib/wavePalette";
 import { useFontOptions } from "@/lib/useFontOptions";
 import {
   getAccessibilitySettings, setAccessibilityFontFamily, setAccessibilityHeadingFont,
@@ -215,6 +217,12 @@ function LookTab({ onTab }) {
 
   const homeField = useBoardField();
   const lookChoice = waveChoice(paint);
+  // The header wave's colour is the top bar's own (Edit page → Top bar →
+  // Wave), so this row edits that one. The "wave" square above is the
+  // theme's wave colour, which the smooth wave uses until this is set.
+  const frameLook = paint?.tokens?.frame || {};
+  const ownWave = frameLook.head?.wave;
+  const setHeaderWave = (hex) => settle(() => writeFrameLook(withFrameLook(frameLook, "head", "wave", hex), opts));
 
   // ── Theme: Resprite (cream, the house's own) or Night ──
   // A theme is paint only; the layout never changes with it. Picking one
@@ -323,12 +331,12 @@ function LookTab({ onTab }) {
           options={[{ value: "off", label: "Off" }, { value: "stepped", label: "Stepped" }, { value: "smooth", label: "Smooth" }]} />
         <span className="hst-lk-sw hst-lk-sw--one">
           <HousePopups>
-            <ColorPicker compact caption={false} label="Wave colour" value={swatchShown("wave", paint, roles) || "#6D73B0"}
-              onChange={(hex) => setSwatch("wave", hex)}
-              onClear={swatchIsOwn("wave", px, row) ? () => clearSwatch("wave") : undefined} />
+            <ColorPicker compact caption={false} label="Wave colour" value={ownWave || (lookChoice === "stepped" ? WAVE_ART.wave : swatchShown("wave", paint, roles)) || "#6D73B0"}
+              onChange={setHeaderWave}
+              onClear={ownWave ? () => setHeaderWave("") : undefined} />
           </HousePopups>
         </span>
-        <span className="hst-lk-hint">wave colour, still when Reduce motion is on</span>
+        <span className="hst-lk-hint">its edge, sky and logo colours are in Edit page, Top bar</span>
       </LookRow>
 
       <LookRow label="Penumblob">

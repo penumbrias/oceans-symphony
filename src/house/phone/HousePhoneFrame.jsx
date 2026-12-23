@@ -404,7 +404,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
       <div aria-live="polite" role="status" className="hp-sr">{page.title}</div>
 
       <HouseScope {...scope()} as="header" className="hp-head" data-bar="head" data-house-frame-bar="head" data-wave={waveOff ? "off" : waveSmooth ? "smooth" : "sprite"}>
-        {waveOff ? null : waveSmooth ? <HeaderWave /> : <SpriteWave />}
+        {waveOff ? null : waveSmooth ? <HeaderWave /> : <SpriteWave colours={tokens?.highContrast ? null : edit.look.head} />}
         {/* The logo is the File menu: every page, search everything, recent pages. */}
         <FileButton label={`File: every page and search (${APP_NAME})`} expanded={sheet === "everything"}
           onClick={() => setSheet((x) => (x === "everything" ? null : "everything"))}>
@@ -581,7 +581,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
       {edit.editing ? (
         <HouseScope {...scope()} className="fe-host">
           <Suspense fallback={null}>
-            <FrameEditor edit={edit} rootRef={frameRef} waveOn={!waveOff} page={editTarget ? { title: page.title, open: () => window.dispatchEvent(new CustomEvent(editTarget)) } : null} />
+            <FrameEditor edit={edit} rootRef={frameRef} wave={waveOff ? "off" : waveSmooth ? "smooth" : "sprite"} page={editTarget ? { title: page.title, open: () => window.dispatchEvent(new CustomEvent(editTarget)) } : null} />
           </Suspense>
         </HouseScope>
       ) : null}

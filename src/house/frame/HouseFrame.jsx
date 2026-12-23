@@ -160,7 +160,7 @@ function useOpenTabState(here) {
 }
 
 // ── Header: the sprite wave · logo = File · area menus · Search ──────
-function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen, searchOpen, setSearchOpen, wave, fileOpen, setFileOpen, fileMenu }) {
+function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen, searchOpen, setSearchOpen, wave, fileOpen, setFileOpen, fileMenu, waveLook }) {
   const areasRef = useRef(null);
   const searchRef = useRef(null);
   const fileRef = useRef(null);
@@ -190,7 +190,7 @@ function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen,
   const mac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform || "");
   return (
     <div className="hf-topbar" data-bar="head" data-wave={wave}>
-      {wave === "sprite" ? <SpriteWave /> : wave === "smooth" ? <HeaderWave /> : null}
+      {wave === "sprite" ? <SpriteWave colours={waveLook} /> : wave === "smooth" ? <HeaderWave /> : null}
       {/* The logo is the File menu: search everything, open recently, every page. */}
       <span ref={fileRef} className="hf-file-anchor">
         <FileButton label={`File: every page and search (${APP_NAME})`} expanded={fileOpen} onClick={() => setFileOpen((o) => !o)}>
@@ -490,7 +490,7 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
       <div aria-live="polite" role="status" className="hf-sr">{page.title}</div>
 
       <HouseScope {...scope()} as="header" className="hf-top">
-        <TopBar size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
+        <TopBar waveLook={tokens?.highContrast ? null : edit.look.head} size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
           onPages={toggleLeft} pagesOpen={leftDocked} searchOpen={searchOpen} setSearchOpen={setSearchOpen}
           wave={wave} fileOpen={fileOpen} setFileOpen={setFileOpen} fileMenu={fileMenu} />
         {/* The tool row (the Resprite format): the quick tools, then this
@@ -645,7 +645,7 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
       {edit.editing ? (
         <HouseScope {...scope()} className="fe-host">
           <Suspense fallback={null}>
-            <FrameEditor edit={edit} rootRef={frameRef} waveOn={wave !== "off"} page={editTarget ? { title: page.title, open: () => window.dispatchEvent(new CustomEvent(editTarget)) } : null} />
+            <FrameEditor edit={edit} rootRef={frameRef} wave={wave} page={editTarget ? { title: page.title, open: () => window.dispatchEvent(new CustomEvent(editTarget)) } : null} />
           </Suspense>
         </HouseScope>
       ) : null}
