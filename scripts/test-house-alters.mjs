@@ -309,7 +309,7 @@ test("the room writes only through the write paths", () => {
 
 test("the phone docks the profile's bar in its bottom zone, above its own bar", () => {
   const f = read("src/house/phone/HousePhoneFrame.jsx");
-  const at = f.indexOf("<AttentionLine"); const bar = f.indexOf("roomTools.bar}"); const phoneBar = f.indexOf("<StatusBar");
+  const at = f.indexOf("<AttentionLine"); const bar = f.indexOf("roomTools.bar}"); const phoneBar = f.indexOf("<FrameStatus");
   assert.ok(at > 0 && bar > at && phoneBar > bar, "attention line, then the room's bar, then the frame's status bar");
   const p = read("src/house/alters/HouseAlterProfile.jsx");
   assert.ok(/items: menuItems, bar \}/.test(p), "the profile hands its bar to the frame");

@@ -14,6 +14,9 @@
 // Everything is optional; unset is the house's own. Values are clamped on
 // the way in and on the way out, and Support can't be sized or moved away.
 
+import { cleanLook, withOpacity } from "./elementLook.js";
+import { cleanItems, FRAME_ITEM_BARS } from "./frameItems.js";
+
 export const FRAME_BARS = Object.freeze(["head", "tools", "rail", "status"]);
 export const FRAME_PARTS = Object.freeze([...FRAME_BARS, "buttons"]);
 export const LINE_STYLES = Object.freeze(["solid", "dashed", "dotted", "double"]);
@@ -48,6 +51,21 @@ const clampNum = (v, lo, hi) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null;
 };
 
+// The edit menu speaks one set of names (elementLook.js); the bars' first
+// settings were stored under these, and still are, so nothing moves.
+export const FRAME_NAMES = Object.freeze({
+  outlineW: "line", borderStyle: "lineStyle", borderColor: "lineColour", shadowDepth: "shadow", shadowColor: "shadowColour",
+  radius: "corners", padding: "pad", margin: "margin", fontScale: "textSize", textColor: "ink", bg: "bg",
+});
+export const BUTTON_NAMES = Object.freeze({
+  outlineW: "line", borderStyle: "lineStyle", borderColor: "lineColour", shadowDepth: "shadow", shadowColor: "shadowColour",
+  radius: "corners", gapPx: "gap", bg: "bg", ink: "ink", size: "size", pixels: "pixels", step: "step",
+});
+// The top bar's own: the wave's and the logo's colours, and how the title lines up.
+const HEAD_NAMES = Object.freeze({ ...FRAME_NAMES, wave: "wave", waveEdge: "waveEdge", logoTop: "logoTop", logoBottom: "logoBottom", halign: "align" });
+const namesFor = (part) => (part === "buttons" ? BUTTON_NAMES : part === "head" ? HEAD_NAMES : FRAME_NAMES);
+const NAMED = new Set(Object.keys(FRAME_NAMES));
+
 /** A stored `ui_pixel.frame`, cleaned. Never throws; junk is left out. */
 export function readFrameLook(raw) {
   const out = {};
@@ -63,12 +81,53 @@ export function readFrameLook(raw) {
     for (const k of part === "buttons" ? BUTTON_COLOURS : part === "head" ? HEAD_COLOURS : BAR_COLOURS) if (typeof src[k] === "string" && HEX.test(src[k])) p[k] = src[k];
     if (LINE_STYLES.includes(src.lineStyle)) p.lineStyle = src.lineStyle;
     if (part === "status" && src.version === false) p.version = false; // the version number, shown unless switched off
+    if (part === "buttons" && (src.names === "on" || src.names === "off")) p.names = src.names; // names under the tools: unset follows the bar's size
+    // The rest of the one Appearance menu, kept under `more` with its own names.
+    if (part !== "buttons") {
+      const more = Object.fromEntries(Object.entries(cleanLook(src.more)).filter(([k]) => !NAMED.has(k)));
+      if (Object.keys(more).length) p.more = more;
+    }
+    // What the bar holds and in which order, one list per kind of screen.
+    if (FRAME_ITEM_BARS.includes(part) && isObj(src.items)) {
+      const items = {};
+      for (const kind of FRAME_KINDS) if (Array.isArray(src.items[kind])) items[kind] = cleanItems(src.items[kind]);
+      if (Object.keys(items).length) p.items = items;
+    }
     if (part === "buttons" && src.pixels === "full") p.pixels = "full";
     if (part === "buttons" && BUTTON_STEPS.includes(src.step) && src.step !== "m") p.step = src.step;
     if (part === "head" && ALIGNS.includes(src.align)) p.align = src.align;
     if (Object.keys(p).length) out[part] = p;
   }
   return out;
+}
+
+/** The same change by the edit menu's names: the bars' first settings keep their stored names, the rest go under `more`. */
+export function frameGet(p, part, key) {
+  const name = namesFor(part)[key];
+  return name ? p?.[name] : p?.more?.[key];
+}
+export function withFrameNames(look, part, patch) {
+  const next = { ...(isObj(look) ? look : {}) };
+  const p = { ...(isObj(next[part]) ? next[part] : {}) };
+  const more = { ...(isObj(p.more) ? p.more : {}) };
+  const names = namesFor(part);
+  for (const [k, v] of Object.entries(patch)) {
+    const at = names[k] ? p : more, key = names[k] || k;
+    if (v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) delete at[key]; else at[key] = v;
+  }
+  if (Object.keys(more).length) p.more = more; else delete p.more;
+  if (Object.keys(p).length) next[part] = p; else delete next[part];
+  return readFrameLook(next);
+}
+
+/** What elementCss draws of a bar: everything frameVars can't say. */
+export function barLook(p, bar) {
+  const l = { ...(p?.more || {}) };
+  const bring = (...keys) => { for (const k of keys) if (p?.[FRAME_NAMES[k]] != null) l[k] = p[FRAME_NAMES[k]]; };
+  if (l.shadow) bring("shadowDepth", "shadowColor");
+  if (["Top", "Right", "Bottom", "Left"].some((s) => l[`border${s}W`] != null)) bring("borderStyle");
+  if (bar === "tools" || bar === "rail") bring("fontScale");
+  return l;
 }
 
 /** One change to the look: `value` null, undefined or "" goes back to the house's own. */
@@ -177,10 +236,10 @@ export function frameVars(look, layout, kind, { colours = true } = {}) {
     if (p.textSize != null) v[`${n}-text`] = String(p.textSize / 100);
     if (p.align) v[`${n}-align`] = p.align;
     if (colours) {
-      if (p.bg) v[`${n}-bg`] = p.bg;
-      if (p.ink || p.bg) v[`${n}-ink`] = p.ink || readableOn(p.bg);
+      if (p.bg) v[`${n}-bg`] = withOpacity(p.bg, p.more?.bgOpacity);
+      if (p.ink || p.bg) v[`${n}-ink`] = p.ink ? withOpacity(p.ink, p.more?.textOpacity) : readableOn(p.bg);
       if (p.wave) v[`${n}-wave`] = p.wave;
-      if (p.lineColour) v[`${n}-line-colour`] = p.lineColour;
+      if (p.lineColour) v[`${n}-line-colour`] = withOpacity(p.lineColour, p.more?.borderOpacity);
       if (p.shadowColour) v[`${n}-shadow-colour`] = p.shadowColour;
     }
     if (layout?.[bar] != null) v[`${n}-size`] = `${clampBarSize(kind, bar, layout[bar])}rem`;
@@ -207,8 +266,9 @@ export function frameVars(look, layout, kind, { colours = true } = {}) {
 
 // ── The edit's own history (undo, redo), as a pure reducer ───────────
 export const sameFrame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-export function startFrameEdit(look, layout) {
-  const now = { look: readFrameLook(look), layout: layout || {} };
+// `more`: what else the draft holds (the panels' looks, Home's list, the icon set).
+export function startFrameEdit(look, layout, more = {}) {
+  const now = { look: readFrameLook(look), layout: layout || {}, ...more };
   return { start: now, now, past: [], future: [], key: null, at: 0 };
 }
 /** `key` groups one drag or slider sweep into a single undo step. */

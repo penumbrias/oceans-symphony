@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { usePopupZ } from "@/components/shared/popupLayer";
 // The dropdown renders in a portal on <body>. Inside a modal dialog that
 // put it OUTSIDE the dialog's focus trap (the search box could never keep
 // focus: taps worked, typing didn't) and outside its scroll lock (the list
@@ -97,6 +98,7 @@ export function SearchableSelect({
 }) {
   const [open, setOpen] = useState(false);
   const popTheme = usePopupTheme("searchable-select");
+  const popupZ = usePopupZ(50); // higher where the host sits higher (PopupLayer)
   const [query, setQuery] = useState("");
   const [openAbove, setOpenAbove] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
@@ -287,8 +289,8 @@ export function SearchableSelect({
           ref={panelRef}
           {...popTheme.attrs}
           data-searchable-dropdown=""
-          className="fixed bg-card border border-border rounded-lg shadow-lg z-50 overflow-hidden flex flex-col"
-          style={{ ...popTheme.style, top: panelPos.top, left: panelPos.left, width: panelPos.width, maxHeight: panelPos.maxHeight, pointerEvents: 'auto' }}
+          className="fixed bg-card border border-border rounded-lg shadow-lg overflow-hidden flex flex-col"
+          style={{ ...popTheme.style, zIndex: popupZ, top: panelPos.top, left: panelPos.left, width: panelPos.width, maxHeight: panelPos.maxHeight, pointerEvents: 'auto' }}
         >
           {/* Search */}
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/50 flex-shrink-0">
@@ -361,6 +363,7 @@ export function SearchableMultiSelect({
 }) {
   const [open, setOpen] = useState(false);
   const popTheme = usePopupTheme("searchable-select");
+  const popupZ = usePopupZ(50); // higher where the host sits higher (PopupLayer)
   const [query, setQuery] = useState("");
   const [openAbove, setOpenAbove] = useState(false);
   const [panelPos, setPanelPos] = useState(null);
@@ -501,8 +504,8 @@ export function SearchableMultiSelect({
           ref={panelRef}
           {...popTheme.attrs}
           data-searchable-dropdown=""
-          className="fixed bg-card border border-border rounded-lg shadow-lg z-50 overflow-hidden flex flex-col"
-          style={{ ...popTheme.style, top: panelPos.top, left: panelPos.left, width: panelPos.width, maxHeight: panelPos.maxHeight, pointerEvents: 'auto' }}
+          className="fixed bg-card border border-border rounded-lg shadow-lg overflow-hidden flex flex-col"
+          style={{ ...popTheme.style, zIndex: popupZ, top: panelPos.top, left: panelPos.left, width: panelPos.width, maxHeight: panelPos.maxHeight, pointerEvents: 'auto' }}
         >
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/50 flex-shrink-0">
             <Search className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />

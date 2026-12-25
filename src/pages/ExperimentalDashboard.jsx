@@ -57,10 +57,11 @@ import { useFreeMove } from "@/hooks/useFreeMove";
 import { useExpandingWidgets } from "@/hooks/useExpandingWidgets";
 import HomeOpensOnRow from "@/components/settings/HomeOpensOnRow";
 import {
-  pickLook, mergeLook, lookToStyle, lookExtraCss, resolveUserStyles, userStyleId, newStyleId,
-  USER_STYLE_PREFIX, lookCoverage, OFF, SHADOW_PRESETS, lookForGroups, BOX_RADIUS,
+  hasShadow, shadowOf, pickLook, mergeLook, lookToStyle, lookExtraCss, resolveUserStyles, userStyleId, newStyleId,
+  USER_STYLE_PREFIX, lookCoverage, OFF, lookForGroups, BOX_RADIUS,
 } from "@/lib/widgetLook";
 import { HOME_STYLES, getStyleShell, getStyleLook } from "@/lib/homeStyles";
+import { useLookPicture } from "@/lib/lookPicture";
 import WidgetConfigSheet from "@/components/dashboard/WidgetConfigSheet";
 import { WidgetSubject } from "@/lib/boardSubject";
 const UiEditSheetBody = React.lazy(() => import("@/components/v2/UiEditSheet"));
@@ -378,16 +379,14 @@ const SortableWidget = React.memo(function SortableWidget({ widget, def, editMod
   // Section's row stack (primitives.jsx).
   const halign = widget.settings?.halign || "stretch";
   const halignItems = halign === "left" ? "flex-start" : halign === "right" ? "flex-end" : halign === "center" ? "center" : "stretch";
-  const bgUrl = useResolvedAvatarUrl(look.bgImage || "");
+  const bgUrl = useLookPicture(look);
   const lookStyle = lookToStyle(look.bgImage ? { ...look, bgImage: bgUrl } : look);
   // A widget's shadow is hoisted to the OUTER cell: the cell clips its
   // content (overflow — the overlap fix), and a shadow drawn on the inner
   // wrapper was cut off at the cell edge (the "glow gets clipped" report).
   // The accent/radius vars ride along so glow colour and corner shape
   // match; the inner copies are turned off so it doesn't paint twice.
-  const ownShadowCss = look.shadow != null && look.shadow !== ""
-    ? (SHADOW_PRESETS[look.shadow] ?? look.shadow)
-    : null;
+  const ownShadowCss = hasShadow(look) ? shadowOf(look) : null;
   const handSized = widget.settings?.autoFit === false;
   // Flow view: everything is content-height unless the user explicitly
   // hand-sized it — grown rows from the fit pass are a GRID concept and

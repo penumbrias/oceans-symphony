@@ -138,7 +138,7 @@ export function waveChoice(paint) {
 // they are not paint. The theme colours are put away as a kept preset
 // (stashAndClearCustomColors), never thrown away.
 export const LOOK_RESET_PIXEL_KEYS = Object.freeze([
-  "outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "line", "icons", "frame", "wave", "swatches", "type",
+  "outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "line", "icons", "frame", "panels", "wave", "swatches", "type",
 ]);
 
 // The ui_pixel patch for a reset, and the one that undoes it.

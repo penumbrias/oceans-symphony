@@ -14,6 +14,7 @@
 // "Hide…", which together with "pressed" would say two things at once. Hidden rows stay in the list,
 // greyed with dashed edges and the word "Hidden". Layers only reports the
 // new order or visibility; the host writes it through its one writer.
+// `onPick` makes the name a button that opens `renderMore(layer)` under it.
 // A layer may carry `meta`: a word on the right saying where it reads from
 // (boards 01 and 09: "sessions", "Planner").
 
@@ -25,7 +26,7 @@ import { moveById, moveWords } from "@/house/kit/lists";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 
-export default function Layers({ label, layers = [], getId = (l) => l.id, getName = (l) => l.name, onReorder, onToggle, renderLead }) {
+export default function Layers({ label, layers = [], getId = (l) => l.id, getName = (l) => l.name, onReorder, onToggle, renderLead, onPick, picked, renderMore }) {
   const [said, setSaid] = useState("");
   const listRef = useRef(null);
   const move = (layer, delta, focusWhich) => {
@@ -68,7 +69,7 @@ export default function Layers({ label, layers = [], getId = (l) => l.id, getNam
                 disabledReason={layer.lockedReason || undefined} />
               {renderLead ? <span className="hk-layer-lead">{renderLead(layer)}</span> : null}
               <span className="hk-layer-name">
-                <span>{name}</span>
+                {onPick ? <button type="button" className="hk-layer-pick" aria-expanded={picked === id} onClick={() => onPick(picked === id ? null : id)}>{name}</button> : <span>{name}</span>}
                 {!visible ? <span className="hk-layer-state">Hidden</span> : null}
               </span>
               {layer.meta ? <span className="hk-layer-meta">{layer.meta}</span> : null}
@@ -79,6 +80,7 @@ export default function Layers({ label, layers = [], getId = (l) => l.id, getNam
                 <IconButton icon={ArrowDown} data-move="down" label={`Move ${name} down`}
                   disabledReason={i === layers.length - 1 ? "Already at the bottom" : undefined} onClick={() => move(layer, 1, "down")} />
               </span>
+              {renderMore && picked === id ? <div className="hk-layer-more">{renderMore(layer)}</div> : null}
             </li>
           );
         })}

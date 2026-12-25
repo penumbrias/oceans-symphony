@@ -190,7 +190,7 @@ function ListPage({ ctx }) {
   const { data } = ctx;
   return (
     <div className="hmp-pagebody">
-      <Panel title="Every place" tools={<span className="hmp-aside">a screen-reader-friendly index</span>}>
+      <Panel el="hmp-places" title="Every place" tools={<span className="hmp-aside">a screen-reader-friendly index</span>}>
         <div className="hmp-old"><InnerWorldListView maps={data.maps} layers={data.layers} locations={data.locations} alters={data.alters} /></div>
       </Panel>
     </div>

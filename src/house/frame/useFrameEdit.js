@@ -11,10 +11,11 @@
 // whole time (`capture` never takes its taps), and a failed save's Try again
 // does too.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { frameLayoutFor, HOUSE_LAYOUT_EVENT, loadLayout, saveFrameLayout } from "@/house/frame/dockPrefs";
-import { writeFrameLook } from "@/lib/houseLookWrites";
+import { writeElements } from "@/lib/houseLookWrites";
+import { isSupportPanel, makePanelList } from "@/house/edit/elements";
 import { showToast } from "@/house/kit/Toast";
 import {
   barSide, barSize, frameEditChanged, frameVars, redoFrameEdit, sameFrame, startFrameEdit, stepFrameEdit, undoFrameEdit,
@@ -25,6 +26,7 @@ export const FRAME_EDIT_EVENT = "house-edit-frame";
 // A bar at least this big (rem) has room for its tools' names.
 const NAMES_AT = { rail: 4.25, tools: 3.75 };
 const NO_LOOK = Object.freeze({});
+const BARS = ["head", "tools", "rail", "status"];
 
 function useSavedLayout(kind) {
   const [layout, setLayout] = useState(() => frameLayoutFor(loadLayout(), kind));
@@ -44,17 +46,25 @@ export default function useFrameEdit(base, kind) {
   const qc = useQueryClient();
   const savedLayout = useSavedLayout(kind);
   const savedLook = base?.paint?.tokens?.frame || NO_LOOK;
+  const savedPanels = base?.paint?.tokens?.panels || NO_LOOK;
+  const savedHome = base?.paint?.tokens?.home || NO_LOOK;
+  const savedIcons = base?.paint?.tokens?.icons || null;
+  const listRef = useRef(null);
+  if (!listRef.current) listRef.current = makePanelList();
   const [draft, setDraft] = useState(null);
-  const [picked, setPicked] = useState(null); // { part, at } the bar last tapped
+  const [picked, setPicked] = useState(null); // { part, at } the element last tapped: a bar, or "p:<panel id>"
   const [saving, setSaving] = useState(false);
   const editing = !!draft;
   const look = draft ? draft.now.look : savedLook;
   const layout = draft ? draft.now.layout : savedLayout;
+  const panels = draft ? draft.now.panels : savedPanels;
+  const home = draft ? draft.now.home : savedHome;
+  const icons = draft ? draft.now.icons : savedIcons;
 
   const start = useCallback((part) => {
-    setDraft((d) => d || startFrameEdit(savedLook, savedLayout));
+    setDraft((d) => d || startFrameEdit(savedLook, savedLayout, { panels: savedPanels, home: savedHome, icons: savedIcons }));
     setPicked(typeof part === "string" ? { part, at: Date.now() } : null);
-  }, [savedLook, savedLayout]);
+  }, [savedLook, savedLayout, savedPanels, savedHome, savedIcons]);
   useEffect(() => {
     const on = () => start();
     window.addEventListener(FRAME_EDIT_EVENT, on);
@@ -68,8 +78,11 @@ export default function useFrameEdit(base, kind) {
     const { now, start: was } = draft;
     setSaving(true);
     try {
-      if (!sameFrame(now.look, was.look)) {
-        const r = await writeFrameLook(now.look, { queryClient: qc });
+      const changed = {};
+      if (!sameFrame(now.look, was.look)) changed.frame = now.look;
+      for (const k of ["panels", "home", "icons"]) if (!sameFrame(now[k], was[k])) changed[k] = now[k];
+      if (Object.keys(changed).length) {
+        const r = await writeElements(changed, { queryClient: qc });
         if (!r) throw new Error("the settings couldn't be reached");
         // Show the saved look at once, before the settings are read again.
         await qc.refetchQueries({ queryKey: ["systemSettings"] });
@@ -87,45 +100,60 @@ export default function useFrameEdit(base, kind) {
     }
   };
 
+  // Names always on: the bars are at least big enough to hold them.
+  const names = look.buttons?.names;
+  const seen = useMemo(() => (names === "on"
+    ? { ...layout, ...Object.fromEntries(Object.entries(NAMES_AT).map(([bar, n]) => [bar, Math.max(n, barSize(layout, kind, bar))])) }
+    : layout), [layout, names, kind]);
+
   const tokens = useMemo(() => {
-    const vars = frameVars(look, layout, kind, { colours: !base?.highContrast });
+    const vars = frameVars(look, seen, kind, { colours: !base?.highContrast });
     // The buttons' own look is drawn into the button pictures (roles.js);
     // while editing they are drawn again from the draft.
     const buttons = draft && base?.buttonVars ? base.buttonVars(look.buttons) : null;
     return Object.keys(vars).length || buttons ? { ...base, vars: { ...base.vars, ...buttons, ...vars } } : base;
-  }, [base, look, layout, kind, draft]);
+  }, [base, look, seen, kind, draft]);
 
   // What the stylesheet needs to know beyond the values themselves.
   const attrs = useMemo(() => {
     const out = {};
-    for (const bar of ["head", "tools", "rail", "status"]) {
+    for (const bar of BARS) {
       const p = look[bar] || {};
       if (p.margin || p.corners) out[`data-loose-${bar}`] = "";
       if (!base?.highContrast && p.bg) out[`data-bg-${bar}`] = "";
       if (!base?.highContrast && (p.ink || p.bg)) out[`data-ink-${bar}`] = "";
     }
     if (layout.status != null) out["data-sized-status"] = "";
-    for (const bar of ["rail", "tools"]) if (barSize(layout, kind, bar) >= NAMES_AT[bar]) out[`data-names-${bar}`] = "";
+    for (const bar of ["rail", "tools"]) if (names !== "off" && barSize(seen, kind, bar) >= NAMES_AT[bar]) out[`data-names-${bar}`] = "";
     return out;
-  }, [look, layout, kind, base?.highContrast]);
+  }, [look, layout, seen, names, kind, base?.highContrast]);
 
-  // While editing, a tap on a bar picks it instead of using it.
+  // While editing, a tap on a bar or a panel picks it instead of using it.
+  // A sheet's taps bubble here through React without being in the frame.
   const capture = (e) => {
-    if (!editing) return;
+    if (!editing || !e.currentTarget.contains(e.target)) return;
     const bar = e.target.closest?.("[data-bar]");
+    const panel = bar ? null : e.target.closest?.("[data-el]");
     // Support opens as always, and with nothing changed the edit gets out of its way.
     if (e.target.closest?.('a[href="/grounding"]')) { if (!frameEditChanged(draft)) cancel(); return; }
-    if (!bar || e.target.closest('[data-tone="warn"]')) return;
+    if (!(bar || panel) || e.target.closest('[data-tone="warn"], a[href^="tel:"], a[href^="sms:"]')) return;
+    // Support's own panels keep working while they're edited: only their
+    // title picks them.
+    if (panel && isSupportPanel(panel.getAttribute("data-el")) && !e.target.closest(".hk-panel-title")) return;
     e.preventDefault();
     e.stopPropagation();
-    setPicked({ part: bar.getAttribute("data-bar"), at: Date.now() });
+    setPicked({ part: bar ? bar.getAttribute("data-bar") : `p:${panel.getAttribute("data-el")}`, at: Date.now() });
   };
 
+  // Every kit Panel under the frame reads its look and contents from this.
+  const elements = useMemo(() => ({ panels, home, editing, register: listRef.current.register }), [panels, home, editing]);
+
   return {
+    panels, home, icons, elements, panelList: listRef.current, colours: !base?.highContrast,
     kind, tokens, attrs, layout, look, editing, saving, picked, capture, start, change, cancel, done,
     changed: frameEditChanged(draft),
     canUndo: !!draft?.past.length, canRedo: !!draft?.future.length,
     undo: () => setDraft((d) => d && undoFrameEdit(d)), redo: () => setDraft((d) => d && redoFrameEdit(d)),
-    railSide: barSide(layout, "rail"), toolsSide: barSide(layout, "tools"), railRem: barSize(layout, kind, "rail"),
+    railSide: barSide(layout, "rail"), toolsSide: barSide(layout, "tools"), railRem: barSize(seen, kind, "rail"),
   };
 }

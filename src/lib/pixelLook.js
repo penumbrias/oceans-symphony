@@ -3,6 +3,7 @@
 // and node tests can use them. uiLook.js re-exports everything here.
 
 import { readFrameLook } from "@/lib/frameLook";
+import { readHome, readPanels } from "@/lib/panelLook";
 
 export const UI_LOOKS = Object.freeze({ SMOOTH: "smooth", PIXEL: "pixel" });
 export const DEFAULT_UI_LOOK = UI_LOOKS.SMOOTH;
@@ -58,6 +59,12 @@ export function readPixelLook(settings) {
   if (raw.icons === "classic" || raw.icons === "pixel") out.icons = raw.icons;
   const frame = readFrameLook(raw.frame);
   if (Object.keys(frame).length) out.frame = frame;
+  //   panels  the page panels' own look and contents; home: which panels
+  //           each page of Home shows (panelLook.js)
+  const panels = readPanels(raw.panels);
+  if (Object.keys(panels).length) out.panels = panels;
+  const home = readHome(raw.home);
+  if (Object.keys(home).length) out.home = home;
   if (PIXEL_WAVE_SHAPES.includes(raw.wave)) out.wave = raw.wave;
   if (raw.guide === "small" || raw.guide === "hidden") out.guide = raw.guide;
   const sw = raw.swatches && typeof raw.swatches === "object" && !Array.isArray(raw.swatches) ? raw.swatches : {};

@@ -10,6 +10,8 @@
 //     <FoldSection title="Body" defaultOpen>…</FoldSection>
 //   </FoldList>
 //
+// `off`: nothing in it does anything for what is being edited. It stays in
+// the list, greyed and in italics, and opens to say why.
 // `mark`: something inside is the person's own setting (a dot, with words
 // for a screen reader). Contents are only drawn once the section is open.
 
@@ -23,18 +25,18 @@ export function FoldList({ label, children }) {
   return <div className="hk-fold-list" role="group" aria-label={label}>{children}</div>;
 }
 
-export function FoldSection({ title, icon, open: openProp, defaultOpen = false, onToggle, mark = false, onReset, resetLabel, tour, sectionRef, headId, children }) {
+export function FoldSection({ title, icon, open: openProp, defaultOpen = false, onToggle, mark = false, off = false, onReset, resetLabel, tour, sectionRef, headId, children }) {
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
   const id = useId();
   const toggle = () => { if (openProp === undefined) setOwn(!open); onToggle?.(!open); };
   return (
-    <section className="hk-fold" data-open={open || undefined} ref={sectionRef} data-tour={tour}>
+    <section className="hk-fold" data-open={open || undefined} data-off={off || undefined} ref={sectionRef} data-tour={tour}>
       <h3 className="hk-fold-h">
         <button type="button" id={headId || `${id}-b`} className="hk-fold-head" aria-expanded={open} aria-controls={open ? `${id}-c` : undefined} onClick={toggle}>
           <span className="hk-fold-pill">
             {icon ? <HouseIcon icon={icon} /> : null}
-            <span>{title}</span>
+            <span>{title}{off ? <span className="hk-sr"> (does nothing here)</span> : null}</span>
             {mark ? <span className="hk-fold-dot" role="img" aria-label="has its own settings" /> : null}
           </span>
           <span className="hk-fold-line" aria-hidden="true" />

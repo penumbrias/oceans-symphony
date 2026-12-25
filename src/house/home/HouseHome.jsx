@@ -38,6 +38,8 @@ import { isCountedTask, taskCountConfig, addTaskCount, TASK_TICKS_QUERY_KEY } fr
 import { useGoalXp } from "@/lib/useGoalXp";
 import { sumXp } from "@/lib/goalXp";
 import { houseHomePage } from "@/lib/houseSwitch";
+import { homeList, panelField } from "@/lib/panelLook";
+import { useHouseElements, usePanelOwn } from "@/house/edit/elements";
 import MentionTextarea from "@/components/shared/MentionTextarea";
 import { HouseScope } from "@/house/tokens/HouseRoot";
 import { Button } from "@/house/kit/Button";
@@ -89,30 +91,39 @@ function useHomeData() {
   return { terms, formatAlter, now, src, planItems };
 }
 
+// What a panel shows is the person's: Edit page → the panel → Content.
+function usePanelShows(id) {
+  const own = usePanelOwn(id);
+  return (k) => panelField(own, id, k);
+}
+
 // ── Panels ─────────────────────────────────────────────────────────────
 function FrontPanel({ onSetFront, onSelect, selected, compact }) {
   const terms = useTerms();
   const formatAlter = useAlterLabel();
   const { fronters } = useFrontPresence();
+  const show = usePanelShows("home-front");
+  const more = fronters.length - show("most");
   return (
-    <Panel title={`Who's ${terms.fronting}`} className="hh-panel hh-front"
+    <Panel title={`Who's ${terms.fronting}`} el="home-front" className="hh-panel hh-front"
       tools={compact ? <Button rank="quiet" onClick={onSetFront}>{terms.Switch}</Button> : null}>
       {fronters.length ? (
         <ul className="hh-list" aria-label={`Who's ${terms.fronting}`}>
-          {fronters.map(({ s, alter }, i) => (
+          {fronters.slice(0, show("most")).map(({ s, alter }, i) => (
             <li key={s.id}>
-              <Row lead={<AlterAvatar alter={alter} size="sm" />}
+              <Row lead={show("faces") ? <AlterAvatar alter={alter} size="sm" /> : undefined}
                 title={formatAlter(alter)}
-                subtitle={i === 0 ? `since ${timeOf(s.start_time)}` : `co-${terms.front}, ${timeOf(s.start_time)}`}
+                subtitle={!show("times") ? undefined : i === 0 ? `since ${timeOf(s.start_time)}` : `co-${terms.front}, ${timeOf(s.start_time)}`}
                 selected={selected === `${s.id}:${alter.id}`}
                 onClick={onSelect ? () => onSelect({ key: `${s.id}:${alter.id}`, label: formatAlter(alter), ref: { type: "session", id: s.id, record: s, alterId: alter.id } }) : undefined} />
             </li>
           ))}
+          {more > 0 ? <li className="hh-hint">{`and ${more} more`}</li> : null}
         </ul>
       ) : (
         <p className="hh-empty">{`Nobody is set as ${terms.fronting} yet.`}</p>
       )}
-      {compact ? null : (
+      {compact || !show("actions") ? null : (
         <div className="hh-actions">
           <Button rank="secondary" onClick={onSetFront}>{fronters.length ? terms.Switch : `Set who's ${terms.fronting}`}</Button>
           {fronters.length ? <Button rank="secondary" onClick={onSetFront}>Add</Button> : null}
@@ -130,6 +141,7 @@ function StatusPanel({ notes, compact }) {
   const [busy, setBusy] = useState(false);
   const latest = latestStatus(notes);
   const sign = getCommandSign();
+  const show = usePanelShows("home-status");
   const save = async () => {
     const raw = draft.trim();
     if (!raw || busy) return;
@@ -148,23 +160,24 @@ function StatusPanel({ notes, compact }) {
     } finally { setBusy(false); }
   };
   return (
-    <Panel title="Status" className="hh-panel hh-status" tools={latest ? <span className="hh-value">{timeOf(latest.timestamp)}</span> : null}>
-      <p className={latest ? "hh-status-now" : "hh-empty"}>{latest ? plain(latest.note) : "No status yet. Say how it's going, in a few words."}</p>
-      {compact ? null : <p className="hh-label house-label">Set a new status</p>}
-      <div className="hh-status-field">
+    <Panel title="Status" el="home-status" className="hh-panel hh-status" tools={latest && show("latest") ? <span className="hh-value">{timeOf(latest.timestamp)}</span> : null}>
+      {show("latest") ? <p className={latest ? "hh-status-now" : "hh-empty"}>{latest ? plain(latest.note) : "No status yet. Say how it's going, in a few words."}</p> : null}
+      {compact || !show("write") ? null : <p className="hh-label house-label">Set a new status</p>}
+      {/* Words not saved yet keep the box open. */}
+      {show("write") || draft ? <div className="hh-status-field">
         <MentionTextarea signposts value={draft} onChange={setDraft} alters={alters} rows={1}
           aria-label="Set a new status"
           placeholder={`Try ${sign}feeling calm`}
           className="hh-input"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } }} />
         {draft.trim() ? <Button rank="primary" busy={busy} busyLabel="Saving…" onClick={save}>Save</Button> : null}
-      </div>
-      {compact ? null : <p className="hh-hint">{`${sign}feeling logs a check-in · -name signs it`}</p>}
+      </div> : null}
+      {compact || !show("hint") || !show("write") ? null : <p className="hh-hint">{`${sign}feeling logs a check-in · -name signs it`}</p>}
     </Panel>
   );
 }
 
-function PlanRow({ item, onSelect, selected, categories }) {
+function PlanRow({ item, onSelect, selected, categories, times, actions }) {
   const run = useInvalidatePlans();
   const [busy, setBusy] = useState(false);
   const start = async () => {
@@ -174,14 +187,14 @@ function PlanRow({ item, onSelect, selected, categories }) {
     finally { setBusy(false); }
   };
   const when = item.kind === "event" ? "All day" : item.time ? timeOf(item.time) : "Today";
-  const trailing = item.action === "start"
+  const trailing = !actions ? null : item.action === "start"
     ? <Button rank="primary" busy={busy} busyLabel="Starting…" onClick={start}>Start</Button>
     : item.action === "resolve"
       ? <Button rank="secondary" onClick={() => requestPlanResolve(item.activity.id)}>Resolve</Button>
       : <span className="hh-meta">{item.kind === "event" ? "event" : "planned"}</span>;
   return (
     <li className="hh-plan" data-kind={item.kind}>
-      <span className="hh-plan-when" data-open={item.kind === "open" || undefined}>{when}</span>
+      {times ? <span className="hh-plan-when" data-open={item.kind === "open" || undefined}>{when}</span> : null}
       <span className="hh-plan-main">
         <Row title={item.title} selected={selected}
           onClick={() => onSelect?.(item.activity
@@ -195,12 +208,14 @@ function PlanRow({ item, onSelect, selected, categories }) {
 
 function PlannerPanel({ items, onSelect, selected, categories, title = "From Planner" }) {
   const navigate = useNavigate();
+  const show = usePanelShows("home-planner");
+  const shown = show("events") ? items : items.filter((it) => it.kind !== "event");
   return (
-    <Panel title={title} className="hh-panel hh-planner"
+    <Panel title={title} el="home-planner" className="hh-panel hh-planner"
       tools={<Button rank="quiet" onClick={() => navigate("/planner")}>Planner</Button>}>
-      {items.length ? (
+      {shown.length ? (
         <ul className="hh-plans" aria-label="Today's plans">
-          {items.slice(0, 8).map((it) => <PlanRow key={it.key} item={it} onSelect={onSelect} selected={selected === (it.activity?.id || it.key)} categories={categories} />)}
+          {shown.slice(0, show("most")).map((it) => <PlanRow key={it.key} item={it} times={show("times")} actions={show("actions")} onSelect={onSelect} selected={selected === (it.activity?.id || it.key)} categories={categories} />)}
         </ul>
       ) : (
         <EmptyBlock compact title="Nothing planned for today" body="Plans and dates for today show here, with Start and Resolve."
@@ -210,7 +225,7 @@ function PlannerPanel({ items, onSelect, selected, categories, title = "From Pla
   );
 }
 
-function RoutineRow({ row, templates }) {
+function RoutineRow({ row, templates, how }) {
   const terms = useTerms();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -242,7 +257,7 @@ function RoutineRow({ row, templates }) {
         <Checkbox label={title} checked={row.done} done onChange={tick}
           disabledReason={row.how === "auto" ? "Ticks itself when it happens" : undefined} />
       )}
-      <span className="hh-meta">{row.how}</span>
+      {how ? <span className="hh-meta">{row.how}</span> : null}
     </li>
   );
 }
@@ -250,15 +265,17 @@ function RoutineRow({ row, templates }) {
 function RoutinesPanel({ templates, progress }) {
   const navigate = useNavigate();
   const goalXp = useGoalXp();
+  const show = usePanelShows("home-routines");
   const rows = useMemo(() => routineRows(templates, { isDue: (t) => isTaskDueOn(t), isDone: (t) => isTemplateDoneNow(t, progress) }), [templates, progress]);
   const totalXp = (progress || []).reduce((n, p) => n + (p.xp_earned || 0), 0) + sumXp(goalXp.events || []);
   const lv = getLevelFromTotalXP(totalXp);
+  const shown = show("done") ? rows : rows.filter((r) => !r.done);
   return (
-    <Panel title="Routines" className="hh-panel hh-routines"
-      tools={rows.length ? <span className="hh-value hh-xp">{`Lv ${lv.level} · ${lv.totalXP} xp`}</span> : null}>
-      {rows.length ? (
+    <Panel title="Routines" el="home-routines" className="hh-panel hh-routines"
+      tools={rows.length && show("level") ? <span className="hh-value hh-xp">{`Lv ${lv.level} · ${lv.totalXP} xp`}</span> : null}>
+      {rows.length && !shown.length ? <p className="hh-empty">All done for today.</p> : rows.length ? (
         <ul className="hh-routine-list" aria-label="Today's routines">
-          {rows.slice(0, 8).map((r) => <RoutineRow key={r.template.id} row={r} templates={templates} />)}
+          {shown.slice(0, show("most")).map((r) => <RoutineRow key={r.template.id} row={r} how={show("how")} templates={templates} />)}
         </ul>
       ) : (
         <EmptyBlock compact title="No routines yet" body="Small things to do each day, ticked by hand or by themselves."
@@ -272,6 +289,7 @@ function GuidePanel({ guide, compact, fresh }) {
   const terms = useTerms();
   const run = useInvalidatePlans();
   const [busy, setBusy] = useState(null);
+  const show = usePanelShows("home-guide");
   // One thing asks for attention at a time: the guide asks only while it
   // holds the slot; otherwise it just greets.
   const holds = useAttentionSlot("house-home-guide", { priority: ATTENTION.SETUP, active: !!guide });
@@ -289,10 +307,10 @@ function GuidePanel({ guide, compact, fresh }) {
       ? `Hi, I'm Penumblob. When something wants your attention, I'll ask about it here, one thing at a time. Start by saying who's ${terms.fronting}.`
       : `Hi again! How's everyone doing? When something wants your attention, I'll ask about it here, one thing at a time.`;
   return (
-    <Panel title="Guide: Penumblob" className="hh-panel hh-guide">
+    <Panel title="Guide: Penumblob" el="home-guide" className="hh-panel hh-guide">
       <div className="hh-guide-body" data-compact={compact || undefined}>
         <p className="hh-guide-line" role={ask ? "status" : undefined}>{line}</p>
-        <Penumblob className="hh-blob" cue={ask ? (ask.activity?.id || ask.title || "ask") : null} />
+        {show("blob") ? <Penumblob className="hh-blob" cue={ask ? (ask.activity?.id || ask.title || "ask") : null} /> : null}
         {ask ? (
           <div className="hh-actions hh-guide-actions" role="group" aria-label={`Did ${name} happen?`}>
             <Button rank="primary" busy={busy === "done"} onClick={() => resolve("done")}>Done</Button>
@@ -300,7 +318,7 @@ function GuidePanel({ guide, compact, fresh }) {
             <Button rank="secondary" busy={busy === "skipped"} onClick={() => resolve("skipped")}>Skipped</Button>
           </div>
         ) : null}
-        {compact ? null : <p className="hh-hint">{`The guide speaks for anything in your ${terms.system} that wants your attention, one thing at a time.`}</p>}
+        {compact || !show("hint") ? null : <p className="hh-hint">{`The guide speaks for anything in your ${terms.system} that wants your attention, one thing at a time.`}</p>}
       </div>
     </Panel>
   );
@@ -335,7 +353,7 @@ function NextHoursPanel() {
     navigate("/timeline");
   };
   return (
-    <Panel title={NEXT_TITLES[tl.range] || "Next 6 hours"} className="hh-panel hh-next"
+    <Panel title={NEXT_TITLES[tl.range] || "Next 6 hours"} el="home-next" className="hh-panel hh-next"
       tools={<Button rank="quiet" onClick={() => setOptionsOpen(true)} data-tour="timeline-options">Options</Button>}>
       <TimeLanes compact label={`${tl.words}: ${terms.front}, plans and ${meds.length ? "meds" : "feelings"}`} ticks={tl.ticks}
         now={tl.nowLeft} groups={[{ id: "next", label: NEXT_TITLES[tl.range] || "Next 6 hours", rows }]} onSelect={open} />
@@ -351,6 +369,7 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
   const page = houseHomePage(location.search);
   const data = useHomeData();
   const phone = size === "phone";
+  const stored = useHouseElements()?.home;
   // The studio's timeline dock is the shared timeline (src/house/day/).
   const tl = useDayTimeline("home");
   const editors = useDayEditors();
@@ -385,31 +404,37 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
     guide: <GuidePanel key="guide" guide={guide} compact={phone} fresh={!(data.src.sessions || []).length && !(data.src.statusNotes || []).length} />,
   };
 
+  // Which panels a page has, and in which order: the person's list, else the house's.
+  const kind = phone ? "phone" : "studio";
+  const usual = !stored?.[kind]?.[page];
+  const list = homeList(stored, kind, page).filter((i) => !i.off).map((i) => i.id);
+  const empty = list.length || page === "board" ? null : <p className="hh-empty">Every panel on this page is hidden. Edit page, then Every panel, brings them back.</p>;
+
   if (phone) {
-    const order = page === "me" ? ["guide", "front", "status"] : page === "plans" ? ["planner", "routines"] : ["guide", "front", "status", "next", "planner"];
     return (
       <HouseScope tokens={tokens} className="hh hh--phone" data-house-size="phone">
         <div className="hh-phone-tabs">{pageTabs}</div>
         <div className="hh-stack">
           {lead}
-          {order.map((id) => (id === "next" ? <NextHoursPanel key="next" /> : panels[id]))}
+          {empty}
+          {list.map((id) => (id === "next" ? <NextHoursPanel key="next" /> : panels[id]))}
         </div>
       </HouseScope>
     );
   }
 
-  const grid = page === "me" ? ["front", "status", "guide"] : page === "plans" ? ["planner", "routines"] : ["front", "planner", "guide", "status", "routines"];
+  const grid = list.filter((id) => id !== "timeline");
   return (
     <HouseScope tokens={tokens} className="hh hh--studio" data-house-size={size} data-page={page}>
       <div className="hh-main">
-        <div className="hh-panels" data-page={page}>{grid.map((id) => panels[id])}</div>
+        <div className="hh-panels" data-page={page} data-usual={usual || undefined}>{empty}{grid.map((id) => panels[id])}</div>
         <div className="hh-pagetabs">
           <span className="hh-pagetabs-label house-label" aria-hidden="true">Pages</span>
           {pageTabs}
         </div>
-        <DayTimelinePanel tl={tl} selected={shown?.key} onSelect={select} className="hh-timeline" bodyClassName="hh-timeline-body"
+        {list.includes("timeline") ? <DayTimelinePanel tl={tl} selected={shown?.key} onSelect={select} className="hh-timeline" bodyClassName="hh-timeline-body"
           ranges={tl.range === "hours6" ? ["day", "hours6", "week"] : ["day", "week"]}
-          onAdd={(at) => editors.open({ kind: "addAt", day: at || tl.firstDay, time: at ? hhmmOf(at) : undefined })} onOptions={() => setOptionsOpen(true)} />
+          onAdd={(at) => editors.open({ kind: "addAt", day: at || tl.firstDay, time: at ? hhmmOf(at) : undefined })} onOptions={() => setOptionsOpen(true)} /> : null}
       </div>
       <aside className="hh-side" aria-label="Info and layers">
         <DayInfoPanel pick={shown} tl={tl} editors={editors} onSetFront={onSetFront} onClose={pick ? () => setPick(null) : undefined} />

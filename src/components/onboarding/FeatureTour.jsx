@@ -261,18 +261,33 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
     }),
     s("dashboard", {
-      emoji: "📐", title: "Edit the bars and buttons",
-      body: `In the new house, tap Edit page, then drag the bright lines to resize a bar, or use its arrow button to move it. Tap a bar to change its colours, outline, shadow, corners and spacing. Nothing is saved until Done.`,
+      emoji: "📐", title: "Edit the page around you",
+      body: `In the new house, tap Edit page, then tap any bar or panel to open its menu. Drag the bright lines to resize a bar, or use its arrow button to move it. Nothing is saved until Done.`,
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {
+      emoji: "🧩", title: "Content: what it shows",
+      body: `In the new house, tap Edit page. The Content tab sets what the element shows: which buttons a bar has, their order, names and drawings, or what a panel lists.`,
+      route: "/", target: ["house-edit-content", "house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🎨", title: "Appearance: how it looks",
+      body: `In the new house, tap Edit page. The Appearance tab is the same for everything: presets, text, background, spacing, shape, outline and shadow. Grey italic rows do nothing for that element.`,
+      route: "/", target: ["house-edit-appearance", "house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🧺", title: "Restyle several elements together",
+      body: `In the new house, tap Edit page and pick Several at once in the Editing list. Tick what to change, and every change in Appearance goes to all of them.`,
+      route: "/", target: ["house-edit-element", "house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
       emoji: "🟦", title: "Smooth or full pixel buttons",
-      body: `In the new house, tap Edit page and open Buttons. Smooth has fine pixels and any size; Full pixel has big ones in small, medium or large. The Bottom bar section can hide the version number.`,
+      body: `In the new house, tap Edit page and pick Buttons in the Editing list. Appearance, Size and place has Smooth and Full pixel. Content shows or hides their names.`,
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {
       emoji: "🌊", title: "Colour the header wave",
-      body: `In the new house, tap Edit page and open Top bar. Wave sets the wave and its edge, Logo sets the two words, and Background sets the sky. The bar shows each colour as you pick it.`,
+      body: `In the new house, tap Edit page and tap the top bar. Appearance, Wave and logo colours the wave, its edge and the two words; Background sets the sky.`,
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {

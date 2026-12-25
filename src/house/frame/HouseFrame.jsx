@@ -38,21 +38,18 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Search, PanelLeft, PanelRight, SlidersHorizontal, PanelsTopLeft,
-  PlayCircle, Map as MapIcon, ShoppingCart, Boxes, LogOut, Eye, Compass, LayoutGrid, Pencil,
+  PlayCircle, Map as MapIcon, ShoppingCart, Boxes, LogOut, Eye, Compass, Pencil,
 } from "lucide-react";
 import { useTerms } from "@/lib/useTerms";
 import { useAlterLabel } from "@/lib/useAlterLabel";
 import { useFrontPresence } from "@/lib/useFrontPresence";
 import { useBoardsOnScreen } from "@/lib/boardPresence";
-import { ALL_PAGES, navAreaGroups } from "@/utils/navigationConfig";
+import { navAreaGroups } from "@/utils/navigationConfig";
 import { openPageTour, openFullTour } from "@/lib/pageTutorials";
 import { openSystemSwitcher } from "@/components/systems/SystemSwitcherSheet";
 import { exitPreview } from "@/lib/previewMode";
-import { retrySave } from "@/lib/localDb";
-import { clockOpts } from "@/lib/timeFormat";
 import { setHouseSwitch, useHouseSizeClass, announceSupportJump, isHouseHomeRoom, houseSupportRoom, houseTimelineRoom, housePlannerRoom, houseAltersRoom, houseWriteRoom, houseNotebookRoom, houseSettingsRoom, houseMapRoom, houseAnalyticsRoom, houseRemindersRoom, houseGroupsRoom, houseFriendsRoom, housePollsRoom } from "@/lib/houseSwitch";
-import { APP_VERSION } from "@/lib/appVersion";
-import { isSupportRoute, resolvePlaces, placeIsCurrent } from "@/house/phone/phonePlaces";
+import { isSupportRoute } from "@/house/phone/phonePlaces";
 import { lazyWhenOpen } from "@/lib/lazyWhenOpen";
 import { useHouseTokens } from "@/house/tokens/useHouseTokens";
 import { HouseScope } from "@/house/tokens/HouseRoot";
@@ -68,23 +65,23 @@ import OpenTabs from "@/house/kit/frame/OpenTabs";
 import DockResizer from "@/house/kit/frame/DockResizer";
 import AreaMenus from "@/house/kit/frame/AreaMenus";
 import HeaderWave from "@/house/kit/frame/HeaderWave";
-import {
-  PixelHeart, PixelSwitch, PixelCalendar, PixelPerson, PixelPen, PixelBubble, PixelPlus, PixelGear, PixelSupport, PixelHome, PixelAlters, PixelTimeline,
-} from "@/house/tokens/PixelGlyphs";
 import { SpriteWave } from "@/house/kit/frame/Sprites";
-import { frameGlyph } from "@/house/kit/frame/TileIcons";
+import { BarButtons, glyphFor } from "@/house/frame/frameButtons";
+import FrameStatus from "@/house/frame/FrameStatus";
+import ElementStyles from "@/house/edit/ElementStyles";
+import { HouseElementsContext } from "@/house/edit/elements";
+import { shownItems } from "@/lib/frameItems";
 import useFrameEdit from "@/house/frame/useFrameEdit";
-import { ToolRow, ToolButton, ToolSep, ToolPush, ToolCorner, Rail, FileButton } from "@/house/kit/frame/RespriteChrome";
+import { ToolRow, Rail, FileButton } from "@/house/kit/frame/RespriteChrome";
 import FileMenu from "@/house/frame/FileMenu";
 import DoSheet from "@/house/frame/DoSheet";
 import { QuickNoteSheet } from "@/components/v2/V2Frame";
-import { StatusBar, StatusItem, StatusLink, StatusButton, StatusSpacer } from "@/house/kit/frame/StatusBar";
 import DockPanels, { useFreshPageHelp } from "@/house/frame/DockPanels";
 import { signingWords } from "@/house/frame/signing";
 import { DOCK_LIMITS, HOUSE_LAYOUT_EVENT, dockFor, layoutPageKey, loadLayout, saveDock, clampDockSize } from "@/house/frame/dockPrefs";
 import { documentTitleFor, resolvePageTitle, APP_NAME } from "@/house/frame/pageTitle";
 import { HOUSE_TABS_KEY, readTabs, followTo, openTab, selectTab, closeTab } from "@/house/frame/openTabs";
-import { useSaveHealth, useLastSync, usePreviewOn, useNextReminder, useAttributionPolicy, usePageTitle } from "@/house/frame/useFrameData";
+import { usePreviewOn, useAttributionPolicy, usePageTitle } from "@/house/frame/useFrameData";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 import "@/house/kit/frame/frameKit.css";
@@ -112,7 +109,6 @@ const HousePolls = React.lazy(() => import("@/house/polls/HousePolls"));
 const SetFrontSheet = lazyWhenOpen(() => import("@/components/fronting/SetFrontSheet"), (p) => p.open);
 
 const CANVAS_MIN = { full: 30, compact: 20 };
-const timeOf = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOpts() });
 const remPx = () => { try { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; } catch { return 16; } };
 
 function useViewportRem() {
@@ -160,7 +156,7 @@ function useOpenTabState(here) {
 }
 
 // ── Header: the sprite wave · logo = File · area menus · Search ──────
-function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen, searchOpen, setSearchOpen, wave, fileOpen, setFileOpen, fileMenu, waveLook }) {
+function TopBar({ items, size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen, searchOpen, setSearchOpen, wave, fileOpen, setFileOpen, fileMenu, waveLook }) {
   const areasRef = useRef(null);
   const searchRef = useRef(null);
   const fileRef = useRef(null);
@@ -187,6 +183,8 @@ function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen,
     return () => ro.disconnect();
   }, [size, collapsed, groups]);
 
+  const order = (id) => Math.max(0, items.findIndex((i) => i.id === id)) + 1;
+  const has = (id) => items.some((i) => i.id === id);
   const mac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform || "");
   return (
     <div className="hf-topbar" data-bar="head" data-wave={wave}>
@@ -200,7 +198,8 @@ function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen,
       <KitPopover open={fileOpen} anchorRef={fileRef} onClose={() => setFileOpen(false)} label="File" className="hf-search-pop hf-file-pop">
         {fileMenu}
       </KitPopover>
-      <div ref={areasRef} className="hf-areas" data-collapsed={collapsed || undefined}>
+      {/* The menus and Search, each shown or not and in the person's order. */}
+      <div ref={areasRef} className="hf-areas" style={{ order: order("areas") }} hidden={!has("areas")} data-collapsed={collapsed || undefined}>
         {collapsed ? (
           <Button rank="quiet" icon={Compass} aria-expanded={pagesOpen} onClick={onPages}>Pages</Button>
         ) : (
@@ -208,7 +207,7 @@ function TopBar({ size, groups, currentPath, onGo, onNewTab, onPages, pagesOpen,
         )}
       </div>
       <Button ref={searchRef} rank="secondary" aria-expanded={searchOpen} aria-haspopup="dialog"
-        onClick={() => setSearchOpen((o) => !o)} className="hf-search-btn" icon={size === "compact" ? Search : undefined}>
+        onClick={() => setSearchOpen((o) => !o)} className="hf-search-btn" style={{ order: order("search") }} data-off={!has("search") || undefined} icon={size === "compact" ? Search : undefined}>
         <span>{size === "compact" ? "Search" : "Search everything"}</span>
         <span className="hf-kbd" aria-hidden="true">{mac ? "⌘K" : "Ctrl K"}</span>
       </Button>
@@ -239,37 +238,6 @@ function BrowsePanel({ groups, currentId }) {
         onSelect={(n) => { if (n.path) navigate(n.path); }}
         renderRow={(n) => <RowText title={n.label} />} />
     </div>
-  );
-}
-
-// ── Status bar (board 01-Main): Saved · Synced · Next reminder · … · Look · version ──
-function FrameStatus({ size, look, edit, glyph }) {
-  const terms = useTerms();
-  const health = useSaveHealth();
-  const lastSync = useLastSync();
-  const next = useNextReminder();
-  const preview = usePreviewOn();
-  const [retrying, setRetrying] = useState(false);
-  return (
-    <StatusBar label="Status" tall={!health.ok}>
-      <StatusButton icon={glyph("pencil", Pencil)} label="Edit page: the bars, the buttons and this page" className="hk-status-edit" tour="house-edit-page"
-        pressed={edit.editing} onClick={() => edit.start()}>Edit page</StatusButton>
-      {health.ok
-        ? <StatusItem>Saved</StatusItem>
-        : (
-          <StatusButton tone="warn" label="Not saved. Try again" onClick={async () => { setRetrying(true); try { await retrySave(); } finally { setRetrying(false); } }}>
-            {retrying ? "Saving…" : "Not saved yet · Try again"}
-          </StatusButton>
-        )}
-      {lastSync ? <StatusLink to="/settings#device-sync" title="Sync between devices">Synced {timeOf(new Date(lastSync))}</StatusLink> : null}
-      {next ? <StatusLink to="/reminders" title="Your next reminder">Next reminder: {next.title} {timeOf(new Date(next.at))}</StatusLink> : null}
-      <StatusSpacer />
-      {preview ? <span data-house-example=""><StatusItem tone="label" title="Preview Mode: example data, not yours. Leave it from the More menu.">{`Example ${terms.system}`}</StatusItem></span> : null}
-      <StatusButton label="Look: change it in Display options" onClick={() => window.dispatchEvent(new CustomEvent("os-open-display-options"))}>
-        {`Look: ${look === "pixel" ? "Pixel" : "Smooth"}${size === "compact" ? " · compact" : ""}`}
-      </StatusButton>
-      {edit.look.status?.version === false ? null : <StatusItem className="hk-status-version" title="The app's version">{`v${APP_VERSION}`}</StatusItem>}
-    </StatusBar>
   );
 }
 
@@ -440,57 +408,48 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
   const waveOff = !!tokens?.paint?.tokens?.waveOff;
   const wave = waveOff ? "off" : tokens?.paint?.tokens?.waveShape === "smooth" ? "smooth" : "sprite";
   // The icon set (Display options → Look → Icons): Tiles, Pixel or Classic.
-  const iconSet = tokens?.paint?.tokens?.icons;
-  const glyph = (key, fallback) => frameGlyph(iconSet, key, fallback);
-  const PLACE_GLYPHS = { home: PixelHome, alters: PixelAlters, day: PixelTimeline, write: PixelPen, support: PixelSupport };
-  const PLACE_KEY = { home: "home", alters: "person", day: "chart", write: "write", support: "support" };
-  const places = useMemo(() => resolvePlaces(null, ALL_PAGES, terms).filter((p) => !p.sheet), [terms]);
-  const placeTool = (p) => (
-    <ToolButton key={p.id} icon={glyph(PLACE_KEY[p.id], PLACE_GLYPHS[p.id] || p.icon)} label={p.full || p.name} name={p.label}
-      to={p.path} current={placeIsCurrent(p, location.pathname)}
-      className={p.id === "support" ? "hf-rail-support" : ""} />
-  );
-  // Home sits in the corner where the tools meet the side bar (owner's
-  // drawing, 2026-12-21); the rest of the places are on the side bar.
-  const homePlace = places.find((p) => p.id === "home");
-  const railPlaces = places.filter((p) => p.id !== "home");
+  const glyph = glyphFor(edit.icons);
   const fileMenu = (
     <FileMenu groups={browseGroups} recent={[...tabs.tabs].reverse()} terms={terms} formatAlter={formatAlter} here={here}
       onNavigate={() => setFileOpen(false)} autoFocus />
   );
 
+  // What each button of the bars does here; null: nothing on this page.
+  const act = {
+    checkin: { onClick: checkIn },
+    switch: { label: `${terms.Switch}: ${signLabel}`, onClick: () => setFrontOpen(true) },
+    plan: { onClick: () => navigate("/?action=quick-thing") },
+    start: { onClick: () => navigate("/?action=start-activity") },
+    write: { onClick: () => navigate("/journals?compose=1") },
+    status: { onClick: () => setNoteOpen(true) },
+    pages: { label: leftDocked ? "Hide the pages panel" : "Show the pages panel", pressed: leftDocked, onClick: toggleLeft },
+    side: ownDocks ? null : { label: (rightDocked || sheetOpen) ? "Hide the side panel" : "Show the side panel", pressed: rightDocked || sheetOpen, onClick: toggleRight },
+    look: { onClick: displayOptions },
+    help: { onClick: () => openPageTour(location.pathname) },
+    do: { expanded: doOpen, onClick: () => setDoOpen(true) },
+    every: { expanded: fileOpen, onClick: () => setFileOpen((o) => !o) },
+  };
+  // Which buttons a bar holds, and in which order, is the person's.
+  const buttons = { act, terms, glyph, pathname: location.pathname, supportClass: "hf-rail-support" };
   const toolRow = (
     <ToolRow label="Quick tools" side={edit.toolsSide}>
-      {homePlace ? <ToolCorner>{placeTool(homePlace)}</ToolCorner> : null}
-      <ToolButton icon={glyph("heart", PixelHeart)} label="Check in" onClick={checkIn} />
-      <ToolButton icon={glyph("swap", PixelSwitch)} label={`${terms.Switch}: ${signLabel}`} name={terms.Switch} onClick={() => setFrontOpen(true)} className="hf-tool-front" />
-      <ToolButton icon={glyph("calendar", PixelCalendar)} label="Plan or to-do" name="Plan" onClick={() => navigate("/?action=quick-thing")} />
-      <ToolButton icon={glyph("play", PixelPerson)} label="Start an activity" name="Start" onClick={() => navigate("/?action=start-activity")} />
-      <ToolButton icon={glyph("pencil", PixelPen)} label="Write" onClick={() => navigate("/journals?compose=1")} />
-      <ToolButton icon={glyph("list", PixelBubble)} label="Status or note" name="Status" onClick={() => setNoteOpen(true)} />
-      <ToolSep />
-      <ToolButton icon={glyph("panel", PanelLeft)} name="Pages" label={leftDocked ? "Hide the pages panel" : "Show the pages panel"} pressed={leftDocked} onClick={toggleLeft} />
-      {ownDocks ? null : (
-        <ToolButton icon={glyph("side", PanelRight)} name="Side" label={(rightDocked || sheetOpen) ? "Hide the side panel" : "Show the side panel"} pressed={rightDocked || sheetOpen} onClick={toggleRight} />
-      )}
-      <ToolButton icon={glyph("gear", PixelGear)} label="Display options" name="Look" onClick={displayOptions} />
-      <ToolButton icon={glyph("around", PlayCircle)} label="Show me around this page" name="Help" onClick={() => openPageTour(location.pathname)} />
-      <ToolPush />
-      <ToolButton icon={glyph("plus", PixelPlus)} label="Do: quick tools" name="Do" expanded={doOpen} haspopup="dialog" onClick={() => setDoOpen(true)} />
+      <BarButtons corner items={shownItems(edit.look.tools, "tools", "studio")} {...buttons} />
     </ToolRow>
   );
 
   return (
+    <HouseElementsContext.Provider value={edit.elements}>
     <HouseSheets tokens={tokens} size={size}>
     <div ref={frameRef} onClickCapture={edit.capture} className="hf" data-house-frame="" data-editing={edit.editing || undefined} data-size={size} data-home-room={homeRoom || undefined} style={oldRoomFontStyle(tokens?.fonts)}>
       <HousePixelStyle tokens={tokens} />
+      <ElementStyles look={edit.look} panels={edit.panels} colours={edit.colours} />
       <HouseScope {...scope()} className="hf-skips">
         <a href="#main-content" className="hf-skip">Skip to the page</a>
       </HouseScope>
       <div aria-live="polite" role="status" className="hf-sr">{page.title}</div>
 
       <HouseScope {...scope()} as="header" className="hf-top">
-        <TopBar waveLook={tokens?.highContrast ? null : edit.look.head} size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
+        <TopBar items={shownItems(edit.look.head, "head", "studio")} waveLook={tokens?.highContrast ? null : edit.look.head} size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
           onPages={toggleLeft} pagesOpen={leftDocked} searchOpen={searchOpen} setSearchOpen={setSearchOpen}
           wave={wave} fileOpen={fileOpen} setFileOpen={setFileOpen} fileMenu={fileMenu} />
         {/* The tool row (the Resprite format): the quick tools, then this
@@ -512,11 +471,7 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
             tap away, building code §14), and Every page at the foot. */}
         <HouseScope {...scope({ "data-side": edit.railSide })} className="hf-rail">
           <Rail label="Places">
-            {railPlaces.map(placeTool)}
-            <ToolPush />
-            <ToolSep />
-            <ToolButton icon={glyph("menu", LayoutGrid)} label="Every page" name="Pages" expanded={fileOpen} haspopup="dialog"
-              onClick={() => setFileOpen((o) => !o)} />
+            <BarButtons items={shownItems(edit.look.rail, "rail", "studio")} {...buttons} />
           </Rail>
         </HouseScope>
 
@@ -657,6 +612,7 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
         house's sheet look too, so a check-in they open is drawn as board 16. */}
     {tail}
     </HouseSheets>
+    </HouseElementsContext.Provider>
   );
 }
 

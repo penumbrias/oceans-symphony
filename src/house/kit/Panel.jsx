@@ -7,6 +7,9 @@
 //   <PageTabs label="Sections of River" value={tab} onChange={setTab}
 //     tabs={[{ id: "about", label: "About" }, { id: "notes", label: "Notes", dot: true }]} />
 //
+// `el`: the panel's id for the edit menu, when its class or its plain title
+// can't give one (a title in the person's own words changes with them).
+//
 // Panel: a title bar (h-control) with the title, an optional tools slot and
 // a collapse button that says what it folds ("Fold Layers"). The body is a
 // region named by the title. `dock` ("left" | "right" | "bottom") marks
@@ -22,21 +25,29 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "reac
 import { ChevronDown, ChevronRight } from "lucide-react";
 import HouseIcon from "@/house/tokens/HouseIcon";
 import { IconButton } from "@/house/kit/Button";
+import { isSupportPanel, panelIdOf, usePanelElement } from "@/house/edit/elements";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 
-export function Panel({ title, tools, collapsible = false, defaultOpen = true, open: openProp, onOpenChange, dock, as: Tag = "section", className = "", bodyClassName = "", children, headingLevel = 2 }) {
+export function Panel({ el, title, tools, collapsible = false, defaultOpen = true, open: openProp, onOpenChange, dock, as: Tag = "section", className = "", bodyClassName = "", children, headingLevel = 2 }) {
   const id = useId();
-  const [openState, setOpenState] = useState(defaultOpen);
+  // What the edit menu says about this panel (src/house/edit/elements.js).
+  const elId = panelIdOf(el, className, title);
+  const element = usePanelElement(elId, typeof title === "string" ? title : null, collapsible);
+  const { own } = element;
+  const [openState, setOpenState] = useState(defaultOpen && !(collapsible && own.folded));
   const open = openProp ?? openState;
   const setOpen = (v) => { if (openProp === undefined) setOpenState(v); onOpenChange?.(v); };
   const H = `h${Math.min(6, Math.max(2, headingLevel))}`;
-  const name = typeof title === "string" ? title : "this panel";
+  const shownTitle = own.title || title;
+  const name = typeof shownTitle === "string" ? shownTitle : "this panel";
+  // Support's panels keep their buttons whatever "every panel" says.
+  const showTools = tools && (!element.hideTools || isSupportPanel(elId));
   return (
-    <Tag className={`hk-panel ${className}`} aria-labelledby={`${id}-t`} data-dock={dock || undefined} data-open={open}>
-      <div className="hk-panel-head">
-        <H id={`${id}-t`} className="hk-panel-title house-label">{title}</H>
-        {tools ? <div className="hk-panel-tools">{tools}</div> : null}
+    <Tag className={`hk-panel ${className}`} aria-labelledby={`${id}-t`} data-dock={dock || undefined} data-open={open} data-el={elId || undefined}>
+      <div className={`hk-panel-head${element.hideTitle && !showTools && !collapsible ? " hk-sr" : ""}`}>
+        <H id={`${id}-t`} className="hk-panel-title house-label">{element.hideTitle ? <span className="hk-sr">{shownTitle}</span> : shownTitle}</H>
+        {showTools ? <div className="hk-panel-tools">{tools}</div> : null}
         {collapsible ? (
           <IconButton icon={open ? ChevronDown : ChevronRight} label={`${open ? "Fold" : "Open"} ${name}`}
             aria-expanded={open} aria-controls={`${id}-b`} onClick={() => setOpen(!open)} />

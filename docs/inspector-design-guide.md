@@ -11,6 +11,26 @@ is superseded by this file.
 The parts live in `src/components/shared/SettingRows.jsx`. Reuse them;
 never hand-roll a row, a slider, a tab strip or a segmented control.
 
+## The new house: two tabs, the same for every element (v0.407.0)
+
+The owner's rule (2026-12-25): every element's edit menu has the same format.
+**Content** is WHAT it shows and is the element's own. **Appearance** is HOW
+it is shown and is exactly the same menu everywhere, in the styling of their
+Aseprite drawing (folder tabs, one folding list, round arrows).
+
+- One Appearance menu: `src/house/edit/AppearanceMenu.jsx`. Never add a
+  section or a row for one element. Add the key to `LOOK_PARTS`
+  (`src/lib/elementLook.js`) and let each adapter answer for it.
+- An element answers through an adapter (`elementAdapters.js` for bars,
+  buttons and panels, `widgetAdapter.js` for widgets): `get`, `set`, `can`,
+  `range`, `colour`. `can(key)` returns true or the REASON it does nothing;
+  the row stays, in grey italics. Never hide it.
+- Content lives in `ContentMenu.jsx`; a new kit `Panel` gets its Content by
+  passing `el` and listing its choices in `PANEL_FIELDS` (`panelLook.js`).
+- Support can't be hidden, covered or restyled away: its button is locked on
+  the side bar and its panels and the bars take no CSS.
+- The old house keeps the five tabs below; both edit the same stored keys.
+
 ## Why it looks like this
 
 The design came out of a research pass (2026-10-27, proposal

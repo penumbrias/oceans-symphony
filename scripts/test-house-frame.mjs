@@ -334,7 +334,9 @@ await test("Resprite desktop frame: wave header, File menu, tool row, rail of pl
   assert.match(frame, /<FileMenu /, "the File menu's contents");
   assert.match(frame, /<ToolRow label="Quick tools" side=/, "the tool row under the header");
   assert.match(frame, /<Rail label="Places">/, "the places down the left");
-  assert.match(frame, /p\.id === "support" \? "hf-rail-support"/, "Support is on the rail, lifted over old dialogs");
+  assert.match(frame, /supportClass: "hf-rail-support"/, "Support is on the rail, lifted over old dialogs");
+  assert.match(read("src/house/frame/frameButtons.jsx"), /it\.id === "page:support" \? supportClass/, "and that lift goes to Support's own button");
+  assert.match(read("src/lib/frameItems.js"), /rail: \{ "page:support": /, "which can't be hidden or taken off the rail");
   assert.match(read("src/house/phone/HousePhoneFrame.jsx"), /<FileMenu /, "the phone shares the same File menu");
   assert.match(read("src/house/kit/frame/resprite.css"), /\.hk-file \{/, "the File button's style lives in the kit");
 });

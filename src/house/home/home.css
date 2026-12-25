@@ -21,10 +21,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 /* Today: the guide stands tall in the third column, as on board 01. */
-[data-house] .hh-panels[data-page="today"] > .hh-guide { grid-column: 3; grid-row: 1 / span 2; }
+[data-house] .hh-panels[data-page="today"][data-usual] > .hh-guide { grid-column: 3; grid-row: 1 / span 2; }
 [data-house] .hh-panels[data-page="plans"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-house][data-house-size="compact"] .hh-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
-[data-house][data-house-size="compact"] .hh-panels[data-page="today"] > .hh-guide { grid-column: auto; grid-row: auto; }
+[data-house][data-house-size="compact"] .hh-panels[data-page="today"][data-usual] > .hh-guide { grid-column: auto; grid-row: auto; }
 
 [data-house] .hh-pagetabs {
   flex: 0 0 auto; display: flex; align-items: center; gap: var(--house-space-2);

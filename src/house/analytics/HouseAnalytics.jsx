@@ -311,7 +311,7 @@ function Board({ size, data, kind, anchor, weekStartsOn, from, to, customRange, 
 
   return (
     <div className="han-floor" data-tour="analytics-board" data-house-size={size}>
-      <Panel className="han-pn" title={`${terms.Fronting} time`} tools={<span className="han-note">hours</span>}>
+      <Panel el="han-front-time" className="han-pn" title={`${terms.Fronting} time`} tools={<span className="han-note">hours</span>}>
         {shownFront.length === 0 ? <p className="han-empty">{emptyWords("fronting", terms)}</p> : (
           <ul className="han-front" aria-label={`${terms.Fronting} time in hours`}>
             {shownFront.map(({ alter, ms }) => (
@@ -327,7 +327,7 @@ function Board({ size, data, kind, anchor, weekStartsOn, from, to, customRange, 
         )}
       </Panel>
 
-      <Panel className="han-pn" title={feel.grid.mode === "months" ? "Feelings by month" : "Feelings by day"}
+      <Panel el="han-feelings" className="han-pn" title={feel.grid.mode === "months" ? "Feelings by month" : "Feelings by day"}
         tools={<span className="han-note">{whoseName ? `${whoseName}'s most felt` : "most felt"}</span>}>
         {feel.legend.length === 0 ? <p className="han-empty">{emptyWords("feelings", terms)}</p> : (
           <>
@@ -349,7 +349,7 @@ function Board({ size, data, kind, anchor, weekStartsOn, from, to, customRange, 
         )}
       </Panel>
 
-      <Panel className="han-pn" title={`Who ${terms.fronts || "fronts"} together`} tools={<span className="han-note">shared hours</span>}>
+      <Panel el="han-together" className="han-pn" title={`Who ${terms.fronts || "fronts"} together`} tools={<span className="han-note">shared hours</span>}>
         {!grid.any ? <p className="han-empty">{emptyWords("together", terms)}</p> : (
           <div className="han-matrix" role="table" aria-label={`Hours of shared ${terms.fronting}`}
             style={{ gridTemplateColumns: `minmax(3.5rem, auto) repeat(${grid.ids.length}, minmax(0, 1fr))` }}>
@@ -377,7 +377,7 @@ function Board({ size, data, kind, anchor, weekStartsOn, from, to, customRange, 
         )}
       </Panel>
 
-      <Panel className="han-pn han-span2" title={`Symptoms over ${span}`} tools={<span className="han-note">{whoseName ? `${whoseName}, average 1 to 5` : "average 1 to 5"}</span>}>
+      <Panel el="han-symptoms" className="han-pn han-span2" title={`Symptoms over ${span}`} tools={<span className="han-note">{whoseName ? `${whoseName}, average 1 to 5` : "average 1 to 5"}</span>}>
         {symptomBars.some((b) => b.value != null)
           ? <Bars points={symptomBars} max={5} colour={col.danger} label="Average symptom rating" unit="of 5" axis />
           : <p className="han-empty">{emptyWords("symptoms", terms)}</p>}
@@ -389,7 +389,7 @@ function Board({ size, data, kind, anchor, weekStartsOn, from, to, customRange, 
           : <p className="han-empty">{emptyWords("sleep", terms)}</p>}
       </Panel>
 
-      <Panel className="han-pn han-span3" title={noun ? `Noticed this ${noun}` : "Noticed in these dates"} tools={<span className="han-note">from your own records</span>}>
+      <Panel el="han-noticed" className="han-pn han-span3" title={noun ? `Noticed this ${noun}` : "Noticed in these dates"} tools={<span className="han-note">from your own records</span>}>
         <div className="han-noticed">
           {noticed.map((n) => (
             <div key={n.id}>

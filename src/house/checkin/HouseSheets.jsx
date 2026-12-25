@@ -40,6 +40,7 @@ export default function HouseSheets({ tokens, size, children }) {
       attrs: { ...h.attrs, "data-house-size": size, "data-house-sheet": "" },
       style: h.style,
       size,
+      tokens,
       phone,
       tick: HOUSE_TICK,
       place: (kind, keyboard) => sheetPlacement(kind, { phone, keyboard }),

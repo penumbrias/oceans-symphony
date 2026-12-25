@@ -148,3 +148,5 @@ body:has([data-house-frame]) .os-float-right { bottom: calc(var(--house-h-contro
    under the bars with their foot out of reach. While one is open, the page
    comes up over the bars, as those popups expect. */
 [data-house-frame] .hf-canvas:has(:is(.fixed.inset-0, .fixed[role="dialog"], .fixed[role="menu"], .fixed[role="listbox"]):not(.pointer-events-none)) { z-index: 60; }
+[data-house] .hf-search-btn[data-off] { display: none; }
+[data-house] .hf-areas[hidden] { display: none; }

@@ -64,7 +64,7 @@ export function MonthPanel({ anchor, weekStart, weekKeys, onPick, collapsible = 
   const title = format(month, "MMMM yyyy");
   return (
     <div data-tour="planner-month-panel">
-      <Panel title={title} className="hpl-panel" collapsible={collapsible} defaultOpen={defaultOpen}
+      <Panel el="hpl-month" title={title} className="hpl-panel" collapsible={collapsible} defaultOpen={defaultOpen}
         tools={(
           <>
             <IconButton icon={ChevronLeft} label="Show the month before" onClick={() => step(-1)} />
@@ -364,7 +364,7 @@ export function InsightsView({ terms, rangeLabel, totals, weekFrom, activities }
   const fmt = (m) => hoursWords(m);
   return (
     <div className="hpl-scroll hpl-insights">
-      <Panel title={`The week: ${rangeLabel}`} className="hpl-panel">
+      <Panel el="hpl-week" title={`The week: ${rangeLabel}`} className="hpl-panel">
         <div className="hpl-pad hpl-cols2">
           <div>
             <h3 className="hpl-list-h house-label">By activity</h3>

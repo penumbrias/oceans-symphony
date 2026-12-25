@@ -48,3 +48,15 @@ export function restoreLook(undo, waveColour, opts = {}) {
 export function writeFrameLook(look, opts = {}) {
   return writeSettings({ ui_pixel: { frame: look && Object.keys(look).length ? look : undefined } }, opts);
 }
+
+// Edit page's Done: the bars, the page panels, Home's lists and the icon
+// set, only the ones that changed. An empty one clears its key.
+export function writeElements(changed, opts = {}) {
+  const ui = {};
+  for (const k of ["frame", "panels", "home", "icons"]) {
+    if (!(k in changed)) continue;
+    const v = changed[k];
+    ui[k] = isObj(v) ? (Object.keys(v).length ? v : undefined) : v || undefined;
+  }
+  return writeSettings({ ui_pixel: ui }, opts);
+}

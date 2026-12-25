@@ -282,7 +282,7 @@ export default function HouseAlterProfile({ size = "full", tokens }) {
     </Panel>
   );
   const frontWeek = (
-    <Panel key="week" className="hal-pf-panel" title={`${t.Fronting}, this week`} tools={<span className="hal-muted">{hoursWords(weekTotal)}</span>}>
+    <Panel el="hal-week" key="week" className="hal-pf-panel" title={`${t.Fronting}, this week`} tools={<span className="hal-muted">{hoursWords(weekTotal)}</span>}>
       <WeekLanes week={week} colour={colourOf(alter)} label={`${t.Fronting}, this week`} />
     </Panel>
   );

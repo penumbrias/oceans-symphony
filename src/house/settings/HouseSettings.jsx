@@ -314,7 +314,7 @@ function PhoneList({ ctx }) {
       <div data-tour="settings-content" className="hst-pgroups">
         {ctx.shown.map((g) => (
           <div key={g.id} id={`hst-group-${g.id}`} data-tour={g.tour} className="hst-pgroup">
-            <Panel title={g.label} bodyClassName="hst-pgroup-body">
+            <Panel el="hst-list" title={g.label} bodyClassName="hst-pgroup-body">
               {g.pages.map((p) => (
                 <div key={p.id} data-tour={p.tour} className="hst-rowwrap">
                   <Row title={p.label} subtitle={p.hint} className="hst-row hst-row--phone" onClick={() => ctx.openRow(p)}
@@ -325,7 +325,7 @@ function PhoneList({ ctx }) {
           </div>
         ))}
       </div>
-      {!ctx.query ? <Panel title="Your data and this app" tools={<span className="hst-aside">{ctx.version}</span>}><Overview ctx={ctx} /></Panel> : null}
+      {!ctx.query ? <Panel el="hst-data" title="Your data and this app" tools={<span className="hst-aside">{ctx.version}</span>}><Overview ctx={ctx} /></Panel> : null}
     </div>
   );
 }

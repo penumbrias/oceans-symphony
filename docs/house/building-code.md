@@ -147,7 +147,7 @@ One bar for every mode: layout editing, map Move/Place, and selection.
 
 **The frame's own edit (owner's drawing, 2026-12-21, v0.402.0).** Edit page (bottom left) edits the frame itself. The borders between the top bar, the tools, the side bar, the page and the bottom bar are handles: drag to resize, and an arrow button moves the side bar (left/right) and the tools (top/bottom). Tapping a bar opens its section in the menu.
 
-- The menu is one folding list (`FoldList` / `FoldSection` in the kit) with joining lines, not tabs. Display options and the timeline's options use it too. New option menus in the house do as well.
+- The menu has two folder tabs, **Content** (what the element shows) and **Appearance** (how, one menu that is the same for every element), each one folding list (`FoldList` / `FoldSection` in the kit) with joining lines. See "two tabs" in `docs/inspector-design-guide.md` (v0.407.0). Display options and the timeline's options use it too. New option menus in the house do as well.
 - State is `useFrameEdit.js`, handles and menu `FrameEditor.jsx` (loaded on first use), rules `src/lib/frameLook.js` (pure).
 - Looks are saved in `ui_pixel.frame`; sizes and sides are per device, in the docks' own field (`frame.phone` / `frame.studio`). Unset is always the house's own.
 - Support stays a live link while editing and no bar with tools gets smaller than one whole tool (44 px on a phone and under a finger; with a mouse, the button and its space). The bottom bar holds no tool, so it is slimmer: 2 rem, down to 1.5 (owner, 2026-12-23). Edit page's tap area reaches past the bar, and a failed save gives the bar its 44 px back. It shows the version unless `status.version` is false.
