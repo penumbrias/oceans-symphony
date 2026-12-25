@@ -15,6 +15,7 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, MoveHorizontal, MoveVertical, Redo2, Undo2 } from "lucide-react";
 import { useEdgeSafeSliders } from "@/lib/gestureExclusion";
 import { houseHomePage } from "@/lib/houseSwitch";
@@ -26,6 +27,8 @@ import AppearanceMenu from "@/house/edit/AppearanceMenu";
 import ContentMenu from "@/house/edit/ContentMenu";
 import useLookPresets from "@/house/edit/useLookPresets";
 import { barAdapter, buttonsAdapter, panelAdapter, severalAdapter } from "@/house/edit/elementAdapters";
+import { showToast } from "@/house/kit/Toast";
+import { writeUiLook } from "@/lib/houseLookWrites";
 import { EVERY_PANEL } from "@/lib/panelLook";
 import { BAR_SIDES, BAR_SIZES, barSide, barSize, clampBarSize, FRAME_BARS } from "@/lib/frameLook";
 import "@/house/edit/editMenu.css";
@@ -133,6 +136,7 @@ function Handle({ bar, edit, rects }) {
 const TABS = [{ id: "content", label: "Content", tour: "house-edit-content" }, { id: "appearance", label: "Appearance", tour: "house-edit-appearance" }];
 export default function FrameEditor({ edit, rootRef, wave = "off", page = null }) {
   const phone = edit.kind === "phone";
+  const qc = useQueryClient();
   const location = useLocation();
   const rects = useBarRects(rootRef, JSON.stringify([edit.layout, edit.look]));
   const [listOpen, setListOpen] = useState(true);
@@ -188,7 +192,16 @@ export default function FrameEditor({ edit, rootRef, wave = "off", page = null }
   const everyPanel = `p:${EVERY_PANEL}`;
   const known = target === "several" || target === everyPanel || choices.some((c) => c.id === target);
   const options = [...choices, ...(known ? [] : [{ id: target, label: "A panel on another page" }]), { id: everyPanel, label: "Every panel" }, { id: "several", label: "Several at once" }];
-  const adapterFor = (id) => (id === "buttons" ? buttonsAdapter(edit) : id.startsWith("p:") ? panelAdapter(edit, id.slice(2)) : barAdapter(edit, id, { wave }));
+  // The look is the whole app's, so it is saved at once; the row says where to
+  // switch back.
+  const toPixelLook = async () => {
+    try {
+      if (!(await writeUiLook("pixel", { queryClient: qc }))) throw new Error("The settings couldn't be reached");
+    } catch (e) {
+      showToast({ tone: "failed", message: "The look didn't change.", detail: e?.message || "Please try again." });
+    }
+  };
+  const adapterFor = (id) => (id === "buttons" ? buttonsAdapter(edit, { usePixelLook: toPixelLook }) : id.startsWith("p:") ? panelAdapter(edit, id.slice(2)) : barAdapter(edit, id, { wave, openButtons: () => setTarget("buttons") }));
   const a = target === "several" ? severalAdapter(several.map(adapterFor)) : adapterFor(target);
   const resetOne = () => edit.change((now) => {
     if (target.startsWith("p:")) { const next = { ...now.panels }; delete next[target.slice(2)]; return { panels: next }; }

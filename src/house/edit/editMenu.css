@@ -5,6 +5,10 @@
 [data-house] .em-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--house-space-1) var(--house-space-2); min-height: var(--house-target); }
 [data-house] .em-units { min-height: 0; justify-content: flex-end; }
 [data-house] .em-off { margin: 0; min-height: 1.75rem; display: flex; align-items: center; font-style: italic; color: var(--house-muted); opacity: 0.75; }
+[data-house] .em-offrow > summary { cursor: pointer; list-style: none; }
+[data-house] .em-offrow > summary::-webkit-details-marker { display: none; }
+[data-house] .em-why { margin: 0; color: var(--house-muted); font-size: var(--house-text-sm); }
+[data-house] .em-fix { display: grid; gap: var(--house-space-1); justify-items: start; }
 [data-house] .em-sub { margin: 0; font-family: var(--house-font-label); color: var(--house-muted); }
 [data-house] .em-in { display: flex; flex-direction: column; gap: var(--house-space-1); padding-left: var(--house-space-3); border-left: 2px solid var(--house-title); }
 [data-house] :is(.em-styles, .em-chips, .em-pics) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--house-space-2); }

@@ -36,6 +36,12 @@ test("Support, the way back and the more menu can't be hidden", () => {
   }
   assert.ok(shownItems({ items: { phone: [{ id: "more", off: true }] } }, "head", "phone").some((i) => i.id === "more"));
 });
+test("a greyed Drawing row offers the step that makes it work", async () => {
+  const src = read("src/house/edit/elementAdapters.js");
+  assert.match(src, /label: "Open Buttons"/);
+  assert.match(src, /!pixel && usePixelLook && k === "pixels"/);
+  assert.match(read("src/house/edit/AppearanceMenu.jsx"), /<details className="em-offrow">/, "every other greyed row says why on tap");
+});
 test("the open pages' tabs can be shown or hidden on both kinds of screen", () => {
   for (const kind of ["phone", "studio"]) {
     assert.ok(shownItems({}, "head", kind).some((i) => i.id === "tabs"));

@@ -42,7 +42,7 @@ function finish(a, no, colours = {}) {
 const hex = (v) => (typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : undefined);
 
 // ── A bar ────────────────────────────────────────────────────────────
-export function barAdapter(edit, bar, { wave = "off" } = {}) {
+export function barAdapter(edit, bar, { wave = "off", openButtons } = {}) {
   const { kind, layout, look, tokens } = edit;
   const p = look[bar], vars = tokens?.vars || {};
   const lim = BAR_SIZES[kind][bar], sides = BAR_SIDES[bar];
@@ -91,6 +91,7 @@ export function barAdapter(edit, bar, { wave = "off" } = {}) {
       if (!own) return usualRange(k);
       return [own[0], own[1], k === "outlineW" ? line : k === "shadowDepth" ? (p?.more?.shadow ? 3 : 0) : own[2], 1, k === "fontScale" ? "%" : "px"];
     },
+    fix: (k) => (openButtons && k === "pixels" ? { label: "Open Buttons", run: openButtons } : null),
     house: { shadow: "hard", waveKind: edit.waveUsual },
     thickLabel: bar === "rail" ? "Width" : "Height",
     sides: sides?.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) })),
@@ -103,7 +104,7 @@ export function barAdapter(edit, bar, { wave = "off" } = {}) {
 }
 
 // ── The buttons on every bar ─────────────────────────────────────────
-export function buttonsAdapter(edit) {
+export function buttonsAdapter(edit, { usePixelLook } = {}) {
   const p = edit.look.buttons, pixel = edit.tokens?.look === "pixel";
   const no = {
     ...refuse("Buttons hold drawings. Their names take each bar's own text", [...HEAD_KEYS, ...BODY_KEYS]),
@@ -118,13 +119,14 @@ export function buttonsAdapter(edit) {
     ...refuse("Each bar's Content tab sets where its buttons go", ARRANGE),
     ...refuse("Only the top bar has the wave and the logo", ART),
     ...refuse("Not for the buttons: Support is one of them", ["css"]),
-    ...(pixel ? {} : refuse("Only the pixel look has drawn pixels", ["pixels", "step"])),
+    ...(pixel ? {} : refuse("Your app is on the Smooth look, which has no drawn pixels. Display options → Look switches back any time", ["pixels", "step"])),
   };
   const on = buttonPresetOf(edit.look);
   return finish({
     id: "buttons", get: (k) => frameGet(p, "buttons", k),
     set: (patch, key) => edit.change((now) => ({ look: withFrameNames(now.look, "buttons", patch) }), key && `buttons:${key}`),
     range: (k) => { const own = BUTTON_NUMBERS[BUTTON_NAMES[k]]; return own ? [own[0], own[1], own[2], 1, k === "size" ? "px" : ""] : usualRange(k); },
+    fix: (k) => (!pixel && usePixelLook && k === "pixels" ? { label: "Switch to the Pixel look", run: usePixelLook } : null),
     house: { shadow: "hard" },
     shapes: BUTTON_PRESETS.map((s) => ({ id: s.id, label: s.label, on: on === s.id, apply: () => edit.change((now) => ({ look: applyButtonPreset(now.look, s.id) })) })),
     ownsMore: !!p,

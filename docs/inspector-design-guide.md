@@ -24,7 +24,8 @@ Aseprite drawing (folder tabs, one folding list, round arrows).
 - An element answers through an adapter (`elementAdapters.js` for bars,
   buttons and panels, `widgetAdapter.js` for widgets): `get`, `set`, `can`,
   `range`, `colour`. `can(key)` returns true or the REASON it does nothing;
-  the row stays, in grey italics. Never hide it.
+  the row stays, in grey italics. Never hide it. Tapping it says why, and when
+  one step would make it work there, the row shows that step as a button.
 - Content lives in `ContentMenu.jsx`; a new kit `Panel` gets its Content by
   passing `el` and listing its choices in `PANEL_FIELDS` (`panelLook.js`).
 - Support can't be hidden, covered or restyled away: its button is locked on

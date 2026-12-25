@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "December 25, 2026",
     changes: [
+      { type: "improve", text: "New house: a greyed-out row in Edit page now says why when you tap it. Drawing, for Full pixel buttons, has a button that turns it on." },
       { type: "feature", text: "New house: adding someone new has its own sheet, for one person or several at once, and what you typed is kept if you close it." },
       { type: "improve", text: "New house: every page of a profile (notes, fronting, links, board, messages, options and Info) is redrawn to match the rest." },
       { type: "feature", text: "New house: Home shows how long each person has been in front, adds someone in one tap, and lists earlier statuses you can fix." },

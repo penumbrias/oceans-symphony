@@ -9,6 +9,7 @@
 //   a.set(patch, key) change it (empty clears); `key` joins a slider sweep
 //                    into one undo step
 //   a.can(key)       true, or the reason this does nothing here
+//   a.fix(key)       { label, run } when one step would make it work here
 //   a.range(key)     [min, max, what it is when unset, step, unit]
 //   a.colour(key)    the colour it shows while unset, if known
 //
@@ -37,14 +38,25 @@ const UNITS = [["px", "px"], ["%", "%"], ["rem", "text"], ["vw", "screen"]].map(
 const UNIT_MAX = { px: 1200, "%": 100, rem: 80, vw: 100, vh: 100 };
 
 // ── Rows ─────────────────────────────────────────────────────────────
-export function OffRow({ label, why }) {
-  return <p className="em-off" title={why}>{label}<span className="hk-sr">{`: ${why}`}</span></p>;
+// Tapping a greyed row says why. Where one step would make it work here
+// (`fix`, from a.fix(key)), the reason and that step show straight away.
+export function OffRow({ label, why, fix }) {
+  if (fix) {
+    return (
+      <div className="em-fix">
+        <p className="em-off">{label}</p>
+        <p className="em-why">{why}</p>
+        <Button onClick={fix.run}>{fix.label}</Button>
+      </div>
+    );
+  }
+  return <details className="em-offrow"><summary className="em-off">{label}</summary><p className="em-why">{why}</p></details>;
 }
 /** `keys`: draw the row if any of them does something here, else its greyed name. */
 function Live({ a, keys, label, children }) {
   const cans = keys.map((k) => a.can(k));
   if (cans.some((c) => c === true)) return children;
-  return <OffRow label={label} why={cans.find((c) => typeof c === "string") || "Does nothing here"} />;
+  return <OffRow label={label} why={cans.find((c) => typeof c === "string") || "Does nothing here"} fix={keys.map((k) => a.fix?.(k)).find(Boolean)} />;
 }
 export function Num({ a, k, label, unit }) {
   const [min, max, house, step = 1, u = "px"] = a.range(k);
