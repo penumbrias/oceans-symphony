@@ -13,7 +13,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ZapOff, Cloud, AlarmClock, X, BookOpen } from "lucide-react";
-import { mirrorSleepActivity } from "@/lib/sleepEntry";
+import { logPastSleep } from "@/lib/sleepEntry";
 
 function TogglePill({ icon: Icon, label, value, onChange, activeClass }) {
   return (
@@ -194,10 +194,11 @@ export default function SleepLogModal({ isOpen, onClose, onSave, selectedDate })
         }
       }
 
-      const newSleep = await base44.entities.Sleep.create({
+      // logPastSleep also mirrors the night into the planner (sleepEntry.js).
+      const newSleep = await logPastSleep({
         date: dateStr,
         bedtime: bedtimeISO,
-        wake_time: wakeTimeISO,
+        wakeTime: wakeTimeISO,
         quality: quality || null,
         notes: cleanNotes || null,
         author_alter_ids: prepared.authorIds,
@@ -208,9 +209,6 @@ export default function SleepLogModal({ isOpen, onClose, onSave, selectedDate })
         had_nightmare: hadNightmare,
         journal_entry_id: journalEntryId,
       });
-
-      // The planner mirror (one logged "Sleep" activity, linked both ways).
-      await mirrorSleepActivity(newSleep, { bedtime: bedtimeISO, wakeTime: wakeTimeISO, notes: cleanNotes });
       await recordAuthoredText({ ...prepared, alters, sourceType: "sleep", sourceId: newSleep.id, sourceLabel: "Sleep note", navigatePath: "/sleep" });
 
       toast.success("Sleep logged!");

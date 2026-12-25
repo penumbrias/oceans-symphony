@@ -8,6 +8,7 @@
 //          then the day's timeline dock (layer lanes), Info and Layers.
 //   Me     Who's {fronting} · Status · Guide.
 //   Plans  From Planner · Routines.
+//   New day  the welcome for the first open of a day (src/house/newday/).
 //
 // Real data, real actions, through the records' own write paths only:
 // setting front opens SetFrontSheet (setFront.js); a status saves through
@@ -39,6 +40,7 @@ import { useGoalXp } from "@/lib/useGoalXp";
 import { sumXp } from "@/lib/goalXp";
 import { houseHomePage } from "@/lib/houseSwitch";
 import { homeList, panelField } from "@/lib/panelLook";
+import { useOpenOnNewDay } from "@/house/newday/useNewDay";
 import { useHouseElements, usePanelOwn } from "@/house/edit/elements";
 import MentionTextarea from "@/components/shared/MentionTextarea";
 import { HouseScope } from "@/house/tokens/HouseRoot";
@@ -46,7 +48,7 @@ import { Button } from "@/house/kit/Button";
 import { Panel, PageTabs } from "@/house/kit/Panel";
 import { Row, AlterAvatar } from "@/house/kit/Content";
 import { Checkbox } from "@/house/kit/Choices";
-import { EmptyBlock } from "@/house/kit/States";
+import { EmptyBlock, LoadingBlock } from "@/house/kit/States";
 import TimeLanes from "@/house/kit/TimeLanes";
 import { hhmmOf } from "@/house/day/dayView";
 import {
@@ -59,6 +61,8 @@ import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 import "@/house/day/day.css";
 import "@/house/home/home.css";
+
+const HouseNewDay = React.lazy(() => import("@/house/newday/HouseNewDay"));
 
 const timeOf = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOpts() }) : "");
 const plain = (s) => redactWhispers(String(s || "")).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -370,6 +374,7 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
   const data = useHomeData();
   const phone = size === "phone";
   const stored = useHouseElements()?.home;
+  useOpenOnNewDay(data.src);
   // The studio's timeline dock is the shared timeline (src/house/day/).
   const tl = useDayTimeline("home");
   const editors = useDayEditors();
@@ -388,7 +393,7 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
   const templates = data.src.dailyTaskTemplates || [];
   const progress = data.src.dailyProgress || [];
 
-  const tabs = [{ id: "today", label: "Today" }, { id: "me", label: "Me" }, { id: "plans", label: "Plans" }, { id: "board", label: "Boards" }];
+  const tabs = [{ id: "today", label: "Today" }, { id: "me", label: "Me" }, { id: "plans", label: "Plans" }, { id: "newday", label: "New day", tour: "home-new-day" }, { id: "board", label: "Boards" }];
   const setPage = (id) => {
     const q = new URLSearchParams(location.search);
     if (id === "today") q.delete("page"); else q.set("page", id);
@@ -409,6 +414,18 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
   const usual = !stored?.[kind]?.[page];
   const list = homeList(stored, kind, page).filter((i) => !i.off).map((i) => i.id);
   const empty = list.length || page === "board" ? null : <p className="hh-empty">Every panel on this page is hidden. Edit page, then Every panel, brings them back.</p>;
+
+  if (page === "newday") {
+    return (
+      <HouseScope tokens={tokens} className="hh hh--newday" data-house-size={size}>
+        <React.Suspense fallback={<LoadingBlock label="Loading the new day" rows={4} />}>
+          <HouseNewDay
+            planner={<PlannerPanel items={data.planItems} categories={categories} title="Planned for today" onSelect={(p) => (p.ref?.type === "activity" ? requestPlanResolve(p.ref.id) : navigate("/planner"))} />}
+            src={data.src} now={data.now} phone={phone} editors={editors} onSetFront={onSetFront} />
+        </React.Suspense>
+      </HouseScope>
+    );
+  }
 
   if (phone) {
     return (

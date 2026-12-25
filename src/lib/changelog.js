@@ -24,6 +24,8 @@ export const CHANGELOG = [
       { type: "feature", text: "New house: choose which buttons sit on the tools and the side bar, in what order, with your own names and drawings, and add any page as a button." },
       { type: "feature", text: "New house: Edit page also changes the panels on a page: their name, look and contents, and which panels Home shows." },
       { type: "feature", text: "New house: save a look as a preset, choose which parts of it to use, and change several elements at once." },
+      { type: "feature", text: "New house: a welcome for the first time you open the app each day. Write down sleep, see where things were, add what's missing, then look at today." },
+      { type: "improve", text: "New house: the Timeline's Add can log something you did, at the time it happened." },
     ],
   },
   {

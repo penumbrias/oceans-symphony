@@ -69,6 +69,8 @@ import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 import "@/house/day/day.css";
 
+const ActivityEditor = React.lazy(() => import("@/components/activities/ActivityEditor"));
+
 export const timeOf = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOpts() }) : "");
 const hourOf = (d) => new Date(d).toLocaleTimeString([], { hour: "numeric", ...clockOpts() });
 export const dayWords = (d) => new Date(d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
@@ -338,9 +340,11 @@ export function useDayEditors() {
       <AddPastFrontSheet open={open?.kind === "addFront"} day={open?.day} start={open?.start} onClose={close} />
       <AddAtSheet open={open?.kind === "addAt"} day={open?.day} time={open?.time} onClose={close}
         onFront={(t) => setOpen({ kind: "addFront", day: open?.day, start: t })}
-        onCheckIn={(t) => setOpen({ kind: "checkIn", at: timeOnDay(open?.day || new Date(), t) })} />
+        onCheckIn={(t) => setOpen({ kind: "checkIn", at: timeOnDay(open?.day || new Date(), t) })}
+        onActivity={(t) => setOpen({ kind: "activity", request: { create: true, mode: "done", start: new Date(timeOnDay(open?.day || new Date(), t)) } })} />
       {open?.kind === "editSession" ? <AlterSessionEdit session={open.session} alter={open.alter} onClose={close} /> : null}
       {open?.kind === "symptom" ? <SymptomSessionPopup session={open.session} symptom={open.symptom} onClose={close} onSave={() => {}} /> : null}
+      {open?.kind === "activity" ? <React.Suspense fallback={null}><ActivityEditor request={open.request} onClose={close} /></React.Suspense> : null}
       {open?.kind === "checkIn" ? <QuickCheckInModal isOpen onClose={close} retroTimestamp={open.at || undefined} /> : null}
     </>
   );

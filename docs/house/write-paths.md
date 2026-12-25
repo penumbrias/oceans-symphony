@@ -39,7 +39,7 @@ The shared step is `src/lib/recordEdit.js` (`editRecord`, `trashRecords`,
 | SymptomCheckIn | `checkinEntry.js`: `editSymptomCheckIn`, `deleteSymptomCheckIns`, `syncCheckInSymptoms` (a check-in edit restates its symptoms) | CheckInLog (severity edit, delete), QuickCheckInModal edit mode, v2 log-symptom widgets' Undo |
 | Presence | `presenceEntry.js`: `createPresence`, `notePresenceSighting` (sensed again: appended onto a fresh read), `updatePresence` | PresenceForm, PresencePicker (Set front's New presence and its Unsure path) |
 | SymptomSession | `symptomSessions.js`: `editSymptomSession` (times validated, an end ends it, notes + authors), `endSymptomSession` (one episode), `deleteSymptomSession` | SymptomSessionPopup, CurrentSymptoms (start, notes), SymptomsSection (Undo of a new episode), the "end symptom" notification action |
-| Sleep | `sleepEntry.js`: `editSleep` (validated; keeps the planner mirror in step, finds an older night's mirror by bedtime, never invents one; the dream journal link changes only when passed), `deleteSleep` (night + mirror in one batch; the dream journal stays) | SleepEditModal, SleepTracker (delete, discard a running night) |
+| Sleep | `sleepEntry.js`: `logPastSleep` (a whole night written down afterwards, with its planner mirror), `editSleep` (validated; keeps the planner mirror in step, finds an older night's mirror by bedtime, never invents one; the dream journal link changes only when passed), `deleteSleep` (night + mirror in one batch; the dream journal stays) | SleepEditModal, SleepTracker (delete, discard a running night) |
 | Location | `checkinEntry.js`: `editLocation` (logLocation's shape rules), `deleteLocation` | LocationHistory (edit, delete), CheckInLog (delete) |
 | DiaryCard | `checkinEntry.js`: `editDiaryCard` (diary fields through `diaryDataToPatch`, the rest kept), `deleteDiaryCardRecord` | DiaryCardEditDialog (and `deleteDiaryCard`, which CheckInLog uses) |
 | FrontingSession (who it was) | `frontSessionEdit.js`: `reassignFrontSession`, `undoFrontReassign` | The Day's session Info (`src/house/day/DaySheets.jsx` `ReassignSheet`: "It wasn't {name}…", toast Undo), in the Timeline room and Home's timeline dock |
@@ -96,7 +96,7 @@ changes nothing more.
   episodes in its repair sweep.
 - `planner/linkedSleep.js` keeps a night in step with its activity from the
   planner side (best-effort mirror of an activity write).
-- `SleepLogModal` creates a past night (a create, not an edit).
+- `SleepLogModal` and the New day page create a past night through `logPastSleep`.
 - Status notes (`updateStatusNote` exists; the Check-in log's status delete
   still calls the proxy) and the session payload editors (`PerAlterEntryEditor`)
   are outside this step.
