@@ -1,0 +1,46 @@
+/* The guide's stage and step shell (GuideStage.jsx). House tokens only. */
+[data-house] .gs-shell {
+  height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; align-content: start; gap: var(--house-space-3); padding: var(--house-space-3);
+  grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+}
+[data-house] .gs-shell[data-phone] { grid-template-columns: minmax(0, 1fr); }
+[data-house] .gs-main { min-width: 0; display: flex; flex-direction: column; gap: var(--house-space-3); }
+
+[data-house] .gs-stage { min-width: 0; display: flex; flex-direction: column; background: var(--house-panel); box-shadow: 0 0 0 var(--house-px-line, 1px) var(--house-outline); }
+@media (min-width: 640px) { [data-house] .gs-shell:not([data-phone]) .gs-stage { position: sticky; top: 0; align-self: start; } }
+[data-house] .gs-scene { position: relative; height: 11.5rem; overflow: hidden; background: var(--house-page); }
+[data-house] .gs-stage[data-phone] .gs-scene { height: 7.5rem; }
+[data-house] .gs-stage[data-brief] .gs-scene { height: 5.5rem; }
+[data-house] .gs-stage[data-brief] .gs-moon { bottom: 1.5rem; }
+/* The sprite wave along the bottom, as in the top bar. */
+[data-house] .gs-scene .hk-swave-logo { display: none; }
+[data-house] .gs-scene .hk-swave-tile { left: 0; }
+[data-house] .gs-scene .hk-swave { position: absolute; inset: auto 0 0 0; }
+[data-house] .gs-moon { position: absolute; left: 50%; bottom: 2.25rem; transform: translateX(-50%); }
+[data-house] .gs-blob { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 1; }
+[data-house] .gs-stars {
+  position: absolute; left: 0; top: 0; width: 3px; height: 3px; color: var(--house-muted); background: currentColor; opacity: 0.7;
+  margin: 1.25rem 0 0 1.5rem;
+  box-shadow: 3.5rem 1.5rem 0 0, 1rem 3.75rem 0 0, 12.5rem 0.5rem 0 0, 14.5rem 3rem 0 0, 11rem 4.5rem 0 0, 20rem 1rem 0 0;
+}
+[data-house] .gs-speech { padding: var(--house-space-3); display: flex; flex-direction: column; gap: var(--house-space-2); min-width: 0; }
+[data-house] .gs-line { margin: 0; line-height: var(--house-lh-md); overflow-wrap: anywhere; }
+[data-house] .gs-sub { margin: 0; color: var(--house-muted); font-size: var(--house-text-sm); line-height: var(--house-lh-md); }
+
+[data-house] .gs-step { display: flex; flex-direction: column; gap: var(--house-space-3); min-width: 0; }
+[data-house] .gs-step:focus:not(:focus-visible) { outline: none; }
+[data-house] .gs-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--house-space-2); padding-bottom: var(--house-space-3); }
+[data-house] .gs-gap { flex: 1 1 auto; }
+[data-house] .gs-done { display: inline-flex; align-items: center; gap: var(--house-space-1); color: var(--house-accent-text); font-size: var(--house-text-sm); }
+
+/* Tour options (setup draft, 2026-12-25): a title line, and Penumblob beside the words. */
+[data-house] .gs-title { margin: 0; font-size: var(--house-text-sm); color: var(--house-accent-text); }
+[data-house] .gs-stage[data-side] { flex-direction: row; align-items: stretch; }
+[data-house] .gs-stage[data-side] .gs-scene { flex: 0 0 8rem; height: auto; min-height: 7rem; }
+[data-house] .gs-stage[data-side] .gs-moon { bottom: 1.5rem; }
+[data-house] .gs-stage[data-side] .gs-speech { flex: 1 1 auto; }
+@media (max-width: 480px) {
+  [data-house] .gs-stage[data-side] { flex-direction: column; }
+  [data-house] .gs-stage[data-side] .gs-scene { flex-basis: 6rem; }
+}

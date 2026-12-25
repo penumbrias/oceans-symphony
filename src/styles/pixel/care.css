@@ -158,7 +158,7 @@ html[data-ui-look="pixel"] .px-ub-opts { display: flex; flex-wrap: wrap; gap: 8p
 html[data-ui-look="pixel"] .px-ub-foot { display: flex; gap: 8px; padding: 8px 12px; box-shadow: inset 0 2px 0 var(--px-sunk); }
 html[data-ui-look="pixel"] .px-ub-foot .px-cr-btn { flex: 1; min-height: 48px; }
 html[data-ui-look="pixel"] .px-ub-foot .px-cr-btn:last-child { flex: 0 0 auto; }
-html[data-ui-look="pixel"] .px-ub-nudge { padding: 12px; display: flex; flex-direction: column; gap: 8px; outline-color: #e8a65d; }
+html[data-ui-look="pixel"] .px-ub-nudge { padding: 12px; display: flex; flex-direction: column; gap: 8px; outline-color: var(--color-primary, #4a7cb2); }
 
 /* ── Safety plan ───────────────────────────────────────────────────── */
 html[data-ui-look="pixel"] .px-sp-quick { padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; }

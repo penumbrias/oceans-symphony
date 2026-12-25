@@ -10,6 +10,8 @@ import "@/house/tokens/look-smooth.css";
 import "@/house/tokens/look-pixel.css";
 // The mockups' pixel recipe for the kit (panels, title bars, buttons, fields).
 import "@/house/kit/pixel.css";
+// Every button, tab, field and round arrow in the owner's own pixels.
+import "@/house/kit/pixelButtons.css";
 
 const HouseTokensContext = createContext(null);
 

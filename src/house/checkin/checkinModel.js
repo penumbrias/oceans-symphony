@@ -22,11 +22,11 @@ export function sheetPlacement(kind, { phone = false, keyboard = 0 } = {}) {
     if (kind === "who") {
       // Board 17: the lower part of the screen, the check-in still showing
       // above it, so it's clear whose feeling is being split.
-      return { top: kb > 0 ? "env(safe-area-inset-top, 0px)" : "max(34dvh, calc(env(safe-area-inset-top, 0px) + 4.5rem))", bottom, left: "var(--house-sheet-left, 0px)", right: 0 };
+      return { top: kb > 0 ? "env(safe-area-inset-top, 0px)" : "max(34dvh, calc(env(safe-area-inset-top, 0px) + 4.5rem))", bottom, left: "var(--house-sheet-left, 0px)", right: "var(--house-sheet-right, 0px)" };
     }
     return {
       top: kind === "front" ? 0 : "env(safe-area-inset-top, 0px)",
-      bottom, left: "var(--house-sheet-left, 0px)", right: 0,
+      bottom, left: "var(--house-sheet-left, 0px)", right: "var(--house-sheet-right, 0px)",
       width: "auto", maxWidth: "none", height: "auto", maxHeight: "none",
       transform: "none", animation: "none",
     };

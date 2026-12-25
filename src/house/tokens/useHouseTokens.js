@@ -21,6 +21,10 @@ export function announcePaintChanged() {
   setTimeout(() => { try { window.dispatchEvent(new Event(HOUSE_PAINT_CHANGED)); } catch { /* no window */ } }, 60);
 }
 
+function rootScale(root) {
+  try { return (parseFloat(getComputedStyle(root).fontSize) || 16) / 16; } catch { return 1; }
+}
+
 function readEnv() {
   const root = typeof document !== "undefined" ? document.documentElement : null;
   let isDarkOS = true;
@@ -29,6 +33,9 @@ function readEnv() {
   return {
     device: readDevicePaint(get, { isDarkOS }),
     highContrast: !!root?.classList.contains("a11y-high-contrast"),
+    // How many screen pixels a CSS pixel is, and the text size: the pixel
+    // buttons are always drawn on whole screen pixels (src/lib/pixelButton.js).
+    screen: { dpr: (typeof window !== "undefined" && window.devicePixelRatio) || 1, textScale: Math.min(1.3, rootScale(root)) },
     // The class list itself, so any change the old appliers make re-runs.
     stamp: root ? `${root.className}|${root.getAttribute("style") || ""}` : "",
   };
@@ -55,6 +62,7 @@ export function useHouseTokens() {
     let mq;
     try { mq = window.matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("change", refresh); } catch { /* no window */ }
     window.addEventListener("storage", refresh);
+    window.addEventListener("resize", refresh); // zoom, or another screen
     // A look change made in this tab that may not touch <html> (Display
     // options → Look's Reset puts the theme back): re-read on request.
     window.addEventListener(HOUSE_PAINT_CHANGED, refresh);
@@ -63,14 +71,15 @@ export function useHouseTokens() {
       mo?.disconnect();
       mq?.removeEventListener?.("change", refresh);
       window.removeEventListener("storage", refresh);
+      window.removeEventListener("resize", refresh);
     };
   }, []);
 
   return useMemo(() => {
-    // The house's defaults: the pixel look, the Resprite cream palette and
+    // The house's defaults: the pixel look, Night (the owner's drawing) and
     // Pixelify Sans under VT323 labels; the person's own picks win.
     const paint = translatePaint(row, { device: env.device, houseDefault: HOUSE_DEFAULT_THEME });
-    const tokens = houseTokens(paint, { look: houseLookFromRow(row), highContrast: env.highContrast });
+    const tokens = houseTokens(paint, { look: houseLookFromRow(row), highContrast: env.highContrast, screen: env.screen });
     return { paint, ...tokens };
   }, [row, env]);
 }

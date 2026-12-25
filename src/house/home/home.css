@@ -21,10 +21,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 /* Today: the guide stands tall in the third column, as on board 01. */
-[data-house] .hh-panels[data-page="today"] > .hh-guide { grid-column: 3; grid-row: 1 / span 2; }
+[data-house] .hh-panels[data-page="today"][data-usual] > .hh-guide { grid-column: 3; grid-row: 1 / span 2; }
 [data-house] .hh-panels[data-page="plans"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-house][data-house-size="compact"] .hh-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
-[data-house][data-house-size="compact"] .hh-panels[data-page="today"] > .hh-guide { grid-column: auto; grid-row: auto; }
+[data-house][data-house-size="compact"] .hh-panels[data-page="today"][data-usual] > .hh-guide { grid-column: auto; grid-row: auto; }
 
 [data-house] .hh-pagetabs {
   flex: 0 0 auto; display: flex; align-items: center; gap: var(--house-space-2);
@@ -59,6 +59,10 @@
 [data-house] .hh-meta { flex: 0 0 auto; color: var(--house-muted); font-size: var(--house-text-xs); }
 
 [data-house] .hh-status-now { margin: 0 0 var(--house-space-1); overflow-wrap: anywhere; }
+[data-house] .hh-status-latest .hk-row-title { white-space: normal; overflow-wrap: anywhere; }
+[data-house] .hh-earlier { margin-top: var(--house-space-1); }
+[data-house] .hh-earlier .hk-row-title { font-size: var(--house-text-sm); }
+[data-house] .hh-add { margin-top: var(--house-space-2); }
 [data-house] .hh-status-field { display: flex; gap: var(--house-space-2); align-items: flex-start; }
 [data-house] .hh-status-field > :first-child { flex: 1 1 auto; min-width: 0; }
 [data-house] .hh-status-field textarea {

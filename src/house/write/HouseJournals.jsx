@@ -106,6 +106,9 @@ export default function HouseJournals({ size = "full", tokens }) {
   const filterCount = (tag ? 1 : 0) + (authorId ? 1 : 0);
 
   // ── The entry on the page ──
+  const [barSlot, setBarSlot] = useState(null);
+  const [infoSlot, setInfoSlot] = useState(null);
+  const editorSlots = useMemo(() => ({ bar: barSlot, info: infoSlot }), [barSlot, infoSlot]);
   const urlId = params.get("id");
   const [pickedId, setPickedId] = useState(urlId);
   useEffect(() => { if (urlId) setPickedId(urlId); }, [urlId]);
@@ -343,9 +346,11 @@ export default function HouseJournals({ size = "full", tokens }) {
     </article>
   ) : null;
 
+  // While writing on a computer, Save and Cancel sit in the page's toolbar
+  // and the entry's details in the Info panel, as they do while reading.
   const editor = editing ? (
-    <div className="hw-old hw-editor">
-      <JournalEditorModal key={editing.entry?.id || "new"} inline={!phone} open onClose={() => setEditing(null)}
+    <div className="hw-editor">
+      <JournalEditorModal key={editing.entry?.id || "new"} inline={!phone} slots={editorSlots} onSaved={(e) => { if (e?.id) pick(e); }} open onClose={() => setEditing(null)}
         entry={editing.entry} alters={alters} groups={groups}
         currentAlterId={(!editing.entry && editing.authorId) || currentAlterId} defaultFolder={editing.folder} />
     </div>
@@ -525,17 +530,20 @@ export default function HouseJournals({ size = "full", tokens }) {
       <section className="hw-main" aria-label={current?.title || "Journal"}>
         <div className="hw-bar">{editing ? (
           <div className="hw-toolbar"><span className="house-label">{editing.entry ? `Editing "${editing.entry.title || "Untitled"}"` : "New entry"}</span><span className="hw-flex" />
-            <span className="hw-muted hw-small">The writing toolbar (and Text templates) is on the page below.</span></div>
+            <div className="hw-toolbar" ref={setBarSlot} /></div>
         ) : toolbar}</div>
         <div className="hw-floor">
           {editing ? <div className="hw-page hw-page--edit">{editor}</div> : page || empty}
         </div>
       </section>
       <aside className="hw-right" aria-label="Info">
-        {infoPanel}
-        {didPanel}
+        {editing ? (
+          <Panel className="hw-info" headingLevel={2} title="Info: this entry"><div ref={setInfoSlot} data-tour="journal-info-panel" /></Panel>
+        ) : <>{infoPanel}{didPanel}</>}
       </aside>
-      <div className="hw-foot">{statusLine}</div>
+      <div className="hw-foot">{editing ? (
+        <div className="hw-status house-label"><span>Not saved yet</span><span className="hw-flex" /><span>{`${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}</span></div>
+      ) : statusLine}</div>
       {sheets}
     </HouseScope>
   );

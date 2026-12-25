@@ -9,6 +9,8 @@
   background: var(--house-panel);
   border-bottom: var(--house-border-w) solid var(--house-divider);
 }
+/* The + beside the tabs is no bigger than a tab's own close button. */
+[data-house] .hk-otabs > .hk-iconbtn { width: 1.9rem; min-width: 1.9rem; }
 [data-house] .hk-otabs-list { display: flex; align-items: flex-end; gap: 2px; list-style: none; margin: 0; padding: 0; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 [data-house] .hk-otab {
   display: flex; align-items: center; min-width: 0; max-width: 16rem;
@@ -77,6 +79,7 @@
 @media (pointer: coarse) { [data-house] .hk-status { min-height: var(--house-h-control); } }
 [data-house] .hk-status[data-tall] { min-height: var(--house-h-control); }
 [data-house][data-house-size="compact"] .hk-status { min-height: var(--house-h-control); }
+[data-house] .hk-status > [data-house-example] { display: inline-flex; align-items: center; }
 [data-house] .hk-status-item {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--house-space-1);
   min-width: var(--house-target); padding: 0 var(--house-space-2);

@@ -15,8 +15,21 @@
 [aria-expanded="true"] .hk-sprite,
 [data-current] .hk-sprite { background-position-y: 100%; }
 
+/* The owner's drawn glyphs (TileIcons.jsx, drawnIcons.jsx): always on whole
+   art pixels (--pb-ap, src/lib/pixelButton.js), centred in the icon's box
+   whatever its size, so they are never stretched. */
+.hk-ic { align-items: center; justify-content: center; }
+.hk-tile, .hk-glyph { display: block; flex: 0 0 auto; fill: currentColor; overflow: visible; }
+.hk-tile { width: calc(24 * var(--pb-ap, 1.25px)); height: calc(24 * var(--pb-ap, 1.25px)); }
+/* Beside words, or in a small button: the same drawing on finer pixels. */
+.hk-tile[data-fit] { width: calc(20 * var(--pb-ic, 1px)); height: calc(20 * var(--pb-ic, 1px)); }
+.hk-glyph { width: calc(11 * var(--pb-ap, 1.25px)); height: calc(11 * var(--pb-ap, 1.25px)); }
+.hk-tile-shade { fill: var(--hk-shade, color-mix(in srgb, currentColor 58%, var(--house-panel, #112a3e))); }
+.hk-tool .hk-tile { width: var(--ht-s); height: var(--ht-s); }
+
 /* The wave: 18 px frames, drawn at twice their size (36 px high, on the pixel grid: px on purpose). */
-.hk-swave { position: absolute; inset: 0 0 auto 0; height: 36px; overflow: hidden; pointer-events: none; }
+/* The sea sits on the bar's bottom edge: a taller bar gets more night sky. */
+.hk-swave { position: absolute; inset: auto 0 0 0; height: 36px; overflow: hidden; pointer-events: none; }
 .hk-swave-logo,
 .hk-swave-tile {
   position: absolute; top: 0; height: 36px;

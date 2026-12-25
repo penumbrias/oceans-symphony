@@ -2,6 +2,9 @@
 // settings, with no React, so pure code (the new house's paint translator)
 // and node tests can use them. uiLook.js re-exports everything here.
 
+import { readFrameLook } from "@/lib/frameLook";
+import { readHome, readPanels } from "@/lib/panelLook";
+
 export const UI_LOOKS = Object.freeze({ SMOOTH: "smooth", PIXEL: "pixel" });
 export const DEFAULT_UI_LOOK = UI_LOOKS.SMOOTH;
 
@@ -43,7 +46,9 @@ export function readPixelLook(settings) {
   // The new house's own look (Settings → Display options → Look, v0.393).
   // The old house never reads these; unset is the house's default.
   //   line    the outline width, 1–4 px (unset: 1 px)
-  //   icons   "classic": round ends on the line icons (unset: square, pixel)
+  //   icons   the icon set: "pixel" the small sprites, "classic" line icons
+  //           (unset: "tiles", the drawn button sheet)
+  //   frame   the bars' and tool buttons' own look (frameLook.js)
   //   wave    the header wave: "off" | "stepped" | "smooth" (unset: the old
   //           wave setting decides on/off, and the wave is stepped)
   //   guide   Penumblob, the guide: "small" | "hidden" (unset: shown)
@@ -51,7 +56,15 @@ export function readPixelLook(settings) {
   //           good, warning, info, note (hex; unset: worked out / built in)
   const line = num(raw.line, 1, 4);
   if (line != null) out.line = Math.round(line);
-  if (raw.icons === "classic") out.icons = "classic";
+  if (raw.icons === "classic" || raw.icons === "pixel") out.icons = raw.icons;
+  const frame = readFrameLook(raw.frame);
+  if (Object.keys(frame).length) out.frame = frame;
+  //   panels  the page panels' own look and contents; home: which panels
+  //           each page of Home shows (panelLook.js)
+  const panels = readPanels(raw.panels);
+  if (Object.keys(panels).length) out.panels = panels;
+  const home = readHome(raw.home);
+  if (Object.keys(home).length) out.home = home;
   if (PIXEL_WAVE_SHAPES.includes(raw.wave)) out.wave = raw.wave;
   if (raw.guide === "small" || raw.guide === "hidden") out.guide = raw.guide;
   const sw = raw.swatches && typeof raw.swatches === "object" && !Array.isArray(raw.swatches) ? raw.swatches : {};

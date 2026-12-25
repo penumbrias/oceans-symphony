@@ -1,0 +1,273 @@
+/* The owner's pixel buttons, everywhere in the house (2026-12-22: "I was
+   really hoping you would actually be using my pixel buttons"). Nothing here
+   approximates them: src/lib/pixelButton.js draws the sheet's own shape
+   (stepped corners, the swept hard shadow) as pictures cut in nine, and
+   these rules only place them. One art pixel is --pb-ap, always whole
+   screen pixels. Smooth look: kit.css's rounded buttons, untouched.
+
+     --pt  a tile (the bars' tools)     --pf  a pill on a bar
+     --pb  a pill, a tab, a field       --pd  the small round button
+     --pg  the ring (off) and dot (on)
+
+   Each has -hover, -down (pressed: moved onto its shadow) and, where it
+   can be chosen, -on. */
+
+/* ── Text buttons: a pill, drawn inside the whole tap target ─────── */
+[data-house][data-house-look="pixel"] .hk-btn { isolation: isolate; }
+[data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet) {
+  --hk-face: var(--pb); --hk-shade: var(--pb-shade);
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--pb-text); font-weight: 400; font-size: var(--house-px-label);
+  padding: var(--house-space-2) calc(var(--house-space-3) + var(--pb-d) * var(--pb-ap)) var(--house-space-2) var(--house-space-3);
+}
+[data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet)::before,
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn::before {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; pointer-events: none;
+  --hk-in: min(max(0px, (var(--house-target) - 24 * var(--pb-ap)) / 2), max(0px, (100% - 17 * var(--pb-ap)) / 2));
+  left: 0; right: 0; top: var(--hk-in); bottom: calc(var(--hk-in) - var(--pb-d) * var(--pb-ap));
+  border: 1px solid transparent;
+  border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-btn--primary:not(.hk-btn--quiet) { --hk-face: var(--pb-on); --hk-shade: currentColor; color: var(--pb-on-text); }
+[data-house][data-house-look="pixel"] .hk-btn--danger:not(.hk-btn--quiet) { --hk-face: var(--pb-danger); --hk-shade: currentColor; color: var(--pb-danger-text); }
+@media (hover: hover) {
+  [data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet):hover:not([aria-disabled="true"]) { box-shadow: none; text-decoration: underline; text-underline-offset: 0.25em; }
+  [data-house][data-house-look="pixel"] .hk-btn--secondary:hover:not([aria-disabled="true"]) { --hk-face: var(--pb-hover); }
+}
+/* Pressed, and switched on: the sheet's second frame. */
+[data-house][data-house-look="pixel"] .hk-btn:active:not([aria-disabled="true"]),
+[data-house][data-house-look="pixel"] .hk-btn[data-pressed="true"] { transform: none; box-shadow: none; }
+[data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet):active:not([aria-disabled="true"]),
+[data-house][data-house-look="pixel"] .hk-btn[data-pressed="true"]:not(.hk-btn--quiet) { --hk-face: var(--pb-down); }
+[data-house][data-house-look="pixel"] .hk-btn[aria-pressed="true"]:not(.hk-btn--quiet) { --hk-face: var(--pb-on-down); --hk-shade: currentColor; color: var(--pb-on-text); }
+[data-house][data-house-look="pixel"] .hk-btn:active:not([aria-disabled="true"]) > *,
+[data-house][data-house-look="pixel"] .hk-btn[data-pressed="true"] > *,
+[data-house][data-house-look="pixel"] .hk-btn[aria-pressed="true"]:not(.hk-btn--quiet) > * { translate: calc(var(--pb-d) * var(--pb-ap)) calc(var(--pb-d) * var(--pb-ap)); }
+/* Can't be used now: the shape lies flat and its words go quiet; the reason
+   is beside it (Button.jsx). */
+[data-house][data-house-look="pixel"] .hk-btn[aria-disabled="true"]:not(.hk-btn--quiet) { --hk-face: var(--pb-down); color: var(--house-muted); }
+[data-house][data-house-look="pixel"] .hk-btn[aria-disabled="true"]::before { opacity: 0.55; }
+[data-house][data-house-look="pixel"] .hk-btn--quiet[aria-disabled="true"] { border-color: transparent; }
+@media (pointer: coarse) {
+  [data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet) { font-size: var(--house-text-sm); }
+}
+
+/* ── Icon buttons: the tile, or the small round one where it's tight ── */
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn {
+  --hk-face: var(--pb); --hk-shade: var(--pb-shade); --hk-side: min(24 * var(--pb-ap), 100cqmin - var(--pb-d) * var(--pb-ap));
+  container-type: size; padding: 0; border: 0; background: none; box-shadow: none; color: var(--pb-glyph); text-decoration: none;
+}
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn::before {
+  --hk-side: min(24 * var(--pb-ap), 100cqmin - var(--pb-d) * var(--pb-ap));
+  --hk-box: calc(var(--hk-side) + var(--pb-d) * var(--pb-ap));
+  left: calc(50% - var(--hk-side) / 2); top: calc(50% - var(--hk-side) / 2); right: auto; bottom: auto;
+  width: var(--hk-box); height: var(--hk-box);
+}
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn--primary { --hk-face: var(--pb-on); --hk-shade: currentColor; color: var(--pb-on-text); }
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn--danger { --hk-face: var(--pb-danger); --hk-shade: currentColor; color: var(--pb-danger-text); }
+@media (hover: hover) { [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:hover:not([aria-disabled="true"], .hk-btn--primary, .hk-btn--danger) { --hk-face: var(--pb-hover); box-shadow: none; text-decoration: none; } }
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:is(:active, [aria-expanded="true"]):not([aria-disabled="true"]) { --hk-face: var(--pb-down); --hk-shade: var(--pb-glyph); color: var(--pb-text); }
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn[aria-pressed="true"] { --hk-face: var(--pb-on-down); --hk-shade: currentColor; color: var(--pb-on-text); }
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:is([aria-expanded="true"], [aria-pressed="true"]) > * { translate: calc(var(--pb-d) * var(--pb-ap)) calc(var(--pb-d) * var(--pb-ap)); }
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn[aria-disabled="true"] { --hk-face: var(--pb-down); color: var(--pb-shade); }
+[data-house][data-house-look="pixel"] .hk-only-round { display: none; }
+/* The small round button: for a drawing the sheet only has small … */
+[data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="round"])::before {
+  --hk-side: calc(11 * var(--pb-ap));
+  border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+/* … and wherever a room made its icon buttons small. */
+@container (max-width: 31px) or (max-height: 31px) {
+  [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn::before {
+    --hk-side: calc(11 * var(--pb-ap));
+    border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+  }
+  [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn[aria-pressed="true"]::before { border-image-source: var(--pd-on); }
+  [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-tile { display: none; }
+  [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
+  [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
+  [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+  [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="tile"])::before {
+    --hk-side: calc(24 * var(--pb-ic)); --hk-box: calc((24 + var(--pb-d)) * var(--pb-ic));
+    border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ic)) / 0 var(--pb-rep);
+  }
+  [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic[data-only="tile"] > .hk-tile { max-width: none; max-height: none; width: calc(24 * var(--pb-ic)); height: calc(24 * var(--pb-ic)); }
+}
+/* Full pixel: the tile needs 52 px (39 at small). Where a page gives less,
+   it is the drawn round button, never a squeezed tile. */
+@container (max-width: 51px) or (max-height: 51px) {
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn::before {
+    --hk-side: calc(11 * var(--pb-ap));
+    border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+  }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn[aria-pressed="true"]::before { border-image-source: var(--pd-on); }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-tile { display: none; }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="tile"])::before {
+    --hk-side: calc(24 * var(--pb-ic)); --hk-box: calc((24 + var(--pb-d)) * var(--pb-ic));
+    border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ic)) / 0 var(--pb-rep);
+  }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic[data-only="tile"] > .hk-tile { max-width: none; max-height: none; width: calc(24 * var(--pb-ic)); height: calc(24 * var(--pb-ic)); }
+}
+/* One screen pixel each (an ordinary monitor): art pixels are 2 px, so a
+   tile no longer fits a mouse's 32 px button. */
+@media (max-resolution: 1.24dppx) {
+  @container (max-width: 43px) or (max-height: 43px) {
+    [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn::before {
+      --hk-side: calc(11 * var(--pb-ap));
+      border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+    }
+    [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn[aria-pressed="true"]::before { border-image-source: var(--pd-on); }
+    [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-tile { display: none; }
+    [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
+    [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
+    [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+    [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="tile"])::before {
+      --hk-side: calc(24 * var(--pb-ic)); --hk-box: calc((24 + var(--pb-d)) * var(--pb-ic));
+      border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ic)) / 0 var(--pb-rep);
+    }
+      [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic[data-only="tile"] > .hk-tile { max-width: none; max-height: none; width: calc(24 * var(--pb-ic)); height: calc(24 * var(--pb-ic)); }
+  }
+}
+[data-house] .hk-iconbtn > .hk-ic > svg:not(.hk-tile, .hk-glyph) { max-width: 72cqmin; max-height: 72cqmin; }
+
+/* ── The bars' tools: tiles on the drawn grid ────────────────────── */
+[data-house][data-house-look="pixel"] .hk-tool { --hk-shade: var(--pt-shade); color: var(--pt-glyph); --hk-face: var(--pt); }
+[data-house][data-house-look="pixel"] .hk-tool::before,
+[data-house][data-house-look="pixel"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn.hk-btn::before {
+  width: calc((24 + var(--pb-d)) * var(--ht-ap)); height: calc((24 + var(--pb-d)) * var(--ht-ap));
+  background: none; border-radius: 0; box-shadow: none; border: 1px solid transparent; transform: none;
+  border-image: var(--hk-face) var(--pt-n) fill / calc(var(--pt-s) * var(--ht-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-tool:hover { --hk-face: var(--pt-hover); }
+[data-house][data-house-look="pixel"] .hk-tool:is([data-current], [aria-pressed="true"], [aria-expanded="true"], :active) { --hk-face: var(--pt-down); --hk-shade: var(--pt-glyph); color: var(--pt-text); }
+[data-house][data-house-look="pixel"] .hk-tool:is([data-current], [aria-pressed="true"], [aria-expanded="true"], :active) > [aria-hidden]:first-child { translate: calc(var(--pb-d) * var(--ht-ap)) calc(var(--pb-d) * var(--ht-ap)); }
+[data-house][data-house-look="pixel"] .hk-tool:is([data-current], [aria-pressed="true"], [aria-expanded="true"], :active)::before { box-shadow: none; transform: none; }
+/* Current is never the shade alone: a bar along its cell's edge too. */
+[data-house][data-house-look="pixel"] .hk-tool[data-current]::after { content: ""; position: absolute; left: 0; top: 25%; bottom: 25%; width: calc(2 * var(--ht-ap)); background: var(--pt-text); }
+[data-house][data-house-look="pixel"] .hk-tool > .hk-ic > :not(.hk-tile, .hk-sprite) { transform: scale(0.62); }
+/* The header's buttons are the same tiles. */
+[data-house][data-house-look="pixel"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn.hk-btn { --hk-face: var(--pt); --hk-shade: var(--pt-shade); color: var(--pt-glyph); width: max(var(--house-target), var(--ht-cell)); height: max(var(--house-target), var(--ht-cell)); margin: 0; flex-shrink: 0; }
+[data-house][data-house-look="pixel"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn.hk-btn::before { left: calc(50% - 12 * var(--ht-ap)); top: calc(50% - 12 * var(--ht-ap)); }
+[data-house][data-house-look="pixel"][data-bar="head"].hp-head .hk-iconbtn.hk-btn.hk-btn.hk-btn.hk-btn:is(:active, [aria-expanded="true"]) { --hk-face: var(--pt-down); color: var(--pt-text); }
+[data-house][data-house-look="pixel"].hp-head .hk-iconbtn .hk-tile { width: var(--ht-s); height: var(--ht-s); }
+
+/* The bottom bar's Edit page: the drawn pill at its foot. */
+[data-house][data-house-look="pixel"] .hk-status-edit {
+  --pb-ap: var(--pb-low); --hk-slim: calc(13 * var(--pb-ap)); /* the sheet's slim pill */
+  height: var(--hk-slim); min-height: 0; margin: 0 var(--house-space-3) 0 0; padding: 0 var(--house-space-2);
+  background: none; border: 0; border-radius: 0; box-shadow: none; isolation: isolate; color: var(--pt-text); --hk-shade: var(--pt-shade); --hk-face: var(--pf);
+}
+[data-house][data-house-look="pixel"] .hk-status-edit::before {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; inset: 0 calc(var(--pb-d) * var(--pb-ap) * -1) calc(var(--pb-d) * var(--pb-ap) * -1) 0;
+  border: 1px solid transparent; border-image: var(--hk-face) var(--pf-n) fill / calc(var(--pf-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-status-edit::after { inset: calc((var(--hk-slim) - var(--house-target)) / 2) 0; }
+[data-house][data-house-look="pixel"] .hk-status-edit:is([aria-pressed="true"], :active) { --hk-face: var(--pf-down); box-shadow: none; }
+
+/* ── Fields: the drawn blank button, holding words ───────────────── */
+[data-house][data-house-look="pixel"] :is(.hk-input, .hk-inputwrap, .hk-authored textarea.hk-textarea, .hk-picker button[aria-haspopup="listbox"], .hk-picker .hk-picker-trigger) {
+  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--pb-text);
+  border-image: var(--pb) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+  padding-bottom: calc(var(--house-space-2) + var(--pb-d) * var(--pb-ap)); padding-right: calc(var(--house-space-3) + var(--pb-d) * var(--pb-ap));
+}
+[data-house][data-house-look="pixel"] .hk-inputwrap { padding: 0 calc(var(--pb-d) * var(--pb-ap)) calc(var(--pb-d) * var(--pb-ap)) 0; }
+[data-house][data-house-look="pixel"] .hk-inputwrap > .hk-btn { border: 0; }
+[data-house][data-house-look="pixel"] :is(.hk-input, .hk-inputwrap):is([aria-invalid="true"], [data-invalid="true"]) { outline: 2px solid var(--house-danger); outline-offset: 2px; }
+[data-house][data-house-look="pixel"] :is(.hk-input:disabled, .hk-inputwrap[data-disabled="true"], .hk-numbox[data-inherited="true"]) { border-image-source: var(--pb-down); color: var(--house-muted); }
+
+/* ── One of several: separate pills, the chosen one pressed in ───── */
+[data-house][data-house-look="pixel"] .hk-seg { border: 0; border-radius: 0; background: none; overflow: visible; gap: 0 calc(2 * var(--pb-ap)); }
+[data-house][data-house-look="pixel"] .hk-seg-opt {
+  --hk-face: var(--pb); position: relative; isolation: isolate; border: 0; box-shadow: none; background: none; color: var(--pb-text); --hk-shade: var(--pb-shade);
+}
+[data-house][data-house-look="pixel"] :is(.hk-seg-opt, .hk-chip-face)::before {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; pointer-events: none;
+  --hk-in: min(max(0px, (var(--house-target) - 20 * var(--pb-ap)) / 2), max(0px, (100% - 17 * var(--pb-ap)) / 2));
+  left: 0; right: 0; top: var(--hk-in); bottom: calc(var(--hk-in) - var(--pb-d) * var(--pb-ap));
+  border: 1px solid transparent; border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-seg-opt[aria-checked="true"],
+[data-house][data-house-look="pixel"] .hk-chip[aria-pressed="true"] .hk-chip-face { --hk-face: var(--pb-on-down); color: var(--pb-on-text); background: none; box-shadow: none; font-weight: 700; --hk-shade: currentColor; }
+[data-house][data-house-look="pixel"] .hk-seg-opt[aria-checked="true"] { padding-left: calc(var(--house-space-3) + var(--pb-d) * var(--pb-ap)); padding-top: calc(var(--pb-d) * var(--pb-ap)); padding-right: var(--house-space-2); }
+@media (hover: hover) { [data-house][data-house-look="pixel"] .hk-seg-opt:hover:not([aria-checked="true"]) { --hk-face: var(--pb-hover); box-shadow: none; } }
+[data-house][data-house-look="pixel"] .hk-seg-opt:active { transform: none; }
+[data-house][data-house-look="pixel"] .hk-chip-face { --hk-face: var(--pb); position: relative; isolation: isolate; border: 0; border-radius: 0; color: var(--pb-text); min-height: calc(17 * var(--pb-ap)); margin-bottom: calc(var(--pb-d) * var(--pb-ap)); }
+@media (hover: hover) { [data-house][data-house-look="pixel"] .hk-chip:hover .hk-chip-face { box-shadow: none; text-decoration: underline; text-underline-offset: 0.25em; } }
+
+/* In a slim title bar the shadow stays inside the bar. */
+[data-house][data-house-look="pixel"] :is(.hk-panel-head, .hk-card-head) :is(.hk-btn:not(.hk-iconbtn), .hk-seg-opt, .hk-chip-face)::before { top: 0; bottom: 0; }
+
+/* ── On and off: the small round button, a ring or a dot ─────────── */
+[data-house][data-house-look="pixel"] :is(.hk-radio-dot, .hk-switch-track) {
+  position: relative; box-sizing: border-box; flex: 0 0 auto; width: calc((11 + var(--pb-d)) * var(--pb-ap)); height: calc((11 + var(--pb-d)) * var(--pb-ap));
+  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; transition: none;
+  border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-radio-dot { margin-top: calc((var(--house-tick) - 11 * var(--pb-ap)) / 2); }
+[data-house][data-house-look="pixel"] :is(.hk-radio-dot, .hk-switch-track)::after {
+  content: ""; position: absolute; left: -1px; top: -1px; width: calc(11 * var(--pb-ap)); height: calc(11 * var(--pb-ap));
+  border-radius: 0; background: var(--pg-off) 0 0 / 100% 100% no-repeat; transform: none; transition: none; image-rendering: pixelated;
+}
+[data-house][data-house-look="pixel"] .hk-switch-thumb { display: none; }
+[data-house][data-house-look="pixel"] .hk-radio-input:checked + .hk-radio-dot,
+[data-house][data-house-look="pixel"] .hk-switch[aria-checked="true"] .hk-switch-track { background: none; border-color: transparent; border-image-source: var(--pd-on); }
+[data-house][data-house-look="pixel"] .hk-radio-input:checked + .hk-radio-dot::after,
+[data-house][data-house-look="pixel"] .hk-switch[aria-checked="true"] .hk-switch-track::after { background: var(--pg-on) 0 0 / 100% 100% no-repeat; transform: none; }
+
+/* ── Sliders: a line with the small round button on it ───────────── */
+[data-house][data-house-look="pixel"] .hk-range { appearance: none; -webkit-appearance: none; }
+[data-house][data-house-look="pixel"] .hk-range::-webkit-slider-runnable-track { height: calc(2 * var(--pb-ap)); background: var(--house-bar-rail, var(--house-border)); }
+[data-house][data-house-look="pixel"] .hk-range::-moz-range-track { height: calc(2 * var(--pb-ap)); background: var(--house-bar-rail, var(--house-border)); }
+[data-house][data-house-look="pixel"] .hk-range::-webkit-slider-thumb {
+  -webkit-appearance: none; box-sizing: border-box; width: calc((11 + var(--pb-d)) * var(--pb-ap)); height: calc((11 + var(--pb-d)) * var(--pb-ap)); margin-top: calc(-4.5 * var(--pb-ap));
+  border: 0; border-radius: 0; box-shadow: none; background: var(--pg-thumb) 0 0 / 100% 100% no-repeat;
+}
+[data-house][data-house-look="pixel"] .hk-range::-moz-range-thumb {
+  box-sizing: border-box; width: calc((11 + var(--pb-d)) * var(--pb-ap)); height: calc((11 + var(--pb-d)) * var(--pb-ap));
+  border: 0; border-radius: 0; background: var(--pg-thumb) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── The folding list, as drawn ──────────────────────────────────── */
+[data-house][data-house-look="pixel"] .hk-fold-pill {
+  position: relative; isolation: isolate; background: none; box-shadow: none; border-radius: 0; color: var(--pb-text); --hk-shade: var(--pb-shade);
+  min-height: calc(17 * var(--pb-ap)); min-width: calc(41 * var(--pb-ap)); justify-content: center;
+}
+[data-house][data-house-look="pixel"] .hk-fold-pill::before {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; inset: 0 calc(var(--pb-d) * var(--pb-ap) * -1) calc(var(--pb-d) * var(--pb-ap) * -1) 0;
+  border: 1px solid transparent; border-image: var(--pb) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-fold-line { height: var(--pb-ap); background: var(--hk-line, var(--house-bar-rail, var(--house-title))); }
+[data-house][data-house-look="pixel"] .hk-fold-arrow {
+  position: relative; box-sizing: border-box; width: calc((11 + var(--pb-d)) * var(--pb-ap)); height: calc((11 + var(--pb-d)) * var(--pb-ap)); margin: 0;
+  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--pb-glyph); --hk-shade: var(--pb-shade);
+  border-image: var(--pd) var(--pd-n) fill / calc(var(--pd-s) * var(--pb-ap)) / 0 var(--pb-rep);
+}
+[data-house][data-house-look="pixel"] .hk-fold-arrow > .hk-ic { position: absolute; left: -1px; top: -1px; width: calc(11 * var(--pb-ap)); height: calc(11 * var(--pb-ap)); }
+[data-house][data-house-look="pixel"] .hk-fold[data-open] > .hk-fold-h .hk-fold-arrow { color: var(--pb-text); }
+[data-house][data-house-look="pixel"] .hk-fold-body { border-left-width: var(--pb-ap); border-left-color: var(--hk-line, var(--house-bar-rail, var(--house-title))); }
+@media (hover: hover) { [data-house][data-house-look="pixel"] .hk-fold-head:hover .hk-fold-pill::before { border-image-source: var(--pb-hover); } }
+
+/* ── Tabs: the drawn tab, the chosen one taller ──────────────────── */
+[data-house][data-house-look="pixel"] .hk-otabs-list { gap: calc(4 * var(--pb-ap)); overflow: visible clip; }
+[data-house][data-house-look="pixel"] :is(.hk-otab, .hk-tab) { position: relative; isolation: isolate; background: none; border: 0; border-radius: 0; box-shadow: none; }
+[data-house][data-house-look="pixel"] :is(.hk-otab, .hk-tab)::before {
+  content: ""; position: absolute; z-index: -1; box-sizing: border-box; inset: calc(2 * var(--pb-ap)) calc(var(--pb-d) * var(--pb-ap) * -1) 0 0; height: auto; width: auto;
+  border: 1px solid transparent; border-bottom: 0;
+  border-image: var(--pb-tab) var(--pb-n) var(--pb-n) 0 var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) calc(var(--pb-s) * var(--pb-ap)) 0 calc(var(--pb-s) * var(--pb-ap)) / 0 stretch;
+}
+[data-house][data-house-look="pixel"] .hk-otab[data-current],
+[data-house][data-house-look="pixel"] .hk-tab[aria-selected="true"] { background: none; color: var(--pt-text); margin-bottom: 0; padding-bottom: 0; }
+[data-house][data-house-look="pixel"] .hk-otab[data-current]::before,
+[data-house][data-house-look="pixel"] .hk-tab[aria-selected="true"]::before { top: 0; }
+[data-house][data-house-look="pixel"] :is(.hk-otab:not([data-current]), .hk-tab:not([aria-selected="true"]))::before { opacity: 0.8; }
+/* The strip they stand on, in the bars' colour. */
+[data-house][data-house-look="pixel"] .hk-tabs-wrap { border-bottom: 0; background: var(--hk-strip, var(--house-bar-head, var(--house-page))); padding: calc(2 * var(--pb-ap)) calc(3 * var(--pb-ap)) 0; }
+[data-house][data-house-look="pixel"] .hk-tab::after { display: none; }
+[data-house][data-house-look="pixel"] .hk-tabs { gap: calc(4 * var(--pb-ap)); padding-right: calc(var(--pb-d) * var(--pb-ap)); }
+
+/* ── Notices the older cards drew in amber take the theme's colours ── */
+[data-house][data-house-look="pixel"] :is([class*="border-amber-"], [class*="bg-amber-"]) { border-color: var(--house-accent); background: var(--house-title); border-radius: 0; }
+[data-house][data-house-look="pixel"] [class*="text-amber-"] { color: var(--house-accent-text); }

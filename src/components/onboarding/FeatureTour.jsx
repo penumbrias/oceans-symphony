@@ -141,6 +141,12 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", fullTourOnly: true,
     }),
 
+    s("welcome", {
+      emoji: "🌅", title: "A new day",
+      body: `In the new house, Home greets you the first time you open it each day: write down sleep, see where things were, add what's missing, then look at today. It stays on the New day tab, and opening by itself can be turned off there.`,
+      route: "/", target: "home-new-day", look: `the New day tab among Home's pages, in the new house`,
+    }),
+
     // ─── Classic-hosted v2 bars (classic look only — v2 has its own) ────────
     ...(!uiV2On ? [
       s("welcome", {
@@ -259,6 +265,41 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       emoji: "🌊", title: "The logo is the File menu",
       body: `In the new house on a phone, tap the logo in the wave header for every page and Search everything. Your pages run down the left, with Support always there, and Edit page sits at the bottom left.`,
       route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
+    }),
+    s("dashboard", {
+      emoji: "🗂️", title: "Keep several pages open",
+      body: `In the new house, the pages you have open sit in tabs near the top, on a phone too. + opens another and × closes one. To hide the row, tap Edit page, then the top bar, and use Content.`,
+      route: "/", target: ["house-page-tabs", "house-file"], look: `the row of tabs under the bars at the top`,
+    }),
+    s("dashboard", {
+      emoji: "📐", title: "Edit the page around you",
+      body: `In the new house, tap Edit page, then tap any bar or panel to open its menu. Drag the bright lines to resize a bar, or use its arrow button to move it. Nothing is saved until Done.`,
+      route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🧩", title: "Content: what it shows",
+      body: `In the new house, tap Edit page. The Content tab sets what the element shows: which buttons a bar has, their order, names and drawings, or what a panel lists.`,
+      route: "/", target: ["house-edit-content", "house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🎨", title: "Appearance: how it looks",
+      body: `In the new house, tap Edit page. The Appearance tab is the same for everything: presets, text, background, spacing, shape, outline and shadow. Grey italic rows do nothing for that element.`,
+      route: "/", target: ["house-edit-appearance", "house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🧺", title: "Restyle several elements together",
+      body: `In the new house, tap Edit page and pick Several at once in the Editing list. Tick what to change, and every change in Appearance goes to all of them.`,
+      route: "/", target: ["house-edit-element", "house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🟦", title: "Smooth or full pixel buttons",
+      body: `In the new house, tap Edit page and pick Buttons in the Editing list. Appearance, Size and place has Smooth and Full pixel. Content shows or hides their names.`,
+      route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
+    }),
+    s("dashboard", {
+      emoji: "🌊", title: "Colour the header wave",
+      body: `In the new house, tap Edit page and tap the top bar. The wave follows your theme until you change it: Appearance, Wave and logo has its shape, colours and an off switch; Background sets the sky.`,
+      route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {
       emoji: "🏠", title: "Switch houses in one tap",
@@ -455,7 +496,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("alters", {
       emoji: "🪪", title: `The new ${t.alter} sheet`,
-      body: `It asks for the basics first: name, pronouns, colour and picture. Add opens their profile, where Info holds the rest. "More details now" fills everything in before adding.`,
+      body: `It asks for the basics first: name, pronouns, colour and picture. Add opens their profile, where Info holds the rest. More can be filled in before adding, too.`,
       route: "/Home", target: ["new-alter-sheet", "alter-add-btn"], look: `the "New ${t.alter}" sheet (open it with Add)`,
     }),
     s("alters", {
@@ -465,8 +506,8 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("alters", {
       emoji: "📝", title: "Add several at once",
-      body: `"Add several at once" opens a quick list. Type names with commas between them, like "mark, amy, susan", or one per line. A colour or emoji is enough on its own.`,
-      route: "/Home", target: ["alters-add-several", "alter-add-btn"], look: `the "Add several at once" button below the ${t.alters}`,
+      body: `"Several" (in the new ${t.alter} sheet too) opens a quick list. Type names with commas between them, like "mark, amy, susan", or one per line. A colour or emoji is enough on its own.`,
+      route: "/Home", target: ["new-alter-how", "alters-add-several", "alter-add-btn"], look: `"+ Several", or "Add several at once" below the ${t.alters}`,
     }),
     s("alters", {
       emoji: "🌫️", title: "Not sure yet",
@@ -645,6 +686,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       emoji: "📆", title: "Go to a day",
       body: `Pick a date to go straight to that day; Now brings you back. In the new house, Day, 6 hours and Week change how much shows, and the arrows step through it.`,
       route: "/timeline", target: "timeline-jump", look: `the highlighted date and Now`,
+    }),
+    s("timeline", {
+      emoji: "↕️", title: "Across or down",
+      body: `In the new house, this button turns the timeline: time runs across the page, or down it with a column for each ${t.alter} and layer. Running down, hold an empty spot to add something at that time.`,
+      route: "/timeline", target: ["timeline-direction", "timeline-container"], look: `the highlighted button`,
     }),
     s("timeline", {
       emoji: "🎛️", title: "Timeline options",
@@ -833,7 +879,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("activities", {
       emoji: "🖐️", title: "Drag to move",
-      body: `In the new house, drag an entry to another time or day, and drag its bottom edge to change its length. On a touch screen, hold it first. Undo is on the note that follows.`,
+      body: `In the new house, drag an entry to another time or day, and drag its bottom edge to change its length, into other days too. On a touch screen, hold it first. Undo is on the note that follows.`,
       route: "/planner", target: ["planner-sections", "planner"],
     }),
     s("activities", {
@@ -1491,13 +1537,13 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("settings", {
       emoji: "🪟", title: "Display options as a page",
-      body: `In the new house, Display options opens right inside Settings, with its tabs across the top: Look, Text, Shape, Bars, Colour and Styles. "Open the full options" still opens everything over any page.`,
+      body: `In the new house, Display options opens right inside Settings, as one folding list: Look, Text, Shape, Bars, Colour and Styles. "Open the full options" still opens everything over any page.`,
       route: "/settings#display", target: ["settings-display-inspector", "settings-display-options"], look: `the Display options page`,
     }),
     s("settings", {
-      emoji: "🎨", title: "The look, on one tab",
-      body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges, the header wave and Penumblob's size. Each ${t.alter} keeps their own colour.`,
-      route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look tab`,
+      emoji: "🎨", title: "The look, in one place",
+      body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges and Penumblob's size. Each ${t.alter} keeps their own colour.`,
+      route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look section`,
     }),
     s("settings", {
       emoji: "👀", title: "Preview, live",

@@ -136,7 +136,7 @@ export function useCloseOnSupportJump(open, onOpenChange) {
 // board, widget or layout is lost. On the Home room the old Dashboard still
 // mounts, but only for the dialogs it hosts (Quick Check-In, ?action= links,
 // the welcome steps, notifications…), never its board.
-export const HOUSE_HOME_PAGES = Object.freeze(["today", "me", "plans", "board"]);
+export const HOUSE_HOME_PAGES = Object.freeze(["today", "me", "plans", "newday", "board"]);
 
 export function houseHomePage(search) {
   let p = null;

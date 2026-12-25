@@ -160,3 +160,9 @@
 [data-house] .hfr-frow.hk-btn:hover { text-decoration: none; background: color-mix(in srgb, var(--house-accent) 8%, transparent); }
 [data-house] .hfr-mini-btn.hk-btn { min-height: 0; padding: 0 0.25rem; font-size: var(--house-text-xs); }
 [data-house] .hfr-listpn > .hk-panel-head .hk-panel-title { flex: 1 1 auto; }
+
+/* The tick stays a thin square (owner, 2026-11-25), never a pixel button. */
+[data-house][data-house-look="pixel"] .hfr-tick.hk-btn.hk-btn { border: 1px solid var(--house-border); background: var(--house-well); padding: 0; }
+[data-house][data-house-look="pixel"] .hfr-tick.hk-btn.hk-btn::before { display: none; }
+[data-house][data-house-look="pixel"] .hfr-tick.hk-btn.hk-btn > * { translate: none; }
+[data-house][data-house-look="pixel"] .hfr-tick.hk-btn.hk-btn[aria-pressed="true"] { background: var(--house-accent); color: var(--house-on-accent); }

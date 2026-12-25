@@ -6,6 +6,8 @@ import React, { Suspense, useMemo } from "react";
 import { Clock } from "lucide-react";
 import { Row } from "@/house/kit/Content";
 import { HouseIconLite } from "@/house/frame/DoSheet";
+import { tileForPage } from "@/house/kit/frame/TileIcons";
+import { useHouse } from "@/house/tokens/HouseRoot";
 import { resolvePageTitle } from "@/house/frame/pageTitle";
 
 const GlobalSearch = React.lazy(() => import("@/components/dashboard/GlobalSearch"));
@@ -18,6 +20,8 @@ const bare = (path) => { const at = String(path).indexOf("?"); return at < 0 ? p
  * current path, left out of "Open recently". `onNavigate`: close the menu.
  */
 export default function FileMenu({ groups, recent = [], terms, formatAlter, here, onNavigate, autoFocus = false }) {
+  // The Tiles icon set draws the pages it has a drawing for.
+  const tiles = !useHouse()?.paint?.tokens?.icons;
   const recentRows = useMemo(() => recent
     .filter((r) => r?.path && bare(r.path) !== bare(here))
     .slice(0, 5)
@@ -45,7 +49,7 @@ export default function FileMenu({ groups, recent = [], terms, formatAlter, here
         <section key={g.id} aria-labelledby={`hp-ev-${g.id}`} className="hp-ev-group">
           <h3 id={`hp-ev-${g.id}`} className="house-label hp-subhead">{g.label}</h3>
           <ul className="hp-list">
-            {g.items.filter((p) => p.path).map((p) => <li key={p.id}><Row title={p.label} lead={p.icon ? <HouseIconLite icon={p.icon} page={p.id} /> : null} href={p.path} /></li>)}
+            {g.items.filter((p) => p.path).map((p) => <li key={p.id}><Row title={p.label} lead={p.icon ? <HouseIconLite icon={(tiles && tileForPage(p.id)) || p.icon} page={p.id} /> : null} href={p.path} /></li>)}
           </ul>
         </section>
       ))}

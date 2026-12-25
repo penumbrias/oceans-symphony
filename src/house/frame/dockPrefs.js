@@ -15,10 +15,13 @@
 //     AND on the way out, so a hand-edited or older value can't break a page;
 //   - an unreadable field is never overwritten blind: its raw text is kept
 //     under HOUSE_LAYOUT_KEPT_KEY first.
-// Edit mode (step 4.1) will add arrangements to the same field.
+// The frame's bars (sizes and sides, set in the frame's edit mode) are in the
+// same field under `frame`, one entry for the phone frame, one for the studio.
 //
 // Pure apart from the storage it is handed, so scripts/test-house-frame.mjs
 // can run it under node.
+
+import { FRAME_KINDS, readFrameLayout } from "@/lib/frameLook";
 
 export const HOUSE_LAYOUT_KEY = "symphony_house_layout_v1";
 export const HOUSE_LAYOUT_KEPT_KEY = "symphony_house_layout_v1_kept";
@@ -126,6 +129,16 @@ export function withDock(layout, pageKey, dock, patch, { sizeClass = "full", now
   return { ...(isObj(layout) ? layout : {}), v: 1, pages };
 }
 
+/** A new layout with one kind of frame's bars ("phone" | "studio") set. Everything else is kept. */
+export function withFrameLayout(layout, kind, bars, { now = Date.now() } = {}) {
+  if (!FRAME_KINDS.includes(kind)) return layout;
+  const base = isObj(layout) ? layout : { v: 1, pages: {} };
+  return { ...base, v: 1, frame: { ...(isObj(base.frame) ? base.frame : {}), [kind]: { ...readFrameLayout(bars, kind), _ut: now } } };
+}
+
+/** The bars' sizes and sides for one kind of frame. */
+export const frameLayoutFor = (layout, kind) => readFrameLayout(layout?.frame?.[kind], kind);
+
 function store(storage) {
   if (storage) return storage;
   try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; }
@@ -136,9 +149,10 @@ export function loadLayout(storage) {
   try { return parseLayout(s ? s.getItem(HOUSE_LAYOUT_KEY) : null).layout; } catch { return { v: 1, pages: {} }; }
 }
 
-/** The one writer. Fresh read, one change, write back. Returns the new layout (or null if storage refused). */
-export function saveDock(pageKey, dock, patch, opts = {}) {
-  const s = store(opts.storage);
+// The one writer. Fresh read, one change, write back. Returns the new
+// layout (or null if storage refused).
+function saveLayout(change, storage) {
+  const s = store(storage);
   if (!s) return null;
   let raw = null;
   try { raw = s.getItem(HOUSE_LAYOUT_KEY); } catch { return null; }
@@ -147,8 +161,17 @@ export function saveDock(pageKey, dock, patch, opts = {}) {
     // Keep what was there before writing over it.
     try { s.setItem(HOUSE_LAYOUT_KEPT_KEY, String(raw)); } catch { return null; }
   }
-  const next = withDock(parsed.layout, pageKey, dock, patch, opts);
+  const next = change(parsed.layout);
   try { s.setItem(HOUSE_LAYOUT_KEY, JSON.stringify(next)); } catch { return null; }
   try { window.dispatchEvent(new CustomEvent(HOUSE_LAYOUT_EVENT)); } catch { /* no window */ }
   return next;
+}
+
+export function saveDock(pageKey, dock, patch, opts = {}) {
+  return saveLayout((layout) => withDock(layout, pageKey, dock, patch, opts), opts.storage);
+}
+
+/** Edit mode's Done: one kind of frame's bars, whole. */
+export function saveFrameLayout(kind, bars, opts = {}) {
+  return saveLayout((layout) => withFrameLayout(layout, kind, bars, opts), opts.storage);
 }

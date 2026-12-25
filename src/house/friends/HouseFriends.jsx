@@ -187,7 +187,7 @@ export default function HouseFriends({ size = "full", tokens }) {
 
   // ── The Friends column (board 22, left) ──
   const list = (
-    <Panel className="hfr-pn hfr-listpn" title="Friends"
+    <Panel el="hfr-list" className="hfr-pn hfr-listpn" title="Friends"
       tools={<Button rank="quiet" className="hfr-poll" title="Refresh friends now" onClick={() => refetchFriends()}>{pollWords({ fetching: friendsFetching })}</Button>}>
       <div className="hfr-rows" data-tour="friends-list">
         {friendsLoading && friends.length === 0 ? <LoadingBlock label="Loading friends" rows={3} /> : null}
@@ -324,7 +324,7 @@ function FriendPanels({ identity, phone, onRemoved, ...props }) {
   const prefsFronters = v.fronters.filter((f) => Array.isArray(f.preferences) && f.preferences.length > 0);
 
   const head = (
-    <Panel className="hfr-pn hfr-headpn" title={<span className="hfr-headrow">
+    <Panel el="hfr-friend" className="hfr-pn hfr-headpn" title={<span className="hfr-headrow">
       <span className="hfr-bigsq" style={{ background: v.fronters[0]?.color || "var(--house-raised)" }} aria-hidden="true" />
       <span className="hfr-headtext">
         <span className="hfr-name">{friend.displayName || "Friend"}</span>
@@ -348,7 +348,7 @@ function FriendPanels({ identity, phone, onRemoved, ...props }) {
   );
 
   const theirFront = (
-    <Panel className="hfr-pn" title={`Who's ${v.ft.fronting} for them`} tools={<span className="hfr-note">{theirLevelWords(v.privacyLevel, v.ft)}</span>}>
+    <Panel el="hfr-front" className="hfr-pn" title={`Who's ${v.ft.fronting} for them`} tools={<span className="hfr-note">{theirLevelWords(v.privacyLevel, v.ft)}</span>}>
       <div className="hfr-body">
         {v.privacyLevel === "hidden" || v.fronters.length === 0 || v.privacyLevel === "count_only" ? (
           <p className="hfr-p">{friendFrontSummary(friend)}</p>
@@ -607,7 +607,7 @@ function ShowWhenPanel({ terms }) {
   };
 
   return (
-    <Panel className="hfr-pn" title={`Show when ${terms.fronting}`} tools={<span className="hfr-note">{`per ${terms.alter}`}</span>}>
+    <Panel el="hfr-show-when" className="hfr-pn" title={`Show when ${terms.fronting}`} tools={<span className="hfr-note">{`per ${terms.alter}`}</span>}>
       <div className="hfr-body hfr-body--tight" data-tour="friends-show-when">
         {live.length > 8 ? <TextField label={`Find ${an(terms.alter)}`} value={q} onChange={setQ} placeholder="Name or alias" /> : null}
         {live.length === 0 ? <p className="hfr-p hfr-dim">{`No ${terms.alters} yet.`}</p> : (

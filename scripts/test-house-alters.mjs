@@ -309,7 +309,7 @@ test("the room writes only through the write paths", () => {
 
 test("the phone docks the profile's bar in its bottom zone, above its own bar", () => {
   const f = read("src/house/phone/HousePhoneFrame.jsx");
-  const at = f.indexOf("<AttentionLine"); const bar = f.indexOf("roomTools.bar}"); const phoneBar = f.indexOf("<StatusBar");
+  const at = f.indexOf("<AttentionLine"); const bar = f.indexOf("roomTools.bar}"); const phoneBar = f.indexOf("<FrameStatus");
   assert.ok(at > 0 && bar > at && phoneBar > bar, "attention line, then the room's bar, then the frame's status bar");
   const p = read("src/house/alters/HouseAlterProfile.jsx");
   assert.ok(/items: menuItems, bar \}/.test(p), "the profile hands its bar to the frame");
@@ -336,6 +336,22 @@ test("the room's classes stay out of the frame's and kit's CSS (and it brings no
   assert.ok(!/^\s*\[data-house\][^{]*\.hk-[a-z-]+\s*\{[^}]*\}/m.test(css.replace(/\.hal[a-z-]*[^{]*\.hk-/g, "")), "alters.css defines no bare kit class");
   assert.ok(!/!important/.test(css));
   for (const f of ["HouseAlters.jsx", "HouseAlterProfile.jsx"]) assert.ok(read(`src/house/alters/${f}`).includes("alters/alters.css"), `${f} imports its CSS (the phone needs it)`);
+});
+
+test("a session's length in short words", () => {
+  assert.equal(M.sessionLength("2026-12-01T10:00:00Z", "2026-12-02T13:05:00Z"), "1d 3h");
+  assert.equal(M.sessionLength("2026-12-01T10:00:00Z", "2026-12-01T10:00:40Z"), "40s");
+  assert.equal(M.sessionLength("2026-12-01T10:00:00Z", "2026-12-01T09:00:00Z"), "0s", "never negative");
+});
+
+test("the new alter sheet and the journal editor open only inside the house", () => {
+  for (const f of ["src/components/alters/AlterEditModal.jsx", "src/components/shared/QuickPeopleSheet.jsx"]) {
+    const text = read(f);
+    assert.ok(/useHouseSheet\(\)/.test(text) && /NewAlter/.test(text), `${f} asks the house first`);
+  }
+  assert.ok(/useHouseSheet\(\)\?\.JournalEditor/.test(read("src/components/journal/JournalEditorModal.jsx")));
+  const editor = read("src/house/write/HouseJournalEditor.jsx");
+  assert.ok(!/entities\.|saveEditedJournal/.test(editor), "the house editor never writes a record itself");
 });
 
 console.log(`\n${passed} passed.`);

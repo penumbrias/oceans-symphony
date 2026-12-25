@@ -17,7 +17,8 @@
 //   Fonts           the accessibility font prefs (useAccessibility.js)
 //   Border, bevel,  ui_pixel.line, ui_pixel.bevel, ui_pixel.corners
 //   corners
-//   Icons           ui_pixel.icons ("classic" = round ends)
+//   Icons           ui_pixel.icons (unset = Tiles, "pixel", "classic")
+//   Bars, buttons   ui_pixel.frame, edited in the frame's own edit mode
 //   Header wave     ui_pixel.wave (off | stepped | smooth) + wave_color_custom
 //   Penumblob       ui_pixel.guide (small | hidden)
 
@@ -137,7 +138,7 @@ export function waveChoice(paint) {
 // they are not paint. The theme colours are put away as a kept preset
 // (stashAndClearCustomColors), never thrown away.
 export const LOOK_RESET_PIXEL_KEYS = Object.freeze([
-  "outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "line", "icons", "wave", "swatches", "type",
+  "outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "line", "icons", "frame", "panels", "wave", "swatches", "type",
 ]);
 
 // The ui_pixel patch for a reset, and the one that undoes it.

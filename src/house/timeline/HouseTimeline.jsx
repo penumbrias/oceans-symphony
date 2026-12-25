@@ -29,7 +29,7 @@ import { Sheet } from "@/house/kit/Sheet";
 import {
   useDayTimeline, DayTimelinePanel, DayInfoPanel, DayLayersPanel, TimelineOptionsSheet, useDayEditors, dayWords,
 } from "@/house/day/DayParts";
-import { landingFrom, resolveLanding, LANDING_PARAMS } from "@/house/day/dayView";
+import { hhmmOf, landingFrom, resolveLanding, LANDING_PARAMS } from "@/house/day/dayView";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
 import "@/house/day/day.css";
@@ -108,7 +108,7 @@ export default function HouseTimeline({ size = "full", tokens, onSetFront }) {
   // Studio: Info shows who's in front now when nothing is picked (board 01).
   const liveFront = tl.groups.find((g) => g.id === "fronting")?.rows.flatMap((r) => r.items).find((it) => !it.end);
   const shown = pick || (!phone && liveFront ? { key: liveFront.key, label: liveFront.label, ref: liveFront.ref } : null);
-  const add = () => editors.open({ kind: "addAt", day: tl.firstDay });
+  const add = (at) => editors.open({ kind: "addAt", day: at || tl.firstDay, time: at ? hhmmOf(at) : undefined });
 
   const timeline = (
     <div className="ht-canvas" data-tour="timeline-container">

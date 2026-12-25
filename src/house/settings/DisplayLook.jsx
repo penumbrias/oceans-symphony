@@ -17,7 +17,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/house/kit/Button";
-import { PageTabs } from "@/house/kit/Panel";
+import { FoldList, FoldSection } from "@/house/kit/FoldList";
 import { Segmented, SliderRow } from "@/house/kit/Choices";
 import { NestedPicker } from "@/house/kit/Pickers";
 import { HousePopups } from "@/house/kit/KitLayer";
@@ -43,9 +43,10 @@ import {
 } from "@/lib/useAccessibility";
 import { useBoardField } from "@/lib/boardWriter";
 import { resolveUserStyles } from "@/lib/widgetLook";
+import { FRAME_EDIT_EVENT } from "@/house/frame/useFrameEdit";
 import {
   LOOK_SWATCHES, LOOK_SLIDERS, swatchTarget, swatchShown, swatchIsOwn, themeDraft,
-  waveChoice, lookResetPatch, houseBodyOptions, houseHeadingOptions, isUnchosenBody,
+  lookResetPatch, houseBodyOptions, houseHeadingOptions, isUnchosenBody,
   HOUSE_BODY_DEFAULT_ID, HOUSE_HEADING_DEFAULT_ID,
 } from "@/house/settings/lookModel";
 
@@ -72,11 +73,21 @@ function useSettled(ms = 250) {
 
 export default function DisplayLookPage({ onOpenSheet, phone = false }) {
   const tr = useT();
-  const [tab, setTab] = useState(() => {
-    try { return sessionStorage.getItem("os_bars_focus") ? "bars" : "look"; } catch { return "look"; }
-  });
+  // One folding list (owner's drawing, 2026-12-21) instead of a tab strip.
+  // The old Display options sheet draws every section but Look, so one of
+  // its sections is open at a time; Look can stay open beside it.
+  const startBars = (() => { try { return !!sessionStorage.getItem("os_bars_focus"); } catch { return false; } })();
+  const [lookOpen, setLookOpen] = useState(!startBars);
+  const [tab, setTab] = useState(startBars ? "bars" : null);
+  const goTo = (id) => {
+    setTab(id);
+    setTimeout(() => {
+      const head = document.getElementById(`inspector-tab-${id}`);
+      head?.scrollIntoView({ block: "start" });
+      head?.focus({ preventScroll: true });
+    }, 60);
+  };
   const tabs = [
-    { id: "look", label: "Look" },
     { id: "text", label: tr("editSheet.tabText") },
     { id: "shape", label: tr("editSheet.tabShape") },
     { id: "bars", label: tr("editSheet.bars") },
@@ -85,16 +96,16 @@ export default function DisplayLookPage({ onOpenSheet, phone = false }) {
   ];
   return (
     <div className="hst-insp hst-lk" data-tour="settings-display-inspector" data-phone={phone || undefined}>
-      <div className="hst-insp-tabs">
-        <PageTabs label="Display options" idPrefix="inspector" value={tab} onChange={setTab} tabs={tabs} />
-      </div>
-      {tab === "look" ? (
-        <LookTab onTab={setTab} />
-      ) : (
-        <Suspense fallback={<LoadingBlock label="Loading Display options" />}>
-          <div className="hst-lk-old"><UiEditSheet tab={tab} scopeless renderTabs={() => null} /></div>
-        </Suspense>
-      )}
+      <FoldList label="Display options">
+        <FoldSection title="Look" headId="inspector-tab-look" open={lookOpen} onToggle={setLookOpen}><LookTab onTab={goTo} /></FoldSection>
+        {tabs.map((t) => (
+          <FoldSection key={t.id} title={t.label} headId={`inspector-tab-${t.id}`} open={tab === t.id} onToggle={(v) => setTab(v ? t.id : null)}>
+            <Suspense fallback={<LoadingBlock label="Loading Display options" />}>
+              <div className="hst-lk-old"><UiEditSheet tab={t.id} scopeless renderTabs={() => null} /></div>
+            </Suspense>
+          </FoldSection>
+        ))}
+      </FoldList>
       <div className="hst-insp-foot">
         <Button rank="quiet" onClick={onOpenSheet}>Open the full options</Button>
       </div>
@@ -203,7 +214,6 @@ function LookTab({ onTab }) {
   };
 
   const homeField = useBoardField();
-  const lookChoice = waveChoice(paint);
 
   // ── Theme: Resprite (cream, the house's own) or Night ──
   // A theme is paint only; the layout never changes with it. Picking one
@@ -233,7 +243,7 @@ function LookTab({ onTab }) {
   ];
 
   return (
-    <div className="hst-lk-tab" role="tabpanel" aria-labelledby="inspector-tab-look" data-tour="settings-look">
+    <div className="hst-lk-tab" data-tour="settings-look">
       <LookRow label="Look">
         <Segmented label="Look" value={look} onChange={(v) => { if (v !== look) writeUiLook(v, opts); }}
           options={[{ value: "pixel", label: "Pixel" }, { value: "smooth", label: "Smooth" }]} />
@@ -296,23 +306,22 @@ function LookTab({ onTab }) {
       ))}
 
       <LookRow label="Icons">
-        <Segmented label="Icons" value={px.icons === "classic" ? "classic" : "pixel"}
-          onChange={(v) => writePixel({ icons: v === "classic" ? "classic" : "" })}
-          options={[{ value: "pixel", label: "Pixel" }, { value: "classic", label: "Classic" }]} />
+        <Segmented label="Icons" value={px.icons || "tiles"}
+          onChange={(v) => writePixel({ icons: v === "tiles" ? "" : v })}
+          options={[{ value: "tiles", label: "Tiles" }, { value: "pixel", label: "Pixel" }, { value: "classic", label: "Classic" }]} />
         <Button onClick={() => onTab("bars")}>My icon pack</Button>
       </LookRow>
 
+      <LookRow label="Bars and buttons">
+        <Button onClick={() => window.dispatchEvent(new CustomEvent(FRAME_EDIT_EVENT))}>Edit them on the screen</Button>
+        <span className="hst-lk-hint">size, place, outline, shadow, corners, spacing and colours</span>
+      </LookRow>
+
+      {/* The wave's settings live with the rest of the top bar's (owner,
+          2026-12-25); this only opens them. */}
       <LookRow label="Header wave">
-        <Segmented label="Header wave" value={lookChoice} onChange={(v) => writePixel({ wave: v })}
-          options={[{ value: "off", label: "Off" }, { value: "stepped", label: "Stepped" }, { value: "smooth", label: "Smooth" }]} />
-        <span className="hst-lk-sw hst-lk-sw--one">
-          <HousePopups>
-            <ColorPicker compact caption={false} label="Wave colour" value={swatchShown("wave", paint, roles) || "#6D73B0"}
-              onChange={(hex) => setSwatch("wave", hex)}
-              onClear={swatchIsOwn("wave", px, row) ? () => clearSwatch("wave") : undefined} />
-          </HousePopups>
-        </span>
-        <span className="hst-lk-hint">wave colour, still when Reduce motion is on</span>
+        <Button onClick={() => window.dispatchEvent(new CustomEvent(FRAME_EDIT_EVENT, { detail: { part: "head", tab: "appearance" } }))}>Edit it with the top bar</Button>
+        <span className="hst-lk-hint">drawn, smooth or off, and its colours. It follows your theme until you pick some</span>
       </LookRow>
 
       <LookRow label="Penumblob">
@@ -335,7 +344,7 @@ function LookTab({ onTab }) {
           </div>
         )}>
         <p className="hst-lk-sheet-p">
-          Colours, fonts, border, bevel, corners, icons and the header wave go back to the house&apos;s own.
+          Colours, fonts, border, bevel, corners, icons, the bars&apos; and buttons&apos; look and the header wave go back to the house&apos;s own.
           Your colours are kept under Styles as a preset, and Undo brings everything back.
           The Look choice and Penumblob stay as they are.
         </p>

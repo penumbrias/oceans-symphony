@@ -18,6 +18,66 @@
 
 export const CHANGELOG = [
   {
+    date: "December 25, 2026",
+    changes: [
+      { type: "improve", text: "New house: a greyed-out row in Edit page now says why when you tap it. Drawing, for Full pixel buttons, has a button that turns it on." },
+      { type: "feature", text: "New house: adding someone new has its own sheet, for one person or several at once, and what you typed is kept if you close it." },
+      { type: "improve", text: "New house: every page of a profile (notes, fronting, links, board, messages, options and Info) is redrawn to match the rest." },
+      { type: "feature", text: "New house: Home shows how long each person has been in front, adds someone in one tap, and lists earlier statuses you can fix." },
+      { type: "improve", text: "New house: journal entries are written on a clean page, with the folder, writer, day and lock beside it." },
+      { type: "fix", text: "New house: while writing a journal entry, Info no longer shows the details of a different entry." },
+      { type: "fix", text: "Pixel font: ~ now has its own wavy shape, so ~commands no longer look like -signposts." },
+      { type: "feature", text: "New house: every bar, button, panel and widget now has the same edit menu. Content sets what it shows, Appearance sets how it looks." },
+      { type: "feature", text: "New house: choose which buttons sit on the tools and the side bar, in what order, with your own names and drawings, and add any page as a button." },
+      { type: "feature", text: "New house: Edit page also changes the panels on a page: their name, look and contents, and which panels Home shows." },
+      { type: "feature", text: "New house: save a look as a preset, choose which parts of it to use, and change several elements at once." },
+      { type: "feature", text: "New house: page tabs now work on the phone too. Hide them in Edit page → Top bar → Content." },
+      { type: "improve", text: "New house: the header wave follows your theme's colours, and all its settings now sit with the top bar in Edit page." },
+      { type: "fix", text: "New house: the edit pencil, the tab close buttons and the icons in the edit menu are no longer oversized." },
+      { type: "feature", text: "New house: a welcome for the first time you open the app each day. Write down sleep, see where things were, add what's missing, then look at today." },
+      { type: "feature", text: "New house: a draft of the new setup to click through, in Settings → Setup. Nothing in it is saved." },
+      { type: "improve", text: "New house: the Timeline's Add can log something you did, at the time it happened." },
+    ],
+  },
+  {
+    date: "December 23, 2026",
+    version: "0.406.0",
+    changes: [
+      { type: "feature", text: "New house: pick your own colours for the header wave, its sky and the logo, in Edit page → Top bar." },
+      { type: "fix", text: "New house: popups on a phone no longer hang off the bottom of the screen, so you can reach their last buttons." },
+      { type: "feature", text: "New house: buttons can be \"Full pixel\", with big visible pixels in small, medium or large. It's in Edit page → Buttons." },
+      { type: "improve", text: "New house: the bottom bar is slimmer and shows the app's version. You can make it slimmer still, or hide the version, in Edit page → Bottom bar." },
+    ],
+  },
+  {
+    date: "December 22, 2026",
+    version: "0.404.0",
+    changes: [
+      { type: "feature", text: "New house: the timeline can run down the page, like the old one. The button beside + switches between across and down." },
+      { type: "fix", text: "New house: in the planner, pressing and dragging can now run across several days, and so can dragging the end of a plan." },
+      { type: "improve", text: "New house: every button, tab, field and arrow now uses the hand-drawn pixel buttons, with their stepped corners and shadow." },
+      { type: "improve", text: "New house: the Night colours are now the blues from the hand-drawn design. The amber is gone." },
+      { type: "feature", text: "New house: a \"Tiles\" icon set, hand-drawn by the maker of the app. The earlier sets are still in Display options → Look → Icons." },
+      { type: "feature", text: "New house: \"Edit page\" lets you drag the edges of the top bar, tools, side bar and bottom bar to resize them, move bars to another side, and style each one." },
+      { type: "feature", text: "New house: tool buttons have their own size, spacing, corners, outline and shadow." },
+      { type: "improve", text: "New house: Display options and the timeline's options are one folding list instead of tabs." },
+    ],
+  },
+  {
+    date: "December 19, 2026",
+    changes: [
+      { type: "fix", text: "Phone apps: importing a backup with lots of pictures no longer runs out of memory, which on iPhone lost the pictures and kept reloading the app." },
+      { type: "improve", text: "Settings → About has a link to join the iPhone and iPad beta on TestFlight." },
+    ],
+  },
+  {
+    date: "December 6, 2026",
+    version: "0.376.5",
+    changes: [
+      { type: "fix", text: "iPhone and iPad: taking a photo (for example a new profile picture) no longer closes the app." },
+    ],
+  },
+  {
     date: "December 6, 2026",
     changes: [
       { type: "improve", text: "New house: Night is now the default colours; the Resprite cream stays a theme you can pick." },

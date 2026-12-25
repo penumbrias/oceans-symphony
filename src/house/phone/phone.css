@@ -94,7 +94,7 @@
    once the frame is gone (this sheet stays loaded until a reload). */
 :root:has([data-house-phone]) [data-os-overlay] { bottom: var(--house-sheet-bottom, 0px); }
 :root:has([data-house-phone]) [data-os-dialog] { --os-sab: var(--house-dialog-sab); }
-:root:has([data-house-phone]) [data-os-sheet][data-side="bottom"] { bottom: var(--house-sheet-bottom, 0px); left: var(--house-sheet-left, 0px); --os-sab: 0px; }
+:root:has([data-house-phone]) [data-os-sheet][data-side="bottom"] { bottom: var(--house-sheet-bottom, 0px); left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); --os-sab: 0px; }
 :root:has([data-house-phone]) [data-os-sheet][data-side="left"],
 :root:has([data-house-phone]) [data-os-sheet][data-side="right"] { bottom: var(--house-sheet-bottom, 0px); height: auto; }
 [data-house].hp-bottom { pointer-events: auto; }
@@ -107,27 +107,28 @@
 [data-house] .hp-logo-link { display: inline-flex; align-items: center; justify-content: center; width: var(--house-target); height: var(--house-target); }
 [data-house] .hp-logo { width: 2rem; height: 2rem; object-fit: contain; image-rendering: pixelated; border: var(--house-px-line, 1px) solid var(--house-outline); }
 [data-house][data-house-look="pixel"].hp-head { border-bottom: var(--house-px-line, 1px) solid var(--house-outline); min-height: 3.5rem; }
-[data-house][data-house-look="pixel"].hp-head .hk-iconbtn.hk-btn--secondary { width: 2.75rem; height: 2.75rem; }
 [data-house-phone] .hp-canvas--room { padding: 0; }
 
 
 /* ── The Resprite frame (owner, 2026-11-28) ─────────────────────────
    header (the sprite wave, the logo = File, the page's name) · the tool
    row · the rail of places down the left beside the page · the attention
-   line · the status bar with Edit page at its left. The header's sprite
-   art keeps its own deep navy, so the cream theme and Night both sit
-   under the same wave. */
+   line · the status bar with Edit page at its left. The header's wave
+   takes the theme's colours (waveTheme.js); in Night it is as drawn. */
 [data-house].hp-head[data-wave="sprite"] {
-  --hp-art-deep: #092236; --hp-art-cream: #EFE9C8;
-  min-height: var(--house-target); flex-wrap: nowrap;
+  --hp-art-deep: var(--hb-head-bg, var(--hb-wave-sky, #092236)); --hp-art-cream: var(--hb-wave-ink, #EFE9C8);
+  min-height: var(--house-target);
   padding-top: min(env(safe-area-inset-top, 0px), 64px);
   background: var(--hp-art-deep); color: var(--hp-art-cream);
   border-bottom: 1px solid var(--house-outline);
 }
+/* On a row of its own, the name keeps clear of the drawn logo (138 px). */
+@container hp-head (max-width: 20em) {
+  [data-house] .hk-swave ~ .hp-titles { flex: 1 0 calc(100% - 146px); margin-left: 138px; }
+}
 [data-house].hp-head[data-wave="sprite"] .hp-title { text-shadow: 1px 1px 0 var(--hp-art-deep); }
 [data-house].hp-head[data-wave="sprite"] .hp-sub { color: var(--hp-art-cream); opacity: 0.85; }
 [data-house].hp-head:not([data-wave="sprite"]) { min-height: var(--house-target); flex-wrap: nowrap; }
-[data-house].hp-head .hk-swave { top: min(env(safe-area-inset-top, 0px), 64px); }
 [data-house].hp-head > :not(.hk-swave):not(.hk-wave) { position: relative; z-index: 1; }
 [data-house] .hp-head .hp-titles { padding: 0 var(--house-space-1); }
 [data-house] .hp-head .hp-title { font-size: var(--house-frame-text-sm); }
@@ -139,16 +140,28 @@
 [data-house-phone] .hp-mid > .hp-canvas { flex: 1 1 auto; min-width: 0; }
 
 /* Sheets and the old dialogs start right of the rail (Support stays live). */
-:root:has([data-house-phone]) [data-os-overlay] { left: var(--house-sheet-left, 0px); }
+:root:has([data-house-phone]) [data-os-overlay] { left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); }
 [data-house].hp-head > .hk-swave { position: absolute; left: 0; right: 0; z-index: 0; }
-/* Header buttons over the art: the prototype's dark glass, cream glyphs. */
-[data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary) {
-  background: rgb(9 34 54 / 0.55); color: var(--hp-art-cream);
-  border-color: var(--hp-art-deep); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.15);
-}
-[data-house][data-house-look].hp-head[data-wave="sprite"] .hk-btn.hk-btn:not(.hk-btn--primary):hover { background: rgb(9 34 54 / 0.8); }
 /* The old dialogs (full width on a phone) start right of the rail too, so
    Support on the rail stays one tap away with one open (§14). */
 :root:has([data-house-phone]) [data-os-dialog][data-state="open"] {
-  left: var(--house-sheet-left, 0px); right: 0; width: auto; max-width: none; transform: none; translate: none;
+  left: var(--house-sheet-left, 0px); right: var(--house-sheet-right, 0px); width: auto; max-width: none;
+  /* Only the sideways centring goes: their top is still the middle of the
+     free space, so without the upward half a tall one hangs off the foot of
+     the screen where no scrolling reaches it. */
+  --tw-translate-x: 0px; --tw-enter-translate-x: 0px; --tw-exit-translate-x: 0px;
 }
+/* The side bar on the other side (edit mode). */
+[data-house-phone] .hp-mid[data-rail="right"] > .hp-rail-wrap { order: 2; }
+[data-house].hp-head { --hb-head-safe: min(env(safe-area-inset-top, 0px), 64px); }
+
+/* An older page draws some of its popups inside itself, so they used to lie
+   under the bars with their foot out of reach. While one is open, the page
+   comes up over the bars, as those popups expect. */
+[data-house-phone] .hp-canvas:has(:is(.fixed.inset-0, .fixed[role="dialog"], .fixed[role="menu"], .fixed[role="listbox"]):not(.pointer-events-none)) { z-index: 60; }
+
+/* The open pages as tabs, under the bars: one slim row. */
+[data-house].hp-tabs-scope { flex: 0 0 auto; position: relative; z-index: 2; min-width: 0; }
+[data-house].hp-tabs-scope .hk-otabs { padding: 2px var(--house-space-1) 0; }
+[data-house].hp-tabs-scope .hk-otab { flex: 0 1 auto; }
+[data-house].hp-tabs-scope .hk-otab-x { min-width: 2.25rem; width: 2.25rem; }

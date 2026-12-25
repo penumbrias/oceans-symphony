@@ -6,6 +6,7 @@
 //   Rail      the pages, top to bottom down the left edge, with Support
 //             on it (one tap away on every screen) and "Every page" at
 //             the foot
+//   ToolCorner Home, where the tool row meets the rail
 //   ToolButton one 44 px tool: an icon, an optional short label, its name
 //             as its accessible name and tooltip
 //
@@ -17,12 +18,15 @@ import { Link } from "react-router-dom";
 import HouseIcon from "@/house/tokens/HouseIcon";
 import "./resprite.css";
 
-export function ToolButton({ icon, label, text, onClick, to, current = false, pressed, expanded, haspopup, tour, disabledReason, className = "" }) {
+export function ToolButton({ icon, label, name, text, onClick, to, current = false, pressed, expanded, haspopup, tour, disabledReason, className = "" }) {
   const off = !!disabledReason;
   const body = (
     <>
-      <HouseIcon icon={icon} size="frame" />
+      <HouseIcon icon={icon} size="tool" />
       {text ? <span className="hk-tool-text">{text}</span> : null}
+      {/* The name under the icon, drawn only while the bar is dragged big
+          enough to hold it (resprite.css); the button is always named. */}
+      {text ? null : <span className="hk-tool-name" aria-hidden="true">{name || label}</span>}
     </>
   );
   const common = {
@@ -57,12 +61,14 @@ export function FileButton({ label, expanded, onClick, children }) {
 }
 
 export const ToolSep = () => <span className="hk-tool-sep" aria-hidden="true" />;
+/** Home, in the corner where the tool row meets the side bar (owner's drawing). */
+export const ToolCorner = ({ children }) => <span className="hk-tool-corner">{children}</span>;
 export const ToolPush = () => <span className="hk-tool-push" aria-hidden="true" />;
 
-export function ToolRow({ label, children }) {
-  return <div className="hk-toolrow" role="toolbar" aria-label={label}>{children}</div>;
+export function ToolRow({ label, side, children }) {
+  return <div className="hk-toolrow" data-bar="tools" data-side={side} role="toolbar" aria-label={label}>{children}</div>;
 }
 
 export function Rail({ label = "Pages", children }) {
-  return <nav className="hk-rail" aria-label={label}>{children}</nav>;
+  return <nav className="hk-rail" data-bar="rail" aria-label={label}>{children}</nav>;
 }

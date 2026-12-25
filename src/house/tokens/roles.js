@@ -15,6 +15,8 @@
 import { mix } from "@/house/paint/translate";
 import { readableOnAll, onFill, roleFailures, worstRatio as worst } from "@/house/tokens/contrast";
 import { CONTRAST } from "@/house/tokens/scales";
+import { pixelButtonVars } from "@/lib/pixelButton";
+import { SMALL_ICONS } from "@/house/kit/frame/sprites/smallIcons";
 
 // The pixel look's two fonts (owner, 2026-11-28: "distinct header and body
 // fonts, but both a pixel style"; 2026-12-03: VT323 and Pixelify, then
@@ -94,7 +96,7 @@ function buildRoles(sw, variant, highContrast) {
     accent: sw.accent,
     danger: sw.warning,
     border: mix(panel, sw.text, 0.45),
-    divider: mix(panel, sw.text, 0.18),
+    divider: sw.line || mix(panel, sw.text, 0.18),
     bevelLight: sw.bevelLight,
     bevelDark: sw.outline,
     outline: sw.outline,
@@ -106,7 +108,33 @@ function buildRoles(sw, variant, highContrast) {
     // status bar): the pixel title-bar override when set, else the raised
     // colour. The raised bevel: a lighter step of it, for buttons.
     title: sw.titleBar || raised,
-    bevelRaised: sw.bevelOwn ? sw.bevel : mix(sw.titleBar || raised, sw.text, 0.2),
+    bevelRaised: sw.bevelOwn ? sw.bevel : sw.line || mix(sw.titleBar || raised, sw.text, 0.2),
+  };
+}
+
+// The owner's drawing (button sheet and layout, 2026-12-21), as sampled.
+const DRAWN_BUTTON = Object.freeze({ face: "#112A3E", cast: "#2C567C", glyph: "#4A7CB2", shade: "#315E8B", hover: "#183852", down: "#14354F" });
+const DRAWN_BAR = Object.freeze({ face: "#092236", cast: "#244E74", glyph: "#4A7CB2", shade: "#315E8B", hover: "#112F49", down: "#14354F" });
+const DRAWN_BARS = Object.freeze({ head: "#13385A", tools: "#0E2E48", rail: "#295683", status: "#13385A" });
+
+// The pixel buttons' colours: the drawing's own in its own theme, else the
+// same steps worked out from the theme's (a face, a shadow lighter than it,
+// a glyph in the accent and its shade).
+function buttonColours(r, drawn, highContrast) {
+  const shadeOf = (ink, face) => mix(ink, face, 0.42);
+  const lift = (c) => mix(c, r.text, 0.1);
+  const base = drawn ? DRAWN_BUTTON : (() => {
+    const glyph = readableOnAll(r.accent, [r.raised], CONTRAST.part);
+    return { face: r.raised, cast: highContrast ? r.border : mix(r.raised, r.accent, 0.5), glyph, shade: shadeOf(glyph, r.raised), hover: lift(r.raised), down: lift(r.raised) };
+  })();
+  const on = drawn ? "#295683" : r.accent;
+  return {
+    ...base, frame: drawn ? DRAWN_BAR : base,
+    text: readableOnAll(r.text, [base.face, base.hover], CONTRAST.text), bright: readableOnAll(r.text, [base.face], CONTRAST.text),
+    on, onCast: drawn ? "#4A7CB2" : mix(r.accent, r.text, 0.35), onText: drawn ? r.text : r.onAccent,
+    danger: r.danger, dangerCast: mix(r.danger, r.page, 0.45), onDanger: r.onDanger,
+    outline: highContrast ? r.border : r.outline, edge: highContrast,
+    lift, shadeOf, readable: (bg) => onFill(bg, CONTRAST.text),
   };
 }
 
@@ -164,7 +192,7 @@ function buildFonts(fonts, look, lookType) {
   };
 }
 
-export function houseTokens(paint, { look, highContrast = false } = {}) {
+export function houseTokens(paint, { look, highContrast = false, screen = {} } = {}) {
   const l = houseLook(look);
   const variant = paint?.tokens?.variant === "light" ? "light" : "dark";
   const sw = paint?.tokens?.swatches || {};
@@ -195,11 +223,24 @@ export function houseTokens(paint, { look, highContrast = false } = {}) {
   if (l === "pixel" && Number.isFinite(t.line)) vars["--house-px-line"] = `${t.line}px`;
   if (l === "pixel" && Number.isFinite(t.bevel)) vars["--house-px-bevel"] = `${t.bevel}px`;
   if (l === "pixel" && Number.isFinite(t.pxCorners)) vars["--house-px-corner"] = `${t.pxCorners}px`;
+  // The bars, in the drawing's colours; another theme's are its panel's.
+  const drawn = !!sw.drawn && !highContrast;
+  if (l === "pixel" && drawn) for (const [bar, c] of Object.entries(DRAWN_BARS)) vars[`--house-bar-${bar}`] = c;
+  if (l === "pixel" && drawn) vars["--house-bar-line"] = "0px"; // drawn with no outlines: the colours part the bars
+  // Every button, tab, field and round arrow is the owner's pixel art, in
+  // these colours and the person's own corners, shadow and outline.
+  const buttonVars = l === "pixel"
+    ? (b) => pixelButtonVars(buttonColours(roles, drawn, !!highContrast), highContrast ? shapeOnly(b) : b, { ...screen, round: { off: SMALL_ICONS.toggleOn, on: SMALL_ICONS.dot } })
+    : null;
+  if (buttonVars) Object.assign(vars, buttonVars(t.frame?.buttons));
   // Icons: "classic" gives the line icons round ends in the pixel look too.
   if (t.icons === "classic") { vars["--house-icon-cap"] = "round"; vars["--house-icon-join"] = "round"; }
 
-  return { look: l, variant, highContrast: !!highContrast, roles, fonts, shape, vars, failures: roleFailures(roles), adjusted };
+  return { look: l, variant, highContrast: !!highContrast, roles, fonts, shape, vars, buttonVars, failures: roleFailures(roles), adjusted };
 }
+
+// High contrast keeps the person's shapes and leaves their colours out.
+const shapeOnly = (b) => Object.fromEntries(Object.entries(b || {}).filter(([k]) => typeof b[k] === "number" || k === "lineStyle"));
 
 function kebab(s) {
   return s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();

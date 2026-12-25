@@ -458,7 +458,7 @@ function GroupPage({ group, groups, alters, alterById, bulletins, page, setPage,
     </li>
   );
   const membersPanel = (
-    <Panel key="members" className="hgr-pn hgr-grow" title={t.Alters}
+    <Panel el="hgr-members" key="members" className="hgr-pn hgr-grow" title={t.Alters}
       tools={<><span className="hgr-note">{members.length}</span><Button rank="secondary" data-tour="groups-members" onClick={onMembers}>{`Choose ${t.alters}`}</Button></>}>
       {members.length || owner ? (
         <ul className="hgr-members">
@@ -507,7 +507,7 @@ function GroupPage({ group, groups, alters, alterById, bulletins, page, setPage,
   else if (page === "notes") body = notesPanel(true);
   else if (page === "fronting") {
     body = (
-      <Panel className="hgr-pn" title={t.Fronting}>
+      <Panel el="hgr-fronting" className="hgr-pn" title={t.Fronting}>
         <div className="hgr-old"><BoardSubjectContext.Provider value={{ type: "group", id: group.id }}><GroupFrontingWidget settings={{}} mode="expanded" /></BoardSubjectContext.Provider></div>
       </Panel>
     );

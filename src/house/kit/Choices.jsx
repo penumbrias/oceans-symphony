@@ -20,9 +20,11 @@
 //                old house's SettingRows SliderRow (inherited values dashed,
 //                a × to go back to inherited, a vertical swipe on the track
 //                scrolls instead of moving the thumb), in the house's look.
+//                `nudge`: a small arrow each side moves it one step, as the
+//                owner's drawing of the edit menu has.
 
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Check, Minus, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Minus, X } from "lucide-react";
 import HouseIcon from "@/house/tokens/HouseIcon";
 import { Button, IconButton } from "@/house/kit/Button";
 import { Sheet } from "@/house/kit/Sheet";
@@ -254,7 +256,7 @@ export function FilterChips({ label, options = [], value = [], onChange, allLabe
 
 // ── Slider row ────────────────────────────────────────────────────────
 // `value` unset means inherited: the slider sits at `fallback`, dashed.
-export function SliderRow({ label, hint, value, fallback = 0, min = 0, max = 100, step = 1, unit = "", onChange, onClear }) {
+export function SliderRow({ label, hint, value, fallback = 0, min = 0, max = 100, step = 1, unit = "", onChange, onClear, nudge = false, plainInherited = false }) {
   const id = useId();
   const inherited = value === undefined || value === null || value === "";
   const current = inherited ? Number(fallback) : Number(value);
@@ -269,12 +271,13 @@ export function SliderRow({ label, hint, value, fallback = 0, min = 0, max = 100
     setText(String(v));
     if (v !== shown || inherited) onChange?.(v);
   };
+  const step1 = (d) => onChange?.(Math.min(max, Math.max(min, Math.round((shown + d * step) * 100) / 100)));
   return (
-    <div className="hk-slider" data-inherited={inherited || undefined}>
+    <div className="hk-slider" data-nudge={nudge || undefined} data-inherited={inherited || undefined}>
       <div className="hk-slider-top">
         <span className="hk-field-name">
           <label id={`${id}-l`} htmlFor={`${id}-n`} className="hk-label">{label}</label>
-          {hint ? <span className="hk-hint">{hint}{inherited ? " (inherited)" : ""}</span> : inherited ? <span className="hk-hint">Inherited</span> : null}
+          {hint ? <span className="hk-hint">{hint}{inherited ? " (inherited)" : ""}</span> : inherited && !plainInherited ? <span className="hk-hint">Inherited</span> : null}
         </span>
         <span className="hk-inputwrap hk-numbox" data-inherited={inherited || undefined}>
           <input
@@ -299,6 +302,7 @@ export function SliderRow({ label, hint, value, fallback = 0, min = 0, max = 100
         ) : null}
       </div>
       <div className="hk-slider-track">
+        {nudge ? <IconButton icon={ChevronDown} className="hk-nudge" label={`${label}: less`} onClick={() => step1(-1)} disabledReason={shown <= min ? "Already the smallest" : undefined} /> : null}
         {/* ui-ok: this IS the house's SliderRow (number beside it, edge-safe). */}
         <input type="range"
           className="hk-range"
@@ -313,6 +317,7 @@ export function SliderRow({ label, hint, value, fallback = 0, min = 0, max = 100
           style={{ "--hk-fill": `${max > min ? Math.round(((shown - min) / (max - min)) * 100) : 0}%` }}
           onChange={(e) => onChange?.(parseFloat(e.target.value))}
         />
+        {nudge ? <IconButton icon={ChevronUp} className="hk-nudge" label={`${label}: more`} onClick={() => step1(1)} disabledReason={shown >= max ? "Already the biggest" : undefined} /> : null}
       </div>
     </div>
   );

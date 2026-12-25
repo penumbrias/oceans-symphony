@@ -243,7 +243,7 @@ export default function HousePlanner({ size = "full", tokens }) {
           return {
             ...b, tone, toneWords: TONE_WORDS[tone],
             mark: tone === "done" ? "✓" : tone === "partial" ? "◐" : tone === "skipped" ? "⤼" : "",
-            movable: !b.item?._isTask && !live && !b.continuesBefore && !b.continuesAfter,
+            movable: !b.item?._isTask && !live,
           };
         }),
         bands, marks, day: c.day,
@@ -252,18 +252,31 @@ export default function HousePlanner({ size = "full", tokens }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calView, range, shown, taskItems, events, dates, byId, now, fmt, overlays, fronting, checkIns, places, alterById, liveIds, phone, terms]);
 
+  // "Tue 10 AM to 11 AM", or "Tue 10 AM to Thu 2 PM" over several days.
+  const stretchWords = (from, to) => {
+    const at = (d) => clockWords(d.getHours() * 60 + d.getMinutes(), fmt);
+    const sameDay = from.toDateString() === new Date(to.getTime() - 60000).toDateString();
+    return `${format(from, "EEE")} ${at(from)} to ${sameDay ? "" : `${format(to, "EEE")} `}${at(to)}`;
+  };
+  const drawnWords = (d1, m1, d2, m2) => {
+    const at = (d, m) => { const x = new Date(range.from); x.setDate(x.getDate() + d); x.setHours(0, m, 0, 0); return x; };
+    return stretchWords(at(d1, m1), at(d2, m2));
+  };
+
   const onMove = async (block, dayIndex, startMin, endMin) => {
     const item = block.item;
     const col = columns[dayIndex];
     if (!item || !col) return;
     const start = new Date(col.day); start.setMinutes(startMin);
+    const day0 = new Date(col.day);
+    const words = stretchWords(start, (() => { const e = new Date(day0); e.setMinutes(endMin); return e; })());
     const name = item.activity_name || "It";
     try {
       const patch = await moveActivityTime(item, { start, minutes: endMin - startMin });
       refresh();
       if (patch) {
         showToast({
-          message: `${name}: ${format(start, "EEE")} ${clockWords(startMin, fmt)} to ${clockWords(endMin, fmt)}.`,
+          message: `${name}: ${words}.`,
           action: { label: "Undo", onClick: async () => { try { await restoreActivityTime(item); refresh(); } catch (e) { showToast({ tone: "failed", message: "Couldn't move it back.", detail: e?.message || "" }); } } },
         });
       }
@@ -359,10 +372,10 @@ export default function HousePlanner({ size = "full", tokens }) {
         onSelect={(b) => openEntry(b.item)} onSelectAllDay={openAllDay}
         onCreate={(i, a, b) => openCreate(columns[i].day, a, b)}
         onTapEmpty={(i, m) => { const s = Math.floor(m / 60) * 60; openCreate(columns[i].day, s, s + 60); }}
-        onMove={onMove} onSelectMark={openMark}
+        onMove={onMove} onSelectMark={openMark} rangeWords={drawnWords}
         empty={noPlansYet ? (
           <EmptyBlock compact title="Nothing planned yet"
-            body={phone ? "Hold and drag on a day to plan, or tap + Plan." : "Drag on empty time to plan or log something, or use + Plan."}
+            body={phone ? "Hold and drag to plan, across days too, or tap + Plan." : "Drag on empty time to plan or log something, across days too, or use + Plan."}
             action={{ label: "+ Plan", onClick: addPlan }} />
         ) : null} />
     );
@@ -372,7 +385,7 @@ export default function HousePlanner({ size = "full", tokens }) {
     <div className="hpl-status" role="status">
       <span>{calView === "week" || section !== "calendar" ? `Week of ${format(week.from, "MMM d")}` : rangeLabel}</span>
       {section === "calendar" ? <span>{countWords(counts)}</span> : null}
-      {section === "calendar" && (calView === "week" || calView === "day") && !phone ? <span>Drag to move, drag the edge to resize</span> : null}
+      {section === "calendar" && (calView === "week" || calView === "day") && !phone ? <span>Drag empty time to plan, across days too. Drag a block to move it, its edge to resize.</span> : null}
       <span className="hpl-flex" />
       {hiddenCats.length ? <span>{`${hiddenCats.length} ${hiddenCats.length === 1 ? "category" : "categories"} hidden`}</span> : null}
       <Button rank="quiet" className="hpl-status-btn" onClick={() => setOptionsOpen(true)}>{weekStart === 1 ? "Starts Monday" : "Starts Sunday"}</Button>

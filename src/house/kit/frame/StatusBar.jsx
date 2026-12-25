@@ -18,14 +18,14 @@ import "@/house/kit/frame/frameKit.css";
 
 export function StatusBar({ label = "Status", tall = false, children }) {
   return (
-    <footer className="hk-status" aria-label={label} data-tall={tall || undefined} data-house-frame="">
+    <footer className="hk-status" data-bar="status" aria-label={label} data-tall={tall || undefined} data-house-frame="">
       {children}
     </footer>
   );
 }
 
-export function StatusItem({ tone, strong = false, children, title }) {
-  return <span className="hk-status-item" data-tone={tone || undefined} data-strong={strong || undefined} title={title}>{children}</span>;
+export function StatusItem({ tone, strong = false, children, title, className = "" }) {
+  return <span className={`hk-status-item${className ? ` ${className}` : ""}`} data-tone={tone || undefined} data-strong={strong || undefined} title={title}>{children}</span>;
 }
 
 export function StatusLink({ to, tone, strong = false, children, title }) {
@@ -34,12 +34,13 @@ export function StatusLink({ to, tone, strong = false, children, title }) {
 
 // A pressable piece. With `icon` and no children it is icon-only and
 // `label` names it (aria-label + tooltip).
-export function StatusButton({ icon, label, onClick, tone, strong = false, disabledReason, pressed, children }) {
+export function StatusButton({ icon, label, onClick, tone, strong = false, disabledReason, pressed, tour, className = "", children }) {
   const off = !!disabledReason;
   return (
     <button
       type="button"
-      className="hk-status-item hk-status-press"
+      className={`hk-status-item hk-status-press${className ? ` ${className}` : ""}`}
+      data-tour={tour}
       data-tone={tone || undefined}
       data-strong={strong || undefined}
       aria-label={children ? undefined : label}

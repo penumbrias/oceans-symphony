@@ -43,6 +43,7 @@ import { HOME_STYLES } from "@/lib/homeStyles";
 import { useResolvedAvatarUrl } from "@/hooks/useResolvedAvatarUrl";
 import { useTerms } from "@/lib/useTerms";
 import { useUiLook } from "@/lib/uiLook";
+import { useHouseSheet } from "@/lib/houseSwitch";
 import { useTheme } from "@/lib/ThemeContext";
 import AlterArrangementEditor from "@/components/shared/AlterArrangementEditor";
 import { useAlterLabel } from "@/lib/useAlterLabel";
@@ -685,6 +686,8 @@ const TAB_ICONS = { content: ListChecks, text: Type, shape: Square, colour: Pale
 
 const layerBtnCls = "flex-1 min-w-0 text-xs px-1.5 min-h-[2.25rem] rounded-full border border-border/50 text-muted-foreground hover:text-foreground whitespace-nowrap";
 
+const HouseWidgetMenu = React.lazy(() => import("@/house/edit/HouseWidgetMenu"));
+
 export default function WidgetConfigSheet({
   widget,            // live widget object or null (sheet closed)
   def,               // registry entry for widget.widgetId
@@ -708,6 +711,7 @@ export default function WidgetConfigSheet({
   boardSnap = true,  // the app-wide "snap to grid" choice this widget follows unless it has its own
 }) {
   const pixel = useUiLook() === "pixel";
+  const house = useHouseSheet(); // the new house: two tabs, the same for every element
   const open = !!widget && !!def;
   // Everything in this sheet applies live and is saved as it happens, so
   // closing it always KEEPS the edits — however it's closed. (v0.293.1:
@@ -1075,6 +1079,268 @@ export default function WidgetConfigSheet({
     </div>
   );
 
+  // The Content page in two parts, and the Styles page: the new house's menu
+  // (HouseWidgetMenu) shows the same rows under its own two tabs.
+  const contentName = (
+    <>
+
+              <Row label="Name" hint={!nameOnFace && settings.label
+                ? "This card keeps its own heading; the name shows in edit mode, Minimal display and widget lists"
+                : typeof def.autoLabel === "function"
+                ? "Blank: follows the file that's set to play"
+                : `Blank keeps “${defLabel}”`}>
+                <DebouncedText
+                  key={widget.instanceId}
+                  value={settings.label || ""}
+                  placeholder={defLabel}
+                  maxLength={60}
+                  onCommit={(v) => {
+                    const next = v.trim();
+                    if (next !== (settings.label || "")) set({ label: next });
+                  }}
+                  className="w-[11rem] max-w-full h-9 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
+              </Row>
+              {/* Off = the widget drops its heading and gives the room to
+                  what it shows. Only offered where the widget draws one. */}
+              {(drawsLabel || settings.hideLabel) && (
+                <SwitchRow label="Show the name on the widget" checked={!settings.hideLabel}
+                  onChange={(on) => set({ hideLabel: on ? "" : true })} />
+              )}
+              {/* Display mode — the one question. `def.extraModes` lets a
+                  HOST add modes of its own — the classic home offers
+                  "Classic" (the untouched classic card) ahead of the board modes. */}
+              {(def.supportsModes.length > 1 || (def.extraModes || []).length > 0) && (
+                <ChoiceRow label="Display" value={mode} onChange={(m) => onMode(widget.instanceId, m)}
+                  options={[
+                    ...(def.extraModes || []).map((x) => ({ value: x.id, label: x.label })),
+                    ...HOME_MODES.filter((m) => def.supportsModes.includes(m)).map((m) => ({ value: m, label: MODE_LABEL[m] })),
+                  ]} />
+              )}
+              {isAppShortcut && (
+                <Row label="Icon" own={setHere(["iconName", "iconUrl"])} onClear={() => set({ iconUrl: "", iconName: "" })}>
+                  {iconPreview ? (
+                    <img src={iconPreview} alt="" className="w-9 h-9 rounded-xl object-cover border border-border/40" />
+                  ) : (
+                    <button type="button" onClick={() => setIconPickerOpen(true)} aria-label="Choose icon"
+                      className="w-9 h-9 rounded-xl border border-dashed border-border/50 flex items-center justify-center text-muted-foreground">
+                      <LucideByName name={settings.iconName || ""} className="w-4 h-4" fallback={<ImageIcon className="w-4 h-4" />} />
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setIconPickerOpen(true)}
+                    className="text-xs px-2.5 py-1.5 rounded-full border border-border/50 text-muted-foreground hover:text-foreground">Icon…</button>
+                  <button type="button" onClick={() => onPickIcon(widget.instanceId)}
+                    className="text-xs px-2.5 py-1.5 rounded-full border border-border/50 text-muted-foreground hover:text-foreground">Image…</button>
+                  <IconPicker open={iconPickerOpen} onClose={() => setIconPickerOpen(false)} allowImage={false}
+                    current={settings.iconName || ""}
+                    onPick={(o) => set({ iconName: o.iconName || "" })} />
+                </Row>
+              )}
+    </>
+  );
+  const contentOwn = hasOwnFields && (() => {
+                // A field marked `grouped` brings its own Group headings
+                // (the pinned list), so it sits beside — not inside — the
+                // "What it shows" group.
+                const lead = ownFields.filter((f) => f.grouped);
+                const rest = ownFields.filter((f) => !f.grouped);
+                return (<>
+                {lead.map((f) => <div key={f.key} className="pt-4">{renderOwnField(f)}</div>)}
+                {rest.length > 0 && <Group title={lead.length ? "On this widget" : "What it shows"}>
+                  {rest.map((f, i, ownFields) => {
+                    // showIf: a field only appears when it means something
+                    // for the current settings — the cure for option-soup.
+                    if (typeof f.showIf === "function" && !f.showIf(settings, showIfCtx)) return null;
+                    // A field may name a `group`; a new group gets a small heading.
+                    const prevGroup = i > 0 ? ownFields[i - 1].group : undefined;
+                    const head = f.group && f.group !== prevGroup
+                      ? <p key={`g_${f.group}`} className="text-xs font-semibold pt-3 pb-0.5">{applyTerms(f.group, t)}</p>
+                      : null;
+                    const field = renderOwnField(f);
+                    return head ? <React.Fragment key={f.key}>{head}{field}</React.Fragment> : field;
+                  })}
+                </Group>}
+                </>);
+              })();
+  const contentPage = <div>{contentName}{contentOwn}</div>;
+  const stylesPage = (
+            <div className="space-y-2 pt-1">
+              {stylePage ? (
+                <>
+                  {/* A drill-in page: back to the Styles rows, then the list. */}
+                  <button type="button" onClick={() => setStylePage(null)}
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground min-h-[36px] -ml-1 px-1">
+                    <ChevronLeft className="w-4 h-4" /> Styles
+                  </button>
+                  <p className="text-sm font-semibold px-1">
+                    {stylePage === "builtin" ? "Ready-made styles" : stylePage === "mine" ? "Your styles" : "Themes"}
+                  </p>
+                  {stylePage === "builtin" ? (
+                <div className="space-y-1">
+                  {styleButton(!settings.style, () => set({ style: "" }), "Follow the page style",
+                    `Currently “${pageStyleLabel}”`)}
+                  {HOME_STYLES.map((s) => (
+                    <button key={s.id} type="button" onClick={() => set({ style: s.id })}
+                      className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all ${
+                        styleOverride === s.id ? "border-primary/60 bg-primary/10" : "border-border/40 hover:border-border"
+                      }`}>
+                      <span className="font-medium">{s.label}</span>
+                      <span className="text-xs text-muted-foreground block">{s.description}</span>
+                    </button>
+                  ))}
+                </div>
+                  ) : stylePage === "mine" ? (
+                <div className="space-y-1">
+                  {userStyles.length === 0 && (
+                    <p className="text-xs text-muted-foreground">No saved styles yet. Go back and use “Save as a style…” to reuse this widget's look anywhere.</p>
+                  )}
+                  {userStyles.map((st) => {
+                    const on = settings.style === `${USER_STYLE_PREFIX}${st.id}`;
+                    const cov = lookCoverage(st.look || {});
+                    return (
+                      <div key={st.id}>
+                        {styleButton(on, () => set({ style: `${USER_STYLE_PREFIX}${st.id}` }), st.label,
+                          cov.complete ? "Whole look" : `Changes ${cov.covers.map((g) => g.label).join(", ") || "nothing"}`,
+                          <>
+                            {/* A style that decides everything needs no caveat.
+                                One that leaves parts alone says so, and the star
+                                opens exactly what it does and doesn't touch. */}
+                            {!cov.complete && (
+                              <button type="button"
+                                aria-label={`What "${st.label}" changes`}
+                                title="Partial style — see what it changes"
+                                onClick={() => setExclusionsFor(exclusionsFor === st.id ? null : st.id)}
+                                className={`p-1 flex-shrink-0 ${exclusionsFor === st.id ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+                                <Star className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            <button type="button" aria-label={`Delete ${st.label}`}
+                              onClick={async () => {
+                                const ok = await confirm({
+                                  title: `Delete "${st.label}"?`,
+                                  body: "Widgets using it go back to inheriting the page style. Their own tweaks stay.",
+                                  confirmLabel: "Delete", destructive: true,
+                                });
+                                if (ok) onDeleteStyle?.(st.id);
+                              }}
+                              className="p-1 text-muted-foreground hover:text-destructive">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>)}
+                        {exclusionsFor === st.id && (
+                          <div className="mt-1 mb-1 px-3 py-2 rounded-lg border border-border/40 bg-muted/30 space-y-1.5">
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Changes</p>
+                              <p className="text-xs">{cov.covers.map((g) => g.label).join(", ") || "nothing"}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Leaves alone</p>
+                              <p className="text-xs">{cov.leaves.map((g) => g.label).join(", ")}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                  ) : (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Copies a theme's colours and font onto this widget, so you can still tweak them after.</p>
+                  {themeLookEntries.map(({ name, preset, mine }) => (
+                    <button key={`theme_${name}`} type="button"
+                      onClick={() => set({ ...themeToLook(preset, isDarkMode), style: "" })}
+                      className="w-full text-left px-3 py-2 rounded-lg border border-border/40 hover:border-border text-sm transition-all flex items-center gap-2.5">
+                      <span className="w-6 h-6 rounded-md border border-border/50 flex-shrink-0"
+                        style={{ backgroundImage: `linear-gradient(135deg, ${(preset.dark || preset.light)?.surface || "#222"}, ${(preset.dark || preset.light)?.primary || "#888"})` }} />
+                      <span className="min-w-0">
+                        <span className="font-medium capitalize block truncate">{name}</span>
+                        <span className="text-xs text-muted-foreground block">{mine ? "Your theme" : "Built-in theme"}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                  )}
+                </>
+              ) : (
+              <>
+              <Group title="Style" first>
+                <Row label="Using" hint="Your own tweaks in Text, Shape and Colour sit on top"
+                  own={!!settings.style} onClear={() => set({ style: "" })}>
+                  <span className={`text-xs truncate ${settings.style ? "" : "text-muted-foreground"}`}>{currentStyleLabel}</span>
+                </Row>
+                <LinkRow label="Ready-made styles" icon={Palette}
+                  value={styleOverride ? HOME_STYLES.find((h) => h.id === styleOverride)?.label : ""}
+                  onClick={() => setStylePage("builtin")} />
+                <LinkRow label="Your styles" icon={Star}
+                  value={savedStyle ? savedStyle.label : (userStyles.length ? String(userStyles.length) : "")}
+                  onClick={() => setStylePage("mine")} />
+                {themeLookEntries.length > 0 && (
+                  <LinkRow label="Themes" hint="Copy a theme's colours and font" icon={Palette}
+                    onClick={() => setStylePage("themes")} />
+                )}
+              </Group>
+
+              <Group title="This look">
+                {/* Save: the ticks are the look's parts. Untick some and
+                    it's a partial style you can lay over anything. */}
+                {house ? null : <Disclosure label="Save as a style…" hint="Reuse this look on any widget" icon={Plus}
+                  open={naming} onToggle={() => { setStyleName(""); setNaming((v) => !v); }}>
+                  <div className="flex gap-1.5">
+                    <input autoFocus value={styleName} onChange={(e) => setStyleName(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") saveStyle(); if (e.key === "Escape") setNaming(false); }}
+                      placeholder="Name this style" maxLength={40}
+                      className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-ring" />
+                    <button type="button" onClick={saveStyle} disabled={!styleName.trim() || saveGroups.length === 0}
+                      className="text-xs px-3 rounded-lg border border-primary/50 text-primary disabled:opacity-40">Save</button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">What it carries:</p>
+                  <PartTicks value={saveGroups} onChange={setSaveGroups} />
+                </Disclosure>}
+                {/* Copy this widget's look onto others — all of it, or just
+                    the parts ticked. */}
+                {onApplyLook && (
+                  <Disclosure label="Apply to other widgets…" hint="Copy all of this look, or just some parts" icon={Copy}
+                    open={applyOpen} onToggle={() => setApplyOpen((v) => !v)}>
+                    <p className="text-xs text-muted-foreground">Which parts:</p>
+                    <PartTicks value={applyParts} onChange={setApplyParts} />
+                    <div className="space-y-1.5">
+                      {[
+                        ["page", "All widgets on this page"],
+                        ["all", "All widgets, every page"],
+                        ["pick", "Pick widgets…"],
+                      ].map(([scope, label]) => (
+                        <button key={scope} type="button" disabled={applyParts.length === 0}
+                          onClick={() => {
+                            setApplyOpen(false);
+                            const all = applyParts.length === LOOK_GROUPS.length;
+                            onApplyLook(scope, all ? null : applyParts);
+                          }}
+                          className="w-full text-left text-sm px-3 h-9 rounded-lg border border-border/50 hover:bg-muted/40 disabled:opacity-40">
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </Disclosure>
+                )}
+              </Group>
+              {house ? null : <Group title="Advanced">
+                {/* The escape hatch, scoped to this widget. */}
+                <Disclosure label="Your own CSS" hint={ownCss ? "Set on this widget" : "Plain CSS, applied to this widget only"} icon={Code2}
+                  open={cssOpen || !!ownCss} onToggle={() => setCssOpen((v) => !v)}>
+                  <DebouncedText multiline rows={5} value={ownCss}
+                    placeholder={"border-image: url(...) 30 round;\nletter-spacing: .04em;"}
+                    onCommit={(v) => set({ css: v })}
+                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-xs font-mono resize-y focus:outline-none focus:ring-1 focus:ring-ring" />
+                  <p className="text-xs text-muted-foreground">
+                    Anything CSS can do — border images, gradients, filters. Clear the box to remove it.
+                  </p>
+                </Disclosure>
+              </Group>}
+              </>
+              )}
+            </div>
+  );
+
   return (
     <Drawer key={dock} direction={dock} open={open} modal={false} onOpenChange={(v) => { if (!v) requestClose(); }}>
       <DrawerContent direction={dock} hideHandle className="os-insp"
@@ -1180,6 +1446,15 @@ export default function WidgetConfigSheet({
           </div>
         </DrawerHeader>
 
+        {house ? (
+          <React.Suspense fallback={null}>
+            <HouseWidgetMenu house={house} tab={tab} onTab={(id) => { setMenuOpen(false); setTab(id); }} widgetId={widget.instanceId}
+              name={contentName} shows={contentOwn || null} sizes={uiFields.length ? uiFields.map(renderOwnField) : null} styles={stylesPage}
+              userStyles={userStyles} onSaveStyle={onSaveStyle} onDeleteStyle={onDeleteStyle}
+              settings={settings} effective={effective} live={live} set={set} layer={layerOf(widget)}
+              onLayer={onLayer ? (to) => onLayer(widget.instanceId, to) : null} />
+          </React.Suspense>
+        ) : (<>
         {!stacked && <TabBar tabs={tabs} value={tab} onChange={(id) => { setMenuOpen(false); setTab(id); }} />}
 
         <div
@@ -1190,86 +1465,7 @@ export default function WidgetConfigSheet({
           style={{ paddingBottom: "calc(var(--os-sab) + var(--bottom-nav-height, 0px) + 24px)" }}
         >
           {/* ── Content: name, how much it shows, and its own options ── */}
-          {head("content")}{show("content") && (
-            <div>
-              <Row label="Name" hint={!nameOnFace && settings.label
-                ? "This card keeps its own heading; the name shows in edit mode, Minimal display and widget lists"
-                : typeof def.autoLabel === "function"
-                ? "Blank: follows the file that's set to play"
-                : `Blank keeps “${defLabel}”`}>
-                <DebouncedText
-                  key={widget.instanceId}
-                  value={settings.label || ""}
-                  placeholder={defLabel}
-                  maxLength={60}
-                  onCommit={(v) => {
-                    const next = v.trim();
-                    if (next !== (settings.label || "")) set({ label: next });
-                  }}
-                  className="w-[11rem] max-w-full h-9 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                />
-              </Row>
-              {/* Off = the widget drops its heading and gives the room to
-                  what it shows. Only offered where the widget draws one. */}
-              {(drawsLabel || settings.hideLabel) && (
-                <SwitchRow label="Show the name on the widget" checked={!settings.hideLabel}
-                  onChange={(on) => set({ hideLabel: on ? "" : true })} />
-              )}
-              {/* Display mode — the one question. `def.extraModes` lets a
-                  HOST add modes of its own — the classic home offers
-                  "Classic" (the untouched classic card) ahead of the board modes. */}
-              {(def.supportsModes.length > 1 || (def.extraModes || []).length > 0) && (
-                <ChoiceRow label="Display" value={mode} onChange={(m) => onMode(widget.instanceId, m)}
-                  options={[
-                    ...(def.extraModes || []).map((x) => ({ value: x.id, label: x.label })),
-                    ...HOME_MODES.filter((m) => def.supportsModes.includes(m)).map((m) => ({ value: m, label: MODE_LABEL[m] })),
-                  ]} />
-              )}
-              {isAppShortcut && (
-                <Row label="Icon" own={setHere(["iconName", "iconUrl"])} onClear={() => set({ iconUrl: "", iconName: "" })}>
-                  {iconPreview ? (
-                    <img src={iconPreview} alt="" className="w-9 h-9 rounded-xl object-cover border border-border/40" />
-                  ) : (
-                    <button type="button" onClick={() => setIconPickerOpen(true)} aria-label="Choose icon"
-                      className="w-9 h-9 rounded-xl border border-dashed border-border/50 flex items-center justify-center text-muted-foreground">
-                      <LucideByName name={settings.iconName || ""} className="w-4 h-4" fallback={<ImageIcon className="w-4 h-4" />} />
-                    </button>
-                  )}
-                  <button type="button" onClick={() => setIconPickerOpen(true)}
-                    className="text-xs px-2.5 py-1.5 rounded-full border border-border/50 text-muted-foreground hover:text-foreground">Icon…</button>
-                  <button type="button" onClick={() => onPickIcon(widget.instanceId)}
-                    className="text-xs px-2.5 py-1.5 rounded-full border border-border/50 text-muted-foreground hover:text-foreground">Image…</button>
-                  <IconPicker open={iconPickerOpen} onClose={() => setIconPickerOpen(false)} allowImage={false}
-                    current={settings.iconName || ""}
-                    onPick={(o) => set({ iconName: o.iconName || "" })} />
-                </Row>
-              )}
-              {hasOwnFields && (() => {
-                // A field marked `grouped` brings its own Group headings
-                // (the pinned list), so it sits beside — not inside — the
-                // "What it shows" group.
-                const lead = ownFields.filter((f) => f.grouped);
-                const rest = ownFields.filter((f) => !f.grouped);
-                return (<>
-                {lead.map((f) => <div key={f.key} className="pt-4">{renderOwnField(f)}</div>)}
-                {rest.length > 0 && <Group title={lead.length ? "On this widget" : "What it shows"}>
-                  {rest.map((f, i, ownFields) => {
-                    // showIf: a field only appears when it means something
-                    // for the current settings — the cure for option-soup.
-                    if (typeof f.showIf === "function" && !f.showIf(settings, showIfCtx)) return null;
-                    // A field may name a `group`; a new group gets a small heading.
-                    const prevGroup = i > 0 ? ownFields[i - 1].group : undefined;
-                    const head = f.group && f.group !== prevGroup
-                      ? <p key={`g_${f.group}`} className="text-xs font-semibold pt-3 pb-0.5">{applyTerms(f.group, t)}</p>
-                      : null;
-                    const field = renderOwnField(f);
-                    return head ? <React.Fragment key={f.key}>{head}{field}</React.Fragment> : field;
-                  })}
-                </Group>}
-                </>);
-              })()}
-            </div>
-          )}
+          {head("content")}{show("content") && contentPage}
 
           {/* ── Text: body or headings, one at a time ── */}
           {head("text")}{show("text") && (
@@ -1503,184 +1699,9 @@ export default function WidgetConfigSheet({
           )}
 
           {/* ── Styles: ready-made and saved looks, saving, copying, CSS ── */}
-          {head("styles")}{show("styles") && (
-            <div className="space-y-2 pt-1">
-              {stylePage ? (
-                <>
-                  {/* A drill-in page: back to the Styles rows, then the list. */}
-                  <button type="button" onClick={() => setStylePage(null)}
-                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground min-h-[36px] -ml-1 px-1">
-                    <ChevronLeft className="w-4 h-4" /> Styles
-                  </button>
-                  <p className="text-sm font-semibold px-1">
-                    {stylePage === "builtin" ? "Ready-made styles" : stylePage === "mine" ? "Your styles" : "Themes"}
-                  </p>
-                  {stylePage === "builtin" ? (
-                <div className="space-y-1">
-                  {styleButton(!settings.style, () => set({ style: "" }), "Follow the page style",
-                    `Currently “${pageStyleLabel}”`)}
-                  {HOME_STYLES.map((s) => (
-                    <button key={s.id} type="button" onClick={() => set({ style: s.id })}
-                      className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all ${
-                        styleOverride === s.id ? "border-primary/60 bg-primary/10" : "border-border/40 hover:border-border"
-                      }`}>
-                      <span className="font-medium">{s.label}</span>
-                      <span className="text-xs text-muted-foreground block">{s.description}</span>
-                    </button>
-                  ))}
-                </div>
-                  ) : stylePage === "mine" ? (
-                <div className="space-y-1">
-                  {userStyles.length === 0 && (
-                    <p className="text-xs text-muted-foreground">No saved styles yet. Go back and use “Save as a style…” to reuse this widget's look anywhere.</p>
-                  )}
-                  {userStyles.map((st) => {
-                    const on = settings.style === `${USER_STYLE_PREFIX}${st.id}`;
-                    const cov = lookCoverage(st.look || {});
-                    return (
-                      <div key={st.id}>
-                        {styleButton(on, () => set({ style: `${USER_STYLE_PREFIX}${st.id}` }), st.label,
-                          cov.complete ? "Whole look" : `Changes ${cov.covers.map((g) => g.label).join(", ") || "nothing"}`,
-                          <>
-                            {/* A style that decides everything needs no caveat.
-                                One that leaves parts alone says so, and the star
-                                opens exactly what it does and doesn't touch. */}
-                            {!cov.complete && (
-                              <button type="button"
-                                aria-label={`What "${st.label}" changes`}
-                                title="Partial style — see what it changes"
-                                onClick={() => setExclusionsFor(exclusionsFor === st.id ? null : st.id)}
-                                className={`p-1 flex-shrink-0 ${exclusionsFor === st.id ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
-                                <Star className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                            <button type="button" aria-label={`Delete ${st.label}`}
-                              onClick={async () => {
-                                const ok = await confirm({
-                                  title: `Delete "${st.label}"?`,
-                                  body: "Widgets using it go back to inheriting the page style. Their own tweaks stay.",
-                                  confirmLabel: "Delete", destructive: true,
-                                });
-                                if (ok) onDeleteStyle?.(st.id);
-                              }}
-                              className="p-1 text-muted-foreground hover:text-destructive">
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </>)}
-                        {exclusionsFor === st.id && (
-                          <div className="mt-1 mb-1 px-3 py-2 rounded-lg border border-border/40 bg-muted/30 space-y-1.5">
-                            <div>
-                              <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">Changes</p>
-                              <p className="text-xs">{cov.covers.map((g) => g.label).join(", ") || "nothing"}</p>
-                            </div>
-                            <div>
-                              <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">Leaves alone</p>
-                              <p className="text-xs">{cov.leaves.map((g) => g.label).join(", ")}</p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-                  ) : (
-                <div className="space-y-1">
-                  <p className="text-[0.6875rem] text-muted-foreground">Copies a theme's colours and font onto this widget, so you can still tweak them after.</p>
-                  {themeLookEntries.map(({ name, preset, mine }) => (
-                    <button key={`theme_${name}`} type="button"
-                      onClick={() => set({ ...themeToLook(preset, isDarkMode), style: "" })}
-                      className="w-full text-left px-3 py-2 rounded-lg border border-border/40 hover:border-border text-sm transition-all flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-md border border-border/50 flex-shrink-0"
-                        style={{ backgroundImage: `linear-gradient(135deg, ${(preset.dark || preset.light)?.surface || "#222"}, ${(preset.dark || preset.light)?.primary || "#888"})` }} />
-                      <span className="min-w-0">
-                        <span className="font-medium capitalize block truncate">{name}</span>
-                        <span className="text-xs text-muted-foreground block">{mine ? "Your theme" : "Built-in theme"}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                  )}
-                </>
-              ) : (
-              <>
-              <Group title="Style" first>
-                <Row label="Using" hint="Your own tweaks in Text, Shape and Colour sit on top"
-                  own={!!settings.style} onClear={() => set({ style: "" })}>
-                  <span className={`text-xs truncate ${settings.style ? "" : "text-muted-foreground"}`}>{currentStyleLabel}</span>
-                </Row>
-                <LinkRow label="Ready-made styles" icon={Palette}
-                  value={styleOverride ? HOME_STYLES.find((h) => h.id === styleOverride)?.label : ""}
-                  onClick={() => setStylePage("builtin")} />
-                <LinkRow label="Your styles" icon={Star}
-                  value={savedStyle ? savedStyle.label : (userStyles.length ? String(userStyles.length) : "")}
-                  onClick={() => setStylePage("mine")} />
-                {themeLookEntries.length > 0 && (
-                  <LinkRow label="Themes" hint="Copy a theme's colours and font" icon={Palette}
-                    onClick={() => setStylePage("themes")} />
-                )}
-              </Group>
-
-              <Group title="This look">
-                {/* Save: the ticks are the look's parts. Untick some and
-                    it's a partial style you can lay over anything. */}
-                <Disclosure label="Save as a style…" hint="Reuse this look on any widget" icon={Plus}
-                  open={naming} onToggle={() => { setStyleName(""); setNaming((v) => !v); }}>
-                  <div className="flex gap-1.5">
-                    <input autoFocus value={styleName} onChange={(e) => setStyleName(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === "Enter") saveStyle(); if (e.key === "Escape") setNaming(false); }}
-                      placeholder="Name this style" maxLength={40}
-                      className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-ring" />
-                    <button type="button" onClick={saveStyle} disabled={!styleName.trim() || saveGroups.length === 0}
-                      className="text-xs px-3 rounded-lg border border-primary/50 text-primary disabled:opacity-40">Save</button>
-                  </div>
-                  <p className="text-[0.6875rem] text-muted-foreground">What it carries:</p>
-                  <PartTicks value={saveGroups} onChange={setSaveGroups} />
-                </Disclosure>
-                {/* Copy this widget's look onto others — all of it, or just
-                    the parts ticked. */}
-                {onApplyLook && (
-                  <Disclosure label="Apply to other widgets…" hint="Copy all of this look, or just some parts" icon={Copy}
-                    open={applyOpen} onToggle={() => setApplyOpen((v) => !v)}>
-                    <p className="text-[0.6875rem] text-muted-foreground">Which parts:</p>
-                    <PartTicks value={applyParts} onChange={setApplyParts} />
-                    <div className="space-y-1.5">
-                      {[
-                        ["page", "All widgets on this page"],
-                        ["all", "All widgets, every page"],
-                        ["pick", "Pick widgets…"],
-                      ].map(([scope, label]) => (
-                        <button key={scope} type="button" disabled={applyParts.length === 0}
-                          onClick={() => {
-                            setApplyOpen(false);
-                            const all = applyParts.length === LOOK_GROUPS.length;
-                            onApplyLook(scope, all ? null : applyParts);
-                          }}
-                          className="w-full text-left text-sm px-3 h-9 rounded-lg border border-border/50 hover:bg-muted/40 disabled:opacity-40">
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </Disclosure>
-                )}
-              </Group>
-              <Group title="Advanced">
-                {/* The escape hatch, scoped to this widget. */}
-                <Disclosure label="Your own CSS" hint={ownCss ? "Set on this widget" : "Plain CSS, applied to this widget only"} icon={Code2}
-                  open={cssOpen || !!ownCss} onToggle={() => setCssOpen((v) => !v)}>
-                  <DebouncedText multiline rows={5} value={ownCss}
-                    placeholder={"border-image: url(...) 30 round;\nletter-spacing: .04em;"}
-                    onCommit={(v) => set({ css: v })}
-                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-xs font-mono resize-y focus:outline-none focus:ring-1 focus:ring-ring" />
-                  <p className="text-[0.6875rem] text-muted-foreground">
-                    Anything CSS can do — border images, gradients, filters. Clear the box to remove it.
-                  </p>
-                </Disclosure>
-              </Group>
-              </>
-              )}
-            </div>
-          )}
+          {head("styles")}{show("styles") && stylesPage}
         </div>
+        </>)}
       </DrawerContent>
     </Drawer>
   );

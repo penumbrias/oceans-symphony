@@ -464,3 +464,58 @@ export function feelsLately(checkIns = [], alterId, { max = 3, within = 14 * DAY
   }
   return out;
 }
+
+// ── The profile's own pages (ProfilePages.jsx, ProfileTalk.jsx) ─────────
+// How long a session was, in two units at most: "2d 3h", "1h 20m", "45s".
+export function sessionLength(start, end) {
+  const s = Math.max(0, Math.round((new Date(end) - new Date(start)) / 1000));
+  const units = [["d", Math.floor(s / 86400)], ["h", Math.floor(s / 3600) % 24], ["m", Math.floor(s / 60) % 60]];
+  const said = units.filter(([, n]) => n > 0).slice(0, 2).map(([u, n]) => `${n}${u}`).join(" ");
+  return said || `${s}s`;
+}
+
+// `both`: who it happened to and who came of it are different people.
+export const LINEAGE_WORDS = Object.freeze({
+  fusion: { label: "Fusion", both: true },
+  split: { label: "Split", both: true },
+  dormancy: { label: "Dormancy" },
+  return: { label: "Return" },
+  emergence: { label: "Emergence" },
+  reformation: { label: "Reformation" },
+});
+
+// Year-only events show just the year.
+export function eventDay(event) {
+  const d = new Date(event?.date);
+  if (!event?.date || Number.isNaN(d.getTime())) return "";
+  return event.year_only ? String(d.getFullYear()) : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+// The change events one alter is part of (newest first), who they came
+// from and who they became. Dormancy, return, emergence and reformation
+// name the same people on both sides, so they make no from / became.
+export function transitionsOf(all = [], alterId) {
+  const has = (ids) => (ids || []).includes(alterId);
+  const events = all.filter((e) => !e.hidden && (has(e.source_alter_ids) || has(e.result_alter_ids)))
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  const from = new Set(), became = new Set();
+  for (const e of events) {
+    if (LINEAGE_WORDS[e.type] && !LINEAGE_WORDS[e.type].both) continue;
+    if (has(e.result_alter_ids)) for (const id of e.source_alter_ids || []) if (id !== alterId) from.add(id);
+    if (has(e.source_alter_ids)) for (const id of e.result_alter_ids || []) if (id !== alterId) became.add(id);
+  }
+  return { events, from: [...from], became: [...became] };
+}
+
+const FEED_KINDS = {
+  bulletin: "bulletin", comment: "comment", reply: "reply", journal: "journal", checkin: "check-in", task: "task", message: "message",
+  mention: "mention", session_note: "Session note", session_emotion: "Session feeling", session_symptom: "Session symptom",
+};
+// What a board row is, in words: "Wrote a journal", "Mentioned in a comment".
+export function feedWords(item) {
+  const kind = FEED_KINDS[item?.source_type] || "message";
+  if (item?._is_message) return "Message";
+  if (item?.log_type === "session" || item?._is_session) return kind;
+  if (item?.log_type === "authored") return `Wrote a ${kind}`;
+  return kind === "mention" ? "Mentioned" : `Mentioned in a ${kind}`;
+}

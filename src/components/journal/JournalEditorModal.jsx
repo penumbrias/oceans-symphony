@@ -3,6 +3,7 @@ import { applyLogCommands } from "@/lib/logCommands";
 import { isLogCommandError } from "@/lib/authoredText";
 import useFormDraft from "@/hooks/useFormDraft";
 import { useTerms } from "@/lib/useTerms";
+import { useHouseSheet } from "@/lib/houseSwitch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,8 +41,11 @@ const InlineFoot = ({ children }) => <div className="flex flex-row justify-end g
 
 export default function JournalEditorModal({
   isOpen, open, onClose, editingEntry, entry, alters,
-  defaultFolder, currentAlterId, inline = false,
+  defaultFolder, currentAlterId, inline = false, slots, onSaved,
 }) {
+  // In the new house the same editor is drawn by HouseJournalEditor: every
+  // field, check and the save path below are shared, only the page differs.
+  const HouseView = useHouseSheet()?.JournalEditor;
   const terms = useTerms();
   const systemIdentity = useSystemIdentity();
   // Keywords that resolve `-foo` to the system-level sentinel. Always
@@ -317,6 +321,7 @@ useEffect(() => {
       setMentionNote("");
       clearDraft(); // published — never "restore" it again
       onClose();
+      onSaved?.(savedEntry);
     },
   });
 
@@ -454,6 +459,28 @@ useEffect(() => {
       try { input?.setSelectionRange(pos, pos); } catch { /* ignore */ }
     });
   };
+
+  if (HouseView) {
+    if (!isOpenFinal) return null;
+    const locked = !!editingEntryFinal?.is_encrypted && showPasswordField;
+    return (
+      <HouseView
+        inline={inline} slots={slots} onClose={onClose} isNew={!editingEntryFinal} alters={alters || []}
+        title={title} setTitle={setTitle} content={content} setContent={setContent}
+        folder={folder} setFolder={setFolder} folders={folders}
+        date={entryDateValue} setDate={setEntryDateValue} dateChanged={entryDateChanged} undoDate={() => setEntryDateValue(entryDateInitial)}
+        authors={displayAuthors} systemName={systemIdentity.name} removeAuthor={removeAuthor}
+        // Picking from the list is id-based, so it takes over from a typed signpost.
+        setAuthorIds={(ids) => { setSignpostTouchedByUser(false); setAuthorAlterId(ids[0] || null); setCoAuthorIds(ids.slice(1)); }}
+        signpost={{ text: signpostText, onChange: handleSignpostChange, inputRef: signpostInputRef, suggestions: signpostMenuOpen ? signpostSuggestions : [], insert: insertSignpostFromMenu, close: () => setSignpostMenuOpen(false) }}
+        mentionNote={mentionNote} setMentionNote={setMentionNote}
+        isEncrypted={isEncrypted} setIsEncrypted={setIsEncrypted} encryptionPassword={encryptionPassword} setEncryptionPassword={setEncryptionPassword}
+        locked={locked} decryptionPassword={decryptionPassword} setDecryptionPassword={setDecryptionPassword}
+        decrypt={handleDecrypt} isDecrypting={isDecrypting} decryptionError={decryptionError}
+        onSave={handleSave} saving={saveMutation.isPending}
+      />
+    );
+  }
 
   // `inline`: the same editor drawn in place (the new house's Journals room
   // writes on its page instead of in a dialog). Every field, check and the

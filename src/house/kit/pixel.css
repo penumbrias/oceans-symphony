@@ -8,9 +8,7 @@
    - a panel: the panel colour, a 2 px dark outline, a 2 px bevel (light
      along the top and left, the floor colour along the bottom and right);
    - a title bar: the title colour, the label font, a 2 px dark line under it;
-   - a button: the title colour with its own lighter bevel, the outline;
-     the main button in the accent with an accent bevel;
-   - a field: sunken (dark bevel along the top and left);
+   - a button, a tab, a field: the owner's own pixels (pixelButtons.css);
    - sizes: compact on a mouse (a 28 px control, a 2 rem target), the
      44 px floor on touch.
    Loaded with the house roots (HouseRoot.jsx), scoped to the pixel look. */
@@ -71,43 +69,10 @@
   position: relative; height: var(--house-px-title-h); min-height: var(--house-px-title-h);
   padding-top: 0; padding-bottom: 0; line-height: 1;
 }
-[data-house][data-house-look="pixel"] .hk-panel-head .hk-btn::before,
-[data-house][data-house-look="pixel"] .hk-card-head .hk-btn::before {
+[data-house][data-house-look="pixel"] .hk-panel-head .hk-btn::after,
+[data-house][data-house-look="pixel"] .hk-card-head .hk-btn::after {
   content: ""; position: absolute; left: 0; right: 0; top: 50%;
   height: max(100%, var(--house-target)); transform: translateY(-50%);
-}
-
-/* ── Buttons ─────────────────────────────────────────────────────── */
-[data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet) {
-  border: var(--house-px-line, 1px) solid var(--house-outline); border-radius: var(--house-px-corner, 0);
-  background: var(--house-title); color: var(--house-text);
-  box-shadow: var(--house-px-btn);
-  font-weight: 400; font-size: var(--house-px-label);
-  padding: var(--house-space-1) var(--house-space-3);
-}
-[data-house][data-house-look="pixel"] .hk-btn--primary:not(.hk-btn--quiet) {
-  background: var(--house-accent); color: var(--house-on-accent); box-shadow: var(--house-px-on);
-}
-[data-house][data-house-look="pixel"] .hk-btn--danger:not(.hk-btn--quiet) {
-  background: var(--house-danger); color: var(--house-on-danger);
-}
-@media (hover: hover) {
-  [data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet):hover:not([aria-disabled="true"]) {
-    box-shadow: inset 0 0 0 2px currentColor, var(--house-px-btn);
-  }
-}
-[data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet):active:not([aria-disabled="true"]),
-[data-house][data-house-look="pixel"] .hk-btn[data-pressed="true"]:not(.hk-btn--quiet) { box-shadow: var(--house-px-sink); }
-[data-house][data-house-look="pixel"] .hk-btn[aria-disabled="true"]:not(.hk-btn--quiet) { background: transparent; color: var(--house-muted); border-style: dashed; box-shadow: none; }
-/* Touch: the mockups' phone buttons are 44 px with the bigger label. */
-@media (pointer: coarse) {
-  [data-house][data-house-look="pixel"] .hk-btn:not(.hk-btn--quiet) { font-size: var(--house-text-sm); padding: 0 var(--house-space-4); }
-}
-
-/* ── Fields: sunken ──────────────────────────────────────────────── */
-[data-house][data-house-look="pixel"] .hk-input,
-[data-house][data-house-look="pixel"] .hk-inputwrap {
-  border: 0; border-radius: var(--house-px-corner, 0); background: var(--house-well); box-shadow: var(--house-px-sink);
 }
 
 /* ── Menus and popovers ──────────────────────────────────────────── */
@@ -119,26 +84,17 @@
 [data-house] .hk-menuitem-hint { margin-left: auto; padding-left: var(--house-space-4); color: var(--house-muted); font-family: var(--house-font-label); font-size: var(--house-text-sm); }
 
 /* ── The frame (board 01-Main): file tabs, the status bar ────────── */
-[data-house][data-house-look="pixel"] .hk-otabs { background: var(--house-page); border-bottom: var(--house-px-line, 1px) solid var(--house-outline); }
-[data-house][data-house-look="pixel"] .hk-otab {
-  background: var(--house-panel); color: var(--house-muted);
-  border: var(--house-px-line, 1px) solid var(--house-outline); border-bottom: 0; box-shadow: inset 1px 1px 0 var(--house-bevel-light);
-}
-[data-house][data-house-look="pixel"] .hk-otab[data-current] {
-  background: var(--house-title); color: var(--house-text); border-color: var(--house-outline);
-  margin-bottom: -2px; padding-bottom: 2px;
-}
+[data-house][data-house-look="pixel"] .hk-otabs { background: var(--house-bar-head, var(--house-page)); border-bottom: 0; }
 [data-house][data-house-look="pixel"] .hk-otab-go,
 [data-house][data-house-look="pixel"] .hk-otab-x { font-weight: 400; font-size: var(--house-px-label); }
 [data-house][data-house-look="pixel"] .hk-status {
-  background: var(--house-title); color: var(--house-text);
-  border-top: var(--house-px-line, 1px) solid var(--house-outline);
-  font-family: var(--house-font-label); font-size: var(--house-px-label);
+  background: var(--hb-status-bg, var(--house-bar-status, var(--house-title))); color: var(--hb-status-ink, var(--house-text));
+  border-top-color: var(--hb-status-line-colour, var(--house-outline));
+  font-family: var(--house-font-label); font-size: calc(var(--house-px-label) * max(0.86, var(--hb-status-text, 1)));
 }
-[data-house][data-house-look="pixel"] .hk-status-item { color: var(--house-text); }
-/* The page-section tabs (Today · Me · Plans): small bevelled tabs. */
+[data-house][data-house-look="pixel"] .hk-status-item { color: var(--hb-status-ink, var(--house-text)); }
+/* The page-section tabs (Today · Me · Plans): the drawn tabs. */
 [data-house][data-house-look="pixel"] .hk-tab { font-family: var(--house-font-label); font-weight: 400; font-size: var(--house-px-label); }
-[data-house][data-house-look="pixel"] .hk-tab[aria-selected="true"] { background: var(--house-title); box-shadow: inset 1px 1px 0 var(--house-bevel-raised); }
 /* Tick boxes: square and sunken. */
 [data-house][data-house-look="pixel"] .hk-check-box { border-radius: 0; border-width: 1px; box-shadow: var(--house-px-sink-thin); }
 /* The phone bar (board 08-Phone): the current place on the title colour. */

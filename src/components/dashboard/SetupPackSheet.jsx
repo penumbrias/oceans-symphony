@@ -66,6 +66,9 @@ const KEY_LABELS = {
   headerFont: "Heading font", headerScale: "Heading size", headerColor: "Heading colour",
   headerOpacity: "Heading opacity", fontStyles: "Text style", headerFontStyles: "Heading style",
   textSplit: "Headings separate from body",
+  fontPx: "Text size (px)", headerPx: "Heading size (px)", headerBg: "Colour behind headings", bgImages: "More background images", bgPos: "Background image position",
+  bgScale: "Background image size", bgRotate: "Background image turn", bgTime: "Time for each image", shadowDepth: "Shadow depth", shadowColor: "Shadow colour",
+  minW: "Smallest width", maxW: "Largest width", minH: "Smallest height", maxH: "Largest height",
 };
 const TOP_LABELS = {
   tokens: "Size & layout", bars: "Bars shown", barLooks: "Per-bar looks",

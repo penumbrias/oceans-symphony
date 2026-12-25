@@ -11,10 +11,11 @@
 //   <HouseIcon icon={SPRITES.home} />
 //   <SpriteWave />   (decorative, behind the header)
 
-import React from "react";
+import React, { useMemo } from "react";
+import { recolourWave, waveColours } from "@/lib/wavePalette";
 import iconsUrl from "./sprites/icons-12.png";
-import logoUrl from "./sprites/wave-logo.png";
-import tileUrl from "./sprites/wave-tile.png";
+import logoUrl from "./sprites/wave-logo.png?inline";
+import tileUrl from "./sprites/wave-tile.png?inline";
 import "./sprites.css";
 
 export const SPRITE_NAMES = Object.freeze([
@@ -40,11 +41,15 @@ export const SPRITES = Object.freeze(Object.fromEntries(SPRITE_NAMES.map((n) => 
 // The animated wave across the whole header: the logo piece on the left,
 // then the seamless 29 px tile repeated to the right edge. 29 frames of
 // 18 px, stepped; still (frame one) under reduced motion.
-export function SpriteWave() {
+// `colours`: the top bar's look (Edit page → Top bar), or nothing for the
+// drawing's own.
+export function SpriteWave({ colours }) {
+  const key = JSON.stringify(colours || waveColours(null));
+  const [logo, tile] = useMemo(() => [logoUrl, tileUrl].map((url) => recolourWave(url, JSON.parse(key))), [key]);
   return (
     <span className="hk-swave" aria-hidden="true">
-      <span className="hk-swave-logo" style={{ backgroundImage: `url(${logoUrl})` }} />
-      <span className="hk-swave-tile" style={{ backgroundImage: `url(${tileUrl})` }} />
+      <span className="hk-swave-logo" style={{ backgroundImage: `url(${logo})` }} />
+      <span className="hk-swave-tile" style={{ backgroundImage: `url(${tile})` }} />
     </span>
   );
 }

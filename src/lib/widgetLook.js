@@ -1,4 +1,5 @@
 import { onColorVars } from "./contrast.js";
+import { gradientText, LEAF_TEXT, pictureSize, shadowCss } from "./elementLook.js";
 // A widget's "look" — the whole visual layer, in one plain object.
 //
 // The same shape does double duty: it's what a single widget stores in its
@@ -46,7 +47,17 @@ export const LOOK_KEYS = [
   // look made before, which keeps the old "body styles reach headings"
   // rendering, so nothing changes until the person edits Text.
   "textSplit",
+  // The new house's one edit menu (v0.407.0): text in real pixels and with
+  // gradients, a colour behind the title, several pictures placed, sized and
+  // turned, a shadow of any depth and colour, and the smallest and largest
+  // size of the contents. Unset, nothing is written.
+  "fontPx", "headerPx", "textGradFrom", "textGradTo", "textGradAngle", "headerGradFrom", "headerGradTo", "headerGradAngle",
+  "headerBg", "bgImages", "bgPos", "bgScale", "bgRotate", "bgTime", "shadowDepth", "shadowColor", "minW", "maxW", "minH", "maxH",
 ];
+// What a saved look can carry for a bar or a panel. A widget has these as
+// its placement, or not at all, so they are kept in the preset and only
+// used where they mean something.
+const ELEMENT_ONLY = ["margin", "marginTop", "marginRight", "marginBottom", "marginLeft", "gapPx", "itemTop", "itemRight", "itemBottom", "itemLeft", "halign", "valign"];
 
 // An explicit "this style turns the effect OFF" value, as distinct from
 // "this style doesn't say" (unset = inherit). Without it a preset can add
@@ -60,6 +71,13 @@ export const SHADOW_PRESETS = {
   glow: "0 0 14px color-mix(in srgb, var(--v2-accent) 55%, transparent)",
   inset: "inset 0 1px 6px rgb(0 0 0 / 0.25)",
 };
+
+export const hasShadow = (look = {}) => isSet(look.shadow) || isSet(look.shadowDepth) || isSet(look.shadowColor);
+/** A widget's shadow: the named one, or its own depth and colour. */
+export function shadowOf(look = {}) {
+  if (!isSet(look.shadowDepth) && !isSet(look.shadowColor)) return SHADOW_PRESETS[look.shadow] ?? look.shadow;
+  return shadowCss(look.shadow || "hard", isSet(look.shadowDepth) ? look.shadowDepth : 4, look.shadowColor, "var(--v2-accent)");
+}
 
 export const BORDER_STYLES = ["solid", "dashed", "dotted", "double", "none"];
 
@@ -127,7 +145,9 @@ export function lookToStyle(look = {}, resolveImage = (u) => u) {
     Object.assign(s, onColorVars(a));
   }
   if (isSet(look.font)) s.fontFamily = look.font;
-  if (isSet(look.fontScale)) s.fontSize = `${look.fontScale}%`;
+  // 14 px is the size of a widget's ordinary text at 100%.
+  if (isSet(look.fontPx)) s.fontSize = `${Math.round((Number(look.fontPx) / 14) * 1600) / 100}px`;
+  else if (isSet(look.fontScale)) s.fontSize = `${look.fontScale}%`;
   // Font STYLES (bold/italic/…) all live in lookExtraCss — inheritance
   // alone can't reach buttons and inputs (the UA stylesheet resets their
   // font-style/variant), which is why wrapper-level styling looked dead
@@ -162,8 +182,8 @@ export function lookToStyle(look = {}, resolveImage = (u) => u) {
     // The image sits on the wrapper and shows through the box, so it can
     // sit behind an icon AND its name (the encapsulating-frame ask).
     s.backgroundImage = `url("${resolveImage(look.bgImage)}")`;
-    s.backgroundSize = look.bgSize || "cover";
-    s.backgroundPosition = "center";
+    s.backgroundSize = pictureSize(look);
+    s.backgroundPosition = look.bgPos || "center";
     s.backgroundRepeat = look.bgSize === "repeat" ? "repeat" : "no-repeat";
     s.borderRadius = BOX_RADIUS;
   }
@@ -173,7 +193,7 @@ export function lookToStyle(look = {}, resolveImage = (u) => u) {
   if (isSet(look.borderRightW)) s["--v2-border-w-r"] = `${look.borderRightW}px`;
   if (isSet(look.borderBottomW)) s["--v2-border-w-b"] = `${look.borderBottomW}px`;
   if (isSet(look.borderLeftW)) s["--v2-border-w-l"] = `${look.borderLeftW}px`;
-  if (isSet(look.shadow)) s["--v2-shadow"] = SHADOW_PRESETS[look.shadow] ?? look.shadow;
+  if (hasShadow(look)) s["--v2-shadow"] = shadowOf(look);
   // A gradient layers OVER the flat background colour, so the two combine
   // rather than one silently winning. Each stop carries its own opacity, so
   // a gradient can fade out to nothing instead of only between two solids.
@@ -196,7 +216,11 @@ export function lookToStyle(look = {}, resolveImage = (u) => u) {
   if (s["--v2-widget-bg"]) s["--v2-own-bg"] = s["--v2-widget-bg"];
   if (s["--v2-widget-gradient"]) s["--v2-own-gradient"] = s["--v2-widget-gradient"];
   if (s["--v2-widget-blur"]) s["--v2-own-blur"] = s["--v2-widget-blur"];
-  if (isSet(look.shadow)) s["--v2-own-shadow"] = SHADOW_PRESETS[look.shadow] ?? look.shadow;
+  if (hasShadow(look)) s["--v2-own-shadow"] = shadowOf(look);
+  if (isSet(look.minW)) s.minWidth = `min(100%, ${look.minW})`;
+  if (isSet(look.maxW)) { s.maxWidth = look.maxW; s.marginInline = "auto"; }
+  if (isSet(look.minH)) s.minHeight = look.minH;
+  if (isSet(look.maxH)) { s.maxHeight = look.maxH; s.overflowY = "auto"; }
   return s;
 }
 
@@ -240,12 +264,14 @@ export function lookExtraCss(look = {}, sel) {
   // Heading size scales whatever size each heading already has (zoom, the
   // same mechanism as Content size), so a widget's heading hierarchy holds.
   const hScale = Number(look.headerScale);
-  if (isSet(look.headerScale) && Number.isFinite(hScale) && hScale > 0 && hScale !== 100) {
+  if (isSet(look.headerPx)) headDecls.push(`font-size:${Number(look.headerPx)}px !important`);
+  else if (isSet(look.headerScale) && Number.isFinite(hScale) && hScale > 0 && hScale !== 100) {
     headDecls.push(`zoom:${Math.min(300, Math.max(40, hScale)) / 100}`);
   }
   // !important: headings carry their own text-muted-foreground class, which
   // the [data-widget-content] remaps colour ahead of a plain rule.
   if (isSet(look.headerColor)) headDecls.push(`color:${withAlpha(look.headerColor, look.headerOpacity)} !important`);
+  if (isSet(look.headerBg)) headDecls.push(`background-color:${look.headerBg}`, "padding:0.15em 0.4em");
   if (heads.includes("bold")) headDecls.push("font-weight:800");
   else if (heads.includes("light")) headDecls.push("font-weight:300");
   if (heads.includes("italic")) headDecls.push("font-style:italic");
@@ -294,6 +320,10 @@ export function lookExtraCss(look = {}, sel) {
       ? `${sel} :is(.font-bold,b,strong)${notHead}{font-weight:500}`
       : `${sel} :is(.font-bold,b,strong,h1,h2,h3,h4){font-weight:500}`);
   }
+  // Words filled with a gradient: headings, and the plain words of the body.
+  const headFrom = look.headerGradFrom || (split ? null : look.textGradFrom), headTo = look.headerGradTo || (split ? null : look.textGradTo);
+  if (isSet(headFrom) && isSet(headTo) && !(isSet(look.headerColor) && !look.headerGradFrom)) rules.push(`${sel} ${HEADING_SEL}{${gradientText(headFrom, headTo, look.headerGradFrom ? look.headerGradAngle : look.textGradAngle)}}`);
+  if (isSet(look.textGradFrom) && isSet(look.textGradTo)) rules.push(`${sel} ${LEAF_TEXT}{${gradientText(look.textGradFrom, look.textGradTo, look.textGradAngle)}}`);
   return rules.join("\n");
 }
 
@@ -334,7 +364,8 @@ export const LOOK_SECTIONS = [
   {
     id: "text", label: "Text",
     keys: ["font", "fontScale", "fontStyles", "textColor", "textOpacity",
-      "headerFont", "headerScale", "headerFontStyles", "headerColor", "headerOpacity", "textSplit"],
+      "headerFont", "headerScale", "headerFontStyles", "headerColor", "headerOpacity", "textSplit",
+      "fontPx", "headerPx", "textGradFrom", "textGradTo", "textGradAngle", "headerGradFrom", "headerGradTo", "headerGradAngle"],
     required: ["font", "fontScale"],
   },
   {
@@ -343,20 +374,21 @@ export const LOOK_SECTIONS = [
       // Arrange (v0.314.0): placement, so never part of a style.
       "layered", "zLayer", "boxRotate",
       // Snap to grid (v0.322.x): placement too.
-      "snap"],
-    lookKeys: ["padding", "padTop", "padRight", "padBottom", "padLeft", "itemGap"],
+      "snap", "minW", "maxW", "minH", "maxH"],
+    lookKeys: ["padding", "padTop", "padRight", "padBottom", "padLeft", "itemGap", "minW", "maxW", "minH", "maxH"],
     required: ["padding"],
   },
   {
     id: "box", label: "Box",
     keys: ["radius", "radiusTL", "radiusTR", "radiusBR", "radiusBL", "outlineW", "borderTopW", "borderRightW", "borderBottomW", "borderLeftW",
-      "borderStyle", "borderColor", "borderOpacity", "borderW", "shadow"],
+      "borderStyle", "borderColor", "borderOpacity", "borderW", "shadow", "shadowDepth", "shadowColor"],
     required: ["radius", "outlineW", "shadow"],
   },
   {
     id: "fill", label: "Colours & fill",
     keys: ["accent", "accentOpacity", "bg", "bgOpacity", "gradFrom", "gradTo", "gradAngle",
-      "gradFromOpacity", "gradToOpacity", "blur", "bgImage", "bgSize"],
+      "gradFromOpacity", "gradToOpacity", "blur", "bgImage", "bgSize",
+      "bgImages", "bgPos", "bgScale", "bgRotate", "bgTime", "headerBg"],
     required: ["accent", "bg", "gradFrom", "gradTo", "blur"],
   },
   {
@@ -473,7 +505,7 @@ export function resolveUserStyles(stored) {
     .map((s) => ({
       id: s.id,
       label: typeof s.label === "string" ? s.label.slice(0, 40) : "Style",
-      look: pickLook(s.look || {}),
+      look: { ...pickLook(s.look || {}), ...Object.fromEntries(ELEMENT_ONLY.filter((k) => isSet(s.look?.[k])).map((k) => [k, s.look[k]])) },
     }));
 }
 

@@ -28,7 +28,9 @@
     "desktop:build:win": "npm run build && electron-builder --win --x64 --config electron-builder.config.cjs",
     "desktop:build:mac": "npm run build && electron-builder --mac --config electron-builder.config.cjs",
     "check:house": "node scripts/check-house-guard.mjs",
+    "test:house-elements": "node scripts/test-house-elements.mjs",
     "test:house-home": "node scripts/test-house-home.mjs",
+    "test:house-newday": "node scripts/test-house-newday.mjs",
     "test:house-support": "node scripts/test-house-support.mjs",
     "test:house-planner": "node scripts/test-house-planner.mjs",
     "test:house-alters": "node scripts/test-house-alters.mjs",
@@ -41,6 +43,7 @@
     "test:house-reminders": "node scripts/test-house-reminders.mjs",
     "test:house-groups": "node scripts/test-house-groups.mjs",
     "test:house-friends": "node scripts/test-house-friends.mjs",
+    "test:house-frame-edit": "node scripts/test-house-frame-edit.mjs",
     "test:house-polls": "node scripts/test-house-polls.mjs"
   },
   "dependencies": {

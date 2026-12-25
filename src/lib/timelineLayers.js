@@ -9,8 +9,8 @@
 
 export const TIMELINE_LAYERS = Object.freeze([
   { value: "fronting", label: "{{Fronting}}", color: "#7fb3a6", source: "sessions", keys: ["sessions"] },
-  { value: "activities", label: "Activities and plans", color: "#e8a65d", source: "Planner", keys: ["activities"] },
-  { value: "events", label: "Events and dates", color: "#f2c08a", source: "Planner", keys: ["plannerEvents", "importantDates"] },
+  { value: "activities", label: "Activities and plans", color: "#7fb0e6", source: "Planner", keys: ["activities"] },
+  { value: "events", label: "Events and dates", color: "#b9a5ec", source: "Planner", keys: ["plannerEvents", "importantDates"] },
   { value: "feelings", label: "Feelings and check-ins", color: "#9cc46b", source: "check-ins", keys: ["emotions", "checkIns"] },
   { value: "symptoms", label: "Symptoms", color: "#c98bb9", source: "check-ins", keys: ["symptomSessions", "symptomCheckIns"] },
   { value: "sleep", label: "Sleep", color: "#6d73b0", source: "Sleep", keys: ["sleeps"] },

@@ -64,7 +64,7 @@ export function MonthPanel({ anchor, weekStart, weekKeys, onPick, collapsible = 
   const title = format(month, "MMMM yyyy");
   return (
     <div data-tour="planner-month-panel">
-      <Panel title={title} className="hpl-panel" collapsible={collapsible} defaultOpen={defaultOpen}
+      <Panel el="hpl-month" title={title} className="hpl-panel" collapsible={collapsible} defaultOpen={defaultOpen}
         tools={(
           <>
             <IconButton icon={ChevronLeft} label="Show the month before" onClick={() => step(-1)} />
@@ -221,7 +221,7 @@ export function DecisionsPanel({ items = [], fmt, onOpen, limit = 6, collapsible
 // ── Month and year views ───────────────────────────────────────────────
 export function MonthView({ anchor, weekStart, activities, events, dates, byId, fmt, compact, onPickDay, onOpenEntry, onOpenAllDay, nameOfDate }) {
   const cells = useMemo(() => monthCells(new Date(anchor.getFullYear(), anchor.getMonth(), 1), weekStart), [anchor, weekStart]);
-  const byDay = useMemo(() => entriesByDay(activities), [activities]);
+  const byDay = useMemo(() => entriesByDay(activities, { everyDay: true }), [activities]);
   const now = new Date();
   const items = (c) => {
     const list = [];
@@ -236,7 +236,7 @@ export function MonthView({ anchor, weekStart, activities, events, dates, byId, 
       const when = a.timestamp ? new Date(a.timestamp) : null;
       list.push({
         key: a.id, kind: a._isTask ? "todo" : "entry", tone, item: a, colour: a._isTask ? null : colourOf(a, byId),
-        label: `${when && !a._dueOnly && !compact ? `${format(when, fmt === "ampm" ? "h:mm" : "HH:mm")} ` : ""}${a.activity_name || "Activity"}`,
+        label: `${when && dayKeyOf(when) !== c.key ? "… " : when && !a._dueOnly && !compact ? `${format(when, fmt === "ampm" ? "h:mm" : "HH:mm")} ` : ""}${a.activity_name || "Activity"}`,
         words: compact && when && !a._dueOnly ? `${format(when, fmt === "ampm" ? "h:mm a" : "HH:mm")}, ${TONE_WORDS[tone]}` : TONE_WORDS[tone],
       });
     }
@@ -364,7 +364,7 @@ export function InsightsView({ terms, rangeLabel, totals, weekFrom, activities }
   const fmt = (m) => hoursWords(m);
   return (
     <div className="hpl-scroll hpl-insights">
-      <Panel title={`The week: ${rangeLabel}`} className="hpl-panel">
+      <Panel el="hpl-week" title={`The week: ${rangeLabel}`} className="hpl-panel">
         <div className="hpl-pad hpl-cols2">
           <div>
             <h3 className="hpl-list-h house-label">By activity</h3>

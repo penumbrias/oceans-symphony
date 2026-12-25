@@ -79,6 +79,8 @@ const HouseKitSample = lazy(() => import('@/house/sample/KitSample'));
 const HouseKitControls = lazy(() => import('@/house/sample/ControlsSample'));
 // Step 1.3's story sheet: panels, content and sheets (/house/kit/panels).
 const HouseKitPanels = lazy(() => import('@/house/sample/PanelsSample'));
+// The new setup as a clickable draft (/house/setup-preview). Unlinked; writes nothing.
+const HouseSetupPreview = lazy(() => import('@/house/setup/SetupPreview'));
 
 
 import { setEncryptionEnabled, setEncSalt, getSessionPassword, clearSessionPassword } from '@/lib/storageMode';
@@ -359,6 +361,7 @@ const AuthenticatedApp = () => {
       <Route path="/house/kit" element={<HouseKitSample />} />
       <Route path="/house/kit/controls" element={<HouseKitControls />} />
       <Route path="/house/kit/panels" element={<HouseKitPanels />} />
+      <Route path="/house/setup-preview" element={<HouseSetupPreview />} />
       <Route path="*" element={<PageNotFound />} />
       </Routes>
       </Suspense>

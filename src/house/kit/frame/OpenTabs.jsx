@@ -25,7 +25,7 @@ export default function OpenTabs({ tabs = [], current, onSelect, onClose, onNew,
   if (cur && !shown.includes(cur)) shown = [...shown.slice(0, max - 1), cur];
   const extra = tabs.filter((t) => !shown.includes(t));
   return (
-    <nav className="hk-otabs" aria-label={label}>
+    <nav className="hk-otabs" data-tour="house-page-tabs" aria-label={label}>
       <ul className="hk-otabs-list">
         {shown.map((t) => {
           const on = t.id === current;
@@ -44,7 +44,7 @@ export default function OpenTabs({ tabs = [], current, onSelect, onClose, onNew,
               </button>
               {tabs.length > 1 ? (
                 <button type="button" className="hk-otab-x" aria-label={`Close the ${t.title} tab`} title={`Close the ${t.title} tab`} onClick={() => onClose?.(t)}>
-                  <HouseIcon icon={X} />
+                  <HouseIcon icon={X} size="inline" />
                 </button>
               ) : null}
             </li>

@@ -78,7 +78,6 @@ export const READABILITY_PAIRS = Object.freeze([
 const UNCHOSEN_BODY = new Set(["", "inter", "'Inter', sans-serif", "Inter"]);
 const UNCHOSEN_HEADING = new Set(["", "default"]);
 
-const HEX6 = /^#[0-9a-f]{6}$/i;
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
@@ -195,11 +194,15 @@ function swatchesFor(colours, variant, settingsRow, px, houseDefaultTheme = fals
   for (const [key, sw] of Object.entries(THEME_TO_SWATCH)) s[sw] = colours[key];
   // The Resprite cream's fields are a paler cream, not a step toward the sky.
   if (houseTheme === "resprite" && variant === "light") { s.sunken = HOUSE_SUNKEN.resprite; s.well = HOUSE_SUNKEN.resprite; }
+  // Night is the owner's layout drawing (2026-12-22): its title bars, side
+  // bar, tools and buttons, in the drawing's own colours.
+  if (houseTheme === "pixel" && variant === "dark") { s.titleBar = colours.muted; s.drawn = true; s.line = "#244E74"; }
   // Edges are derived: the outline darker than the floor, the bevels lifted
   // from the panel toward the text colour.
   s.outline = mix(s.deep, "#000000", 0.55);
   s.bevel = mix(s.panel, s.text, 0.22);
   s.bevelLight = mix(s.panel, s.text, 0.12);
+  if (s.drawn) s.bevelLight = "#1B4468"; // a step of the drawing's blue, never toward grey
   Object.assign(s, HOUSE_STATE_COLOURS[variant]);
   // The header wave: a custom colour, else the palette key it names. The
   // "Off" key (background) keeps the floor colour and says the wave is off.
@@ -300,11 +303,15 @@ export function translatePaint(settingsRow, opts = {}) {
     // the old wave setting's "Off" (the background key) turns it off.
     waveOff: px.wave ? px.wave === "off" : (!readWaveCustom(row) && readWaveColorKey(row) === "background"),
     waveShape: px.wave === "smooth" ? "smooth" : "stepped",
+    waveOwn: !!readWaveCustom(row), // a wave colour they picked, not the theme's
     // The pixel look's own edges, only when the person set them (null: the
     // house's 1 px line and bevel, square corners).
     line: px.line ?? null,
     pxCorners: px.corners ?? null,
-    icons: px.icons === "classic" ? "classic" : null,
+    icons: px.icons || null, // null: the drawn tiles
+    frame: px.frame || null,
+    panels: px.panels || null,
+    home: px.home || null,
     guide: px.guide || "shown",
     source: colours.source,
   };
@@ -353,7 +360,7 @@ export function translatePaint(settingsRow, opts = {}) {
     if (typeof c === "string" && HEX.test(c)) alterColours[id] = c;
   }
   const overrides = {
-    pixel: Object.fromEntries(["outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "type", "line", "icons", "wave", "guide", "swatches"].filter((k) => px[k] != null).map((k) => [k, clone(px[k])])),
+    pixel: Object.fromEntries(["outline", "titleBar", "floorTop", "floorBottom", "corners", "bevel", "type", "line", "icons", "frame", "panels", "home", "wave", "guide", "swatches"].filter((k) => px[k] != null).map((k) => [k, clone(px[k])])),
     alterColours,
     levelColours,
     icons: isObj(uiV2.icons) ? clone(uiV2.icons) : null,
