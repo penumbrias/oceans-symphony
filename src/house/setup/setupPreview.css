@@ -1,0 +1,70 @@
+/* The setup draft (SetupPreview.jsx). Theme tokens only. */
+[data-house] .sp-stack { display: grid; gap: var(--house-space-3); padding: var(--house-space-3); }
+[data-house] .sp-row { display: flex; flex-wrap: wrap; gap: var(--house-space-2); padding: var(--house-space-3); }
+[data-house] .sp-pad { padding: var(--house-space-3); }
+[data-house] .sp-p { margin: 0; }
+[data-house] .sp-door { display: grid; gap: var(--house-space-3); padding: var(--house-space-3); }
+[data-house] .sp-draft {
+  display: flex; align-items: center; gap: var(--house-space-2); margin: 0;
+  padding: var(--house-space-2) var(--house-space-3);
+  border: var(--house-px-line, 1px) dashed var(--house-outline); border-radius: var(--house-corner-sm);
+  color: var(--house-muted);
+}
+[data-house] .sp-draft-icon { width: var(--house-icon-inline); height: var(--house-icon-inline); flex-shrink: 0; }
+[data-house] .sp-sample { display: grid; gap: var(--house-space-2); padding: var(--house-space-3); }
+[data-house] .sp-sample[data-contrast] { background: var(--house-page); color: #fff; }
+[data-house] .sp-swatches { display: flex; gap: 2px; padding: var(--house-space-3) var(--house-space-3) 0; }
+[data-house] .sp-swatches span { flex: 1; height: 40px; border: var(--house-px-line, 1px) solid var(--house-outline); }
+[data-house] .sp-who { list-style: none; margin: 0; padding: var(--house-space-3); display: grid; gap: var(--house-space-2); }
+[data-house] .sp-who li { display: flex; align-items: center; gap: var(--house-space-2); }
+[data-house] .sp-dot { width: 12px; height: 12px; background: var(--house-accent); flex-shrink: 0; }
+[data-house] .sp-dot[data-unsure] { background: transparent; border: 2px dashed var(--house-muted); }
+[data-house] .sp-read { margin: 0; padding-left: 1.2em; display: grid; gap: var(--house-space-1); }
+
+/* The little frame drawing on the walk chapter; the lit piece glows. */
+[data-house] .sp-mini {
+  position: relative; height: 150px; border: var(--house-px-line, 1px) solid var(--house-outline);
+  background: var(--house-page); border-radius: var(--house-corner-sm); overflow: hidden;
+}
+[data-house] .sp-mini > span:not(.sp-mini-status), [data-house] .sp-mini-status > span { position: absolute; background: var(--house-panel); border: 1px solid var(--house-outline); }
+[data-house] .sp-mini-head { left: 0; right: 0; top: 0; height: 18px; }
+[data-house] .sp-mini-tools { left: 0; right: 0; top: 18px; height: 14px; }
+[data-house] .sp-mini-tabs { left: 34px; right: 30%; top: 32px; height: 12px; }
+[data-house] .sp-mini-rail { left: 0; top: 32px; bottom: 14px; width: 30px; }
+[data-house] .sp-mini > .sp-mini-page { background: var(--house-raised); left: 34px; right: 30%; top: 46px; bottom: 18px;  }
+[data-house] .sp-mini-dock { right: 0; top: 32px; bottom: 14px; width: 28%; }
+[data-house] .sp-mini-status { left: 0; right: 0; bottom: 0; height: 14px; }
+[data-house] .sp-mini-status > span:nth-child(1) { left: 0; width: 18%; top: 0; bottom: 0; }
+[data-house] .sp-mini-status > span:nth-child(2) { left: 18%; right: 18%; top: 0; bottom: 0; }
+[data-house] .sp-mini-status > span:nth-child(3) { right: 0; width: 18%; top: 0; bottom: 0; }
+[data-house] .sp-mini [data-p="head-left"] { right: auto; width: 30%; }
+[data-house] .sp-mini [data-p="head-left"]::after { content: ""; position: absolute; left: 30%; width: 233%; top: 0; bottom: 0; background: var(--house-panel); }
+[data-house] .sp-mini:is([data-lit="head-left"]) [data-p="head-left"],
+[data-house] .sp-mini:is([data-lit="tools"]) [data-p="tools"],
+[data-house] .sp-mini:is([data-lit="tabs"]) [data-p="tabs"],
+[data-house] .sp-mini:is([data-lit="rail"]) [data-p="rail"],
+[data-house] .sp-mini:is([data-lit="dock"]) [data-p="dock"],
+[data-house] .sp-mini:is([data-lit="edit"]) [data-p="edit"],
+[data-house] .sp-mini:is([data-lit="status"]) [data-p="status"],
+[data-house] .sp-mini:is([data-lit="support"]) [data-p="support"] {
+  z-index: 1; background: color-mix(in srgb, var(--house-accent) 55%, var(--house-panel));
+  outline: 2px solid var(--house-accent); outline-offset: 1px;
+}
+[data-house].sp-root[data-still] .hk-swave-logo, [data-house].sp-root[data-still] .hk-swave-tile { animation: none; }
+
+/* The page: a slim header with the top bar's wave, then the shared guide shell. */
+[data-house].sp-root { min-height: 100dvh; display: flex; flex-direction: column; background: var(--house-page); color: var(--house-text); }
+[data-house] .sp-head {
+  position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 var(--house-space-2) 0 var(--house-space-3);
+  background: var(--house-panel); box-shadow: 0 var(--house-px-line, 1px) 0 var(--house-outline); overflow: hidden;
+}
+[data-house] .sp-head-title { position: relative; margin: 0 0 0 140px; font-size: var(--house-text-md); }
+@media (max-width: 520px) { [data-house] .sp-head-title { margin-left: 0; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+[data-house] .sp-head .sp-head-close { position: relative; margin-left: auto; }
+[data-house] .sp-root > .sp-draft { margin: var(--house-space-3) var(--house-space-3) 0; }
+[data-house] .sp-body { flex: 1; min-height: 0; width: 100%; max-width: 1240px; margin: 0 auto; }
+[data-house] .sp-finished { display: grid; gap: var(--house-space-3); padding: var(--house-space-3); max-width: 640px; margin: 0 auto; }
+[data-house] .sp-split { display: grid; gap: var(--house-space-3); }
+@media (min-width: 1100px) { [data-house] .sp-split { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); align-items: start; } }
+[data-house] .sp-col { display: grid; gap: var(--house-space-3); min-width: 0; }
+[data-house] .sp-tools { display: flex; flex-wrap: wrap; gap: var(--house-space-2); }

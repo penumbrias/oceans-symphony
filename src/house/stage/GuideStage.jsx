@@ -17,6 +17,13 @@
 //   the panels start higher up.
 // - Every step can be left out: Next never asks for anything, and Leave is
 //   always there. Back and Next sit under the panels, in reach.
+// - Setup's few must-do steps pass `nextReason` ("Tick I understand
+//   first"): Next stays findable and says why, never a dead button. Leave
+//   shows only when the host gives `onLeave`.
+// - GuideStage options for the tour: `title` (a small line above the words,
+//   such as "Page tabs · 3 of 8") and `side` (Penumblob beside the words
+//   instead of above them, for a stop that sits next to the thing it shows).
+//   Buttons go in as children, under the words.
 
 import React, { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
@@ -48,12 +55,12 @@ function PixelMoon({ size }) {
   );
 }
 
-export function GuideStage({ line, sub, cue, phone = false, brief = false, children }) {
+export function GuideStage({ line, sub, cue, phone = false, brief = false, side = false, title, children }) {
   const guide = usePenumblobSize();
   const colours = useHouseElements()?.frame?.bars?.top;
-  const px = 32 * (guide === "small" || brief ? 2 : phone ? 3 : 4);
+  const px = 32 * (guide === "small" || brief || side ? 2 : phone ? 3 : 4);
   return (
-    <section className="gs-stage" aria-label="Penumblob, your guide" data-phone={phone || undefined} data-brief={brief || undefined}>
+    <section className="gs-stage" aria-label="Penumblob, your guide" data-phone={phone || undefined} data-brief={brief || undefined} data-side={side || undefined}>
       {guide === "hidden" ? null : (
         <div className="gs-scene" aria-hidden="true">
           <span className="gs-stars" />
@@ -63,6 +70,7 @@ export function GuideStage({ line, sub, cue, phone = false, brief = false, child
         </div>
       )}
       <div className="gs-speech" role="status">
+        {title ? <p className="gs-title house-label">{title}</p> : null}
         <p className="gs-line">{line}</p>
         {sub ? <p className="gs-sub">{sub}</p> : null}
         {children}
@@ -73,7 +81,7 @@ export function GuideStage({ line, sub, cue, phone = false, brief = false, child
 
 export default function GuideShell({
   label, steps, value, onChange, line, sub, cue, speech = null, phone = false,
-  onLeave, leaveLabel = "Not now", onFinish, finishLabel = "Done", idPrefix = "gs", children,
+  onLeave, leaveLabel = "Not now", onFinish, finishLabel = "Done", nextReason, idPrefix = "gs", children,
 }) {
   const at = Math.max(0, steps.findIndex((s) => s.id === value));
   const last = at === steps.length - 1;
@@ -96,9 +104,9 @@ export default function GuideShell({
         <TabPanel idPrefix={idPrefix} id={value} className="gs-step">{children}</TabPanel>
         <div className="gs-foot">
           {at > 0 ? <Button rank="secondary" icon={ArrowLeft} onClick={() => onChange(steps[at - 1].id)}>Back</Button> : null}
-          {last ? null : <Button rank="quiet" onClick={onLeave}>{leaveLabel}</Button>}
+          {last || !onLeave ? null : <Button rank="quiet" onClick={onLeave}>{leaveLabel}</Button>}
           <span className="gs-gap" />
-          <Button rank="primary" icon={last ? Check : ArrowRight} onClick={() => (last ? onFinish?.() : onChange(steps[at + 1].id))}>
+          <Button rank="primary" icon={last ? Check : ArrowRight} disabledReason={nextReason} onClick={() => (last ? onFinish?.() : onChange(steps[at + 1].id))}>
             {last ? finishLabel : `Next: ${steps[at + 1].label}`}
           </Button>
         </div>

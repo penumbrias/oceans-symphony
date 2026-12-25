@@ -33,3 +33,14 @@
 [data-house] .gs-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--house-space-2); padding-bottom: var(--house-space-3); }
 [data-house] .gs-gap { flex: 1 1 auto; }
 [data-house] .gs-done { display: inline-flex; align-items: center; gap: var(--house-space-1); color: var(--house-accent-text); font-size: var(--house-text-sm); }
+
+/* Tour options (setup draft, 2026-12-25): a title line, and Penumblob beside the words. */
+[data-house] .gs-title { margin: 0; font-size: var(--house-text-sm); color: var(--house-accent-text); }
+[data-house] .gs-stage[data-side] { flex-direction: row; align-items: stretch; }
+[data-house] .gs-stage[data-side] .gs-scene { flex: 0 0 8rem; height: auto; min-height: 7rem; }
+[data-house] .gs-stage[data-side] .gs-moon { bottom: 1.5rem; }
+[data-house] .gs-stage[data-side] .gs-speech { flex: 1 1 auto; }
+@media (max-width: 480px) {
+  [data-house] .gs-stage[data-side] { flex-direction: column; }
+  [data-house] .gs-stage[data-side] .gs-scene { flex-basis: 6rem; }
+}
