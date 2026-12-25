@@ -298,7 +298,8 @@
    the title colour, sunken fields, and switches drawn as flat 1 px tick
    boxes (the switch's own button, its thumb hidden). */
 [data-house] .hst-lk-old :is(.rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full) { border-radius: var(--house-px-corner, 0); }
-[data-house] .hst-lk-old button[class*="border"]:not([data-state]):not([aria-checked]):not([aria-selected]):not([aria-haspopup]):not(.os-seg-opt):not(.os-choice):not(.os-reset):not(.os-row-clear):not(.os-step-btn) {
+/* One :not() list, so the drawn pixel buttons further down win over it. */
+[data-house] .hst-lk-old button[class*="border"]:not([data-state], [aria-checked], [aria-selected], [aria-haspopup], .os-seg-opt, .os-choice, .os-reset, .os-row-clear, .os-step-btn, .aspect-square) {
   border: var(--house-px-line, 1px) solid var(--house-outline); background: var(--house-title, var(--house-raised));
   color: var(--house-text); box-shadow: var(--house-px-btn, none); font-family: var(--house-font-label); font-weight: 400;
 }
@@ -327,7 +328,7 @@
    pages' buttons inside Display options, in the same pixel buttons as the
    kit's own (src/house/kit/pixelButtons.css). */
 [data-house][data-house-look="pixel"] :is(.hst-insp :is(.os-seg-opt, .os-choice, .os-reset, .os-valuebox, .os-row-clear, .os-step-btn), .hst-pv-btn.hst-pv-btn,
-  .hst-lk-old button[class*="border"]:not([data-state], [aria-checked], [aria-selected], [aria-haspopup])) {
+  .hst-lk-old button[class*="border"]:not([data-state], [aria-checked], [aria-selected], [aria-haspopup], .aspect-square)) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--pb-text);
   border-image: var(--pb) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ap)) / 0 var(--pb-rep);
   min-height: calc((17 + var(--pb-d)) * var(--pb-ap)); padding-bottom: calc(var(--pb-d) * var(--pb-ap)); padding-right: calc(0.5rem + var(--pb-d) * var(--pb-ap));

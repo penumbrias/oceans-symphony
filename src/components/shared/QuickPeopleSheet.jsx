@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import QuickPeopleList from "@/components/shared/QuickPeopleList";
+import { useHouseSheet } from "@/lib/houseSwitch";
 import { useTerms } from "@/lib/useTerms";
 import { newLine, countToSave, saveQuickPeople } from "@/lib/quickPeople";
 
@@ -27,7 +28,14 @@ export function useQuickPeopleSave() {
 
 // "Add several": the quick list in a sheet, from the Alters page and New
 // Presences. `unsure` starts every line as "Not sure yet" (New Presences).
-export default function QuickPeopleSheet({ open, onClose, unsure = false }) {
+// With the new house on, the New alter sheet opens at Several instead.
+export default function QuickPeopleSheet(props) {
+  const house = useHouseSheet();
+  if (house?.NewAlter) return <house.NewAlter {...props} start="several" />;
+  return <ClassicQuickPeopleSheet {...props} />;
+}
+
+function ClassicQuickPeopleSheet({ open, onClose, unsure = false }) {
   const t = useTerms();
   const save = useQuickPeopleSave();
   const [lines, setLines] = useState(() => [newLine({ unsure })]);

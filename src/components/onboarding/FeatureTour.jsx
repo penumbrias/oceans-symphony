@@ -485,7 +485,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("alters", {
       emoji: "🪪", title: `The new ${t.alter} sheet`,
-      body: `It asks for the basics first: name, pronouns, colour and picture. Add opens their profile, where Info holds the rest. "More details now" fills everything in before adding.`,
+      body: `It asks for the basics first: name, pronouns, colour and picture. Add opens their profile, where Info holds the rest. More can be filled in before adding, too.`,
       route: "/Home", target: ["new-alter-sheet", "alter-add-btn"], look: `the "New ${t.alter}" sheet (open it with Add)`,
     }),
     s("alters", {
@@ -495,8 +495,8 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("alters", {
       emoji: "📝", title: "Add several at once",
-      body: `"Add several at once" opens a quick list. Type names with commas between them, like "mark, amy, susan", or one per line. A colour or emoji is enough on its own.`,
-      route: "/Home", target: ["alters-add-several", "alter-add-btn"], look: `the "Add several at once" button below the ${t.alters}`,
+      body: `"Several" (in the new ${t.alter} sheet too) opens a quick list. Type names with commas between them, like "mark, amy, susan", or one per line. A colour or emoji is enough on its own.`,
+      route: "/Home", target: ["new-alter-how", "alters-add-several", "alter-add-btn"], look: `"+ Several", or "Add several at once" below the ${t.alters}`,
     }),
     s("alters", {
       emoji: "🌫️", title: "Not sure yet",

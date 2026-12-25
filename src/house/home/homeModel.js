@@ -6,6 +6,7 @@
 // Tested in scripts/test-house-home.mjs.
 
 import { statusFor, ACTIVITY_STATUSES } from "@/lib/activityStatus";
+import { sessionLength } from "@/house/alters/altersModel";
 import { activityDate } from "@/lib/dateUtils";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -134,4 +135,20 @@ export function latestStatus(notes = []) {
     if (!best || String(n.timestamp || "") > String(best.timestamp || "")) best = n;
   }
   return best;
+}
+
+/** The statuses before the latest one, newest first. */
+export function earlierStatuses(notes = [], most = 2) {
+  const latest = latestStatus(notes);
+  return (notes || [])
+    .filter((n) => n && !n.trashed_at && n.note && n.id !== latest?.id)
+    .sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")))
+    .slice(0, Math.max(0, most));
+}
+
+/** How long someone has been in front, in short words ("2h 5m"). */
+export function frontFor(start, now = new Date()) {
+  const min = Math.floor((new Date(now) - new Date(start)) / 60000);
+  if (!start || !Number.isFinite(min) || min < 1) return "";
+  return sessionLength(start, now);
 }

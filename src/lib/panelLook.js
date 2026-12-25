@@ -18,8 +18,8 @@ const ID = /^(?:\*|[a-z][a-z0-9-]{1,60})$/;
 // What each panel can show, besides its name and its header buttons.
 // `on`/`def`: how the house ships it.
 export const PANEL_FIELDS = Object.freeze({
-  "home-front": [{ k: "times", label: "Since when", on: true }, { k: "faces", label: "Pictures", on: true }, { k: "most", label: "Most to show", def: 30, min: 1, max: 60 }, { k: "actions", label: "Buttons under the list", on: true }],
-  "home-status": [{ k: "latest", label: "Your latest status", on: true }, { k: "write", label: "The box to write one", on: true }, { k: "hint", label: "The command hint", on: true }],
+  "home-front": [{ k: "times", label: "Since when", on: true }, { k: "long", label: "How long it has been", on: true }, { k: "faces", label: "Pictures", on: true }, { k: "most", label: "Most to show", def: 30, min: 1, max: 60 }, { k: "actions", label: "Buttons under the list", on: true }],
+  "home-status": [{ k: "latest", label: "Your latest status", on: true }, { k: "write", label: "The box to write one", on: true }, { k: "earlier", label: "Earlier ones to show", def: 2, min: 0, max: 20 }, { k: "hint", label: "The command hint", on: true }],
   "home-planner": [{ k: "events", label: "Dates and events", on: true }, { k: "times", label: "Times", on: true }, { k: "actions", label: "Start and Resolve", on: true }, { k: "most", label: "Most to show", def: 8, min: 1, max: 30 }],
   "home-routines": [{ k: "done", label: "Ones already done", on: true }, { k: "level", label: "Level and points", on: true }, { k: "how", label: "How each one is ticked", on: true }, { k: "most", label: "Most to show", def: 8, min: 1, max: 30 }],
   "home-guide": [{ k: "blob", label: "Penumblob", on: true }, { k: "hint", label: "The note underneath", on: true }],

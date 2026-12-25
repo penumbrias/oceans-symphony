@@ -17,11 +17,12 @@
 // machine write never creates a ProfileBoard row (that rule lives in
 // ProfileBoardCanvas, which this room does not touch).
 //
-// Nothing here writes a record by itself: Info is the old AlterInfo (and
-// the classic form behind it), which write through alterEntry.js; pin
+// Nothing here writes a record by itself: Info is HouseAlterInfo (and the
+// classic form behind it), which write through alterEntry.js; pin
 // through setAlterFields; front through toggleFrontFor (setFront.js);
-// relationships through saveRelationship; the reused tabs keep their own
-// write paths.
+// relationships through saveRelationship; the pages (ProfilePages.jsx,
+// ProfileTalk.jsx) through the same writers as the old tabs. Journal and
+// Wishes are still the shared parts, dressed by <OldRows>.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Routes, Route, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -53,26 +54,21 @@ import { getMemberAlters } from "@/lib/subsystemUtils";
 import { PS } from "@/lib/profileStyle";
 import { useProfileViewPrefs } from "@/lib/profileViewPrefs";
 import AlterProfile from "@/pages/AlterProfile";
-import AlterInfo from "@/components/alters/info/AlterInfo";
 import ProfileTab from "@/components/alters/profile/ProfileTab";
 import ProfileSongPlayer from "@/components/alters/ProfileSongPlayer";
 import NewAlterGuide from "@/components/profile/NewAlterGuide";
 import CreateRelationshipModal from "@/components/systemmap/CreateRelationshipModal";
-import InfoTab from "@/components/alters/profile/InfoTab";
-import HistoryTab from "@/components/alters/profile/HistoryTab";
-import NotesTab from "@/components/alters/profile/NotesTab";
 import WishlistTab from "@/components/alters/profile/WishlistTab";
-import MessagesTab from "@/components/alters/profile/MessagesTab";
-import PrivateMessagesTab from "@/components/alters/profile/PrivateMessagesTab";
-import OptionsTab from "@/components/alters/profile/OptionsTab";
-import LineageTab from "@/components/alters/profile/LineageTab";
-import RelationshipsTab from "@/components/alters/profile/RelationshipsTab";
-import LocationsTab from "@/components/alters/profile/LocationsTab";
-import ActivitiesTab from "@/components/alters/profile/ActivitiesTab";
-import ProfileJournalTab from "@/components/journal/ProfileJournalTab";
+import JournalPage from "@/house/alters/ProfileJournal";
 import {
   profileTabOf, tabParamOf, PROFILE_TABS, MORE_TABS, filledFields, subLine, bioParagraphs, weekOf, hoursWords, neighbours, membersOf,
 } from "@/house/alters/altersModel";
+import HouseAlterInfo from "@/house/alters/HouseAlterInfo";
+import { NotesPage, HistoryPage, RelationshipsPage, LineagePage, PlacesPage, ActivitiesPage, OptionsPage } from "@/house/alters/ProfilePages";
+import { BoardPage, MessagesPage } from "@/house/alters/ProfileTalk";
+import { OldRows } from "@/house/alters/AlterForm";
+import { useAlterInfoForm } from "@/components/alters/info/useAlterInfoForm";
+import { EntriesSection } from "@/components/alters/info/infoSections";
 import { SquareAvatar, RoleChips, WeekLanes, colourOf } from "@/house/alters/AlterParts";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
@@ -86,6 +82,13 @@ const houseToast = {
 function alterIdOf(pathname) {
   const m = String(pathname || "").match(/^\/alter\/([^/]+)\/?$/);
   try { return m ? decodeURIComponent(m[1]) : null; } catch { return m ? m[1] : null; }
+}
+
+// Custom fields on their own page: the same section Info has, saving as you type.
+function FieldsPage({ alter }) {
+  const info = useAlterInfoForm(alter);
+  if (!info.form) return null;
+  return <Panel className="hal-pf-panel" title="Custom fields"><OldRows><EntriesSection alter={alter} info={info} bio={false} /></OldRows></Panel>;
 }
 
 export default function HouseAlterProfile({ size = "full", tokens }) {
@@ -319,10 +322,11 @@ export default function HouseAlterProfile({ size = "full", tokens }) {
     </Panel>
   ) : null;
 
-  const old = (title, body, key = title) => <Panel key={key} className="hal-pf-panel" title={title}><div className="hal-old">{body}</div></Panel>;
+  // Two pages are still the shared parts, in the house's pixel grammar.
+  const shared = (title, inner, className) => <Panel key={title} className="hal-pf-panel" title={title}><OldRows className={className}>{inner}</OldRows></Panel>;
   let body;
   if (editMode === "info") {
-    body = <div className="hal-old hal-pf-edit"><AlterInfo alter={alter} onOpenClassic={() => setEditMode("classic")} /></div>;
+    body = <HouseAlterInfo key={alter.id} phone={phone} alter={alter} title={`Info: ${label}`} onDone={toggleInfo} onOpenClassic={() => setEditMode("classic")} />;
   } else if (editMode === "classic") {
     body = <div className="hal-old hal-pf-edit"><ProfileTab alter={alter} onEditModeChange={setEditMode} saveRef={saveRef} /></div>;
   } else if (tab === "layout") {
@@ -339,29 +343,35 @@ export default function HouseAlterProfile({ size = "full", tokens }) {
     );
   } else if (tab === "profile") {
     body = phone
-      ? <div className="hal-pf-col"><div className="hal-old"><NewAlterGuide alter={alter} /></div>{about}{custom}{frontWeek}{rels}{groupsPanel}</div>
+      ? <div className="hal-pf-col">{about}{custom}{frontWeek}{rels}{groupsPanel}</div>
       : (
         <div className="hal-pf-cols">
-          <div className="hal-pf-col"><div className="hal-old"><NewAlterGuide alter={alter} /></div>{about}{custom}</div>
+          <div className="hal-pf-col">{about}{custom}</div>
           <div className="hal-pf-col">{frontWeek}{rels}{groupsPanel}</div>
         </div>
       );
-  } else if (tab === "notes") body = <div className="hal-pf-col">{old("Notes", <NotesTab alterId={alter.id} />)}</div>;
-  else if (tab === "fronting") body = <div className="hal-pf-col">{frontWeek}{old(`${t.Fronting} history`, <HistoryTab alterId={alter.id} />)}</div>;
-  else if (tab === "links") {
+  } else if (tab === "notes") body = <div className="hal-pf-col hal-pf-col--read"><NotesPage key={alter.id} alter={alter} alters={alters} /></div>;
+  else if (tab === "fronting") {
     body = (
       <div className={phone ? "hal-pf-col" : "hal-pf-cols"}>
-        <div className="hal-pf-col">{old("Relationships", <RelationshipsTab alter={alter} alters={alters} />)}{old("Lineage", <LineageTab alterId={alter.id} />)}</div>
-        <div className="hal-pf-col">{old("Places", <LocationsTab alter={alter} />)}{old("Activities", <ActivitiesTab alter={alter} />)}</div>
+        <div className="hal-pf-col">{frontWeek}</div>
+        <div className="hal-pf-col"><HistoryPage key={alter.id} alter={alter} alters={alters} /></div>
       </div>
     );
-  } else if (tab === "board") body = <div className="hal-pf-col">{old("Board", <MessagesTab alterId={alter.id} alters={alters} />)}</div>;
+  } else if (tab === "links") {
+    body = (
+      <div className={phone ? "hal-pf-col" : "hal-pf-cols"}>
+        <div className="hal-pf-col"><RelationshipsPage alter={alter} alters={alters} /><LineagePage alter={alter} alters={alters} /></div>
+        <div className="hal-pf-col">{groupsPanel}<PlacesPage alter={alter} /><ActivitiesPage alter={alter} /></div>
+      </div>
+    );
+  } else if (tab === "board") body = <div className="hal-pf-col hal-pf-col--read"><BoardPage key={alter.id} alter={alter} alters={alters} /></div>;
   else if (tab === "inbox") {
-    body = <div className="hal-pf-col">{old("Messages", <PrivateMessagesTab alterId={alter.id} alters={alters} highlightMessageId={searchParams.get("messageId") || null} autoOpenCompose={searchParams.get("compose") === "1"} />)}</div>;
-  } else if (tab === "journal") body = <div className="hal-pf-col">{old("Journal", <ProfileJournalTab alterIds={[alter.id]} defaultAuthorId={alter.id} />)}</div>;
-  else if (tab === "wishes") body = <div className="hal-pf-col">{old("Wishes", <WishlistTab alter={alter} alters={alters} />)}</div>;
-  else if (tab === "fields") body = <div className="hal-pf-col">{old("Custom fields", <InfoTab alter={alter} systemFields={systemFields} />)}</div>;
-  else body = <div className="hal-pf-col">{old("Options", <OptionsTab alter={alter} />)}</div>;
+    body = <div className="hal-pf-col hal-pf-col--read"><MessagesPage key={alter.id} alter={alter} alters={alters} highlightId={searchParams.get("messageId") || null} compose={searchParams.get("compose") === "1"} /></div>;
+  } else if (tab === "journal") body = <div className="hal-pf-col hal-pf-col--read"><JournalPage alter={alter} alters={alters} /></div>;
+  else if (tab === "wishes") body = <div className="hal-pf-col hal-pf-col--read">{shared("Wishes", <WishlistTab alter={alter} alters={alters} />)}</div>;
+  else if (tab === "fields") body = <div className="hal-pf-col hal-pf-col--read"><FieldsPage key={alter.id} alter={alter} /></div>;
+  else body = <div className="hal-pf-col hal-pf-col--read"><OptionsPage key={alter.id} alter={alter} /></div>;
 
   const TAB_WORDS = { profile: "Profile", notes: "Notes", fronting: t.Fronting, links: "Links", board: "Board", inbox: "Messages", journal: "Journal", wishes: "Wishes", fields: "Custom fields", options: "Options", layout: "Your own layout" };
   const tabs = [...PROFILE_TABS, ...(PROFILE_TABS.includes(tab) ? [] : [tab])].map((id) => ({ id, label: TAB_WORDS[id] }));
@@ -389,7 +399,7 @@ export default function HouseAlterProfile({ size = "full", tokens }) {
   const tabStrip = editMode ? null : (
     <div className="hal-pf-tabs" data-tour="alter-profile-tabs">
       <PageTabs label={`Pages of ${label}`} value={tab} onChange={(id) => setTab(id)} tabs={tabs} />
-      <Menu label={`More pages of ${label}`} rank="quiet" items={moreItems}>More ▾</Menu>
+      <Menu label={`More pages of ${label}`} rank="quiet" items={moreItems}>{phone ? undefined : "More ▾"}</Menu>
     </div>
   );
   const song = alterSongOf(alter, lookCf);
@@ -400,13 +410,14 @@ export default function HouseAlterProfile({ size = "full", tokens }) {
       <div className="hal-pf-scroll">
         {head}
         {tabStrip}
-        {editMode ? (
+        {editMode === "classic" ? (
           <div className="hal-pf-editbar">
             <span className="house-label">{`Info: ${label}`}</span>
-            <Button rank="primary" onClick={toggleInfo}>{editMode === "classic" ? "Save" : "Done"}</Button>
+            <Button rank="primary" onClick={toggleInfo}>Save</Button>
           </div>
         ) : null}
         <div className="hal-pf-body">{body}</div>
+        <NewAlterGuide alter={alter} />
       </div>
       {relOpen ? (
         <CreateRelationshipModal allAlters={alters.filter((a) => !a.is_archived || a.id === alter.id)} alterA={alter} alterB={null}

@@ -51,7 +51,7 @@ export function AlterPicker({ label, hint, error, save, value, onChange, alters:
           placeholder={placeholder ?? `Choose ${an(terms.alter)}`}
           showNone={showNone}
           noneLabel={noneLabel}
-          disabledIds={disabledIds}
+          disabledIds={Array.isArray(disabledIds) ? new Set(disabledIds) : disabledIds}
           buttonClassName="hk-picker-trigger"
           triggerId={inputId}
           triggerLabelledBy={`${labelId} ${inputId}`}

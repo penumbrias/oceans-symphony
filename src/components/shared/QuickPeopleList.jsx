@@ -7,15 +7,10 @@ import { useTerms } from "@/lib/useTerms";
 import { an } from "@/lib/articles";
 import { newLine, lineKind, isListPaste, spreadPaste, parseNameList } from "@/lib/quickPeople";
 
-// The quick list (v0.371.0): type a few names, paste a whole list, or give
-// someone just a colour or an emoji. Lines switched to "Not sure yet" (and
-// lines with no name) save as presences; named lines save as alters.
-// Controlled: the parent owns `lines` and saves them with saveQuickPeople,
-// so setup's Finish and the "Add several" sheet share one writer.
-// Used by setup step 5 (SetupFlowSteps WhoStep) and QuickPeopleSheet.
-export default function QuickPeopleList({ lines, onChange }) {
+// What the quick list does, without how it looks: the old house's list
+// below and the new house's (src/house/alters/SeveralList.jsx) both use it.
+export function useQuickLines({ lines, onChange }) {
   const t = useTerms();
-  const [colourFor, setColourFor] = useState(null); // line key
   const inputs = useRef({});
   const [focusKey, setFocusKey] = useState(null);
 
@@ -46,13 +41,45 @@ export default function QuickPeopleList({ lines, onChange }) {
     if (lastNew) setFocusKey(lastNew.key);
   };
 
+  // What a line will save as, in words ("" while it's empty).
+  const savesAs = (line) => {
+    const kind = lineKind(line);
+    if (!kind) return "";
+    const many = line.name.includes(",") || line.name.includes(";") ? parseNameList(line.name).length : 1;
+    if (many > 1) return `Saves as ${many} ${kind === "alter" ? t.alters : "presences"}`;
+    return kind === "alter" ? `Saves as ${an(t.alter)}` : "Saves as a presence";
+  };
+  // Everything a line's name box needs. Typed as a list ("mark, amy,
+  // susan")? Leaving the box spreads it into one line each, like a paste.
+  const nameProps = (line, i) => ({
+    ref: (el) => { if (el) inputs.current[line.key] = el; else delete inputs.current[line.key]; },
+    value: line.name,
+    onChange: (e) => update(line.key, { name: e.target.value }),
+    onPaste: (e) => onPaste(e, i),
+    onBlur: (e) => { if (isListPaste(e.target.value)) onChange(spreadPaste(lines, i, e.target.value)); },
+    onKeyDown: (e) => { if (e.key === "Enter") { e.preventDefault(); addAfter(i); } },
+    placeholder: i === 0 ? "A name, or several: mark, amy, susan" : "Another name",
+    "aria-label": `Name ${i + 1}`,
+  });
+  return { update, remove, addAfter, nameProps, savesAs };
+}
+
+// The quick list (v0.371.0): type a few names, paste a whole list, or give
+// someone just a colour or an emoji. Lines switched to "Not sure yet" (and
+// lines with no name) save as presences; named lines save as alters.
+// Controlled: the parent owns `lines` and saves them with saveQuickPeople,
+// so setup's Finish and the "Add several" sheet share one writer.
+// Used by setup step 5 (SetupFlowSteps WhoStep) and QuickPeopleSheet.
+export default function QuickPeopleList({ lines, onChange }) {
+  const t = useTerms();
+  const [colourFor, setColourFor] = useState(null); // line key
+  const { update, remove, addAfter, nameProps, savesAs } = useQuickLines({ lines, onChange });
   const editing = lines.find((l) => l.key === colourFor);
 
   return (
     <div className="space-y-2" data-tour="quick-people-list">
       <ul className="space-y-2" aria-label={`${t.Alters} to add`}>
         {lines.map((line, i) => {
-          const kind = lineKind(line);
           return (
             <li key={line.key} className="rounded-lg border border-border/60 p-2 space-y-1.5">
               <div className="flex items-center gap-2">
@@ -65,19 +92,7 @@ export default function QuickPeopleList({ lines, onChange }) {
                 >
                   {!line.color && <Palette className="w-4 h-4 text-muted-foreground" />}
                 </button>
-                <Input
-                  ref={(el) => { if (el) inputs.current[line.key] = el; else delete inputs.current[line.key]; }}
-                  value={line.name}
-                  onChange={(e) => update(line.key, { name: e.target.value })}
-                  onPaste={(e) => onPaste(e, i)}
-                  // Typed as a list ("mark, amy, susan")? Leaving the field
-                  // spreads it into one line each, like a paste does.
-                  onBlur={(e) => { if (isListPaste(e.target.value)) onChange(spreadPaste(lines, i, e.target.value)); }}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addAfter(i); } }}
-                  placeholder={i === 0 ? "A name, or several: mark, amy, susan" : "Another name"}
-                  aria-label={`Name ${i + 1}`}
-                  className="min-w-0"
-                />
+                <Input {...nameProps(line, i)} className="min-w-0" />
                 <Input
                   value={line.emoji}
                   onChange={(e) => update(line.key, { emoji: e.target.value })}
@@ -98,16 +113,7 @@ export default function QuickPeopleList({ lines, onChange }) {
               <label className="flex items-center gap-2 pl-11 text-xs text-muted-foreground cursor-pointer min-h-[28px]">
                 <Switch checked={!!line.unsure} onCheckedChange={(v) => update(line.key, { unsure: v })} aria-label={`Not sure yet, line ${i + 1}`} />
                 <span className="text-foreground">Not sure yet</span>
-                {kind && (() => {
-                  const many = line.name.includes(",") || line.name.includes(";") ? parseNameList(line.name).length : 1;
-                  return (
-                    <span className="ml-auto" aria-live="polite">
-                      {many > 1
-                        ? (kind === "alter" ? `Saves as ${many} ${t.alters}` : `Saves as ${many} presences`)
-                        : (kind === "alter" ? `Saves as ${an(t.alter)}` : "Saves as a presence")}
-                    </span>
-                  );
-                })()}
+                {savesAs(line) && <span className="ml-auto" aria-live="polite">{savesAs(line)}</span>}
               </label>
             </li>
           );

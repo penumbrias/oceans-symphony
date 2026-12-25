@@ -219,7 +219,6 @@ export default function HouseAlters({ size = "full", tokens }) {
     { id: "hide", label: `${prefs.hideGrouped ? "✓ " : ""}Hide ${t.alters} already in a group`, onSelect: pickNoGroup },
     { id: "header", label: `${headerBg ? "✓ " : ""}Profile header look on cards (Tree)`, onSelect: () => { setHeaderBg(!headerBg); setHeaderLookOnCards(!headerBg); } },
     ...Object.entries(ANON_WORDS).map(([k, w]) => ({ id: `anon-${k}`, label: `${anonymize === k ? "✓ " : ""}Screenshot mode: ${w}`, onSelect: () => setAnonymize(k) })),
-    { id: "several", label: "Add several at once…", onSelect: () => setSeveralOpen(true) },
     { id: "export", label: `Export ${t.alters}…`, onSelect: () => setExportOpen(true) },
     { id: "groups", label: "Manage groups…", onSelect: () => navigate("/groups") },
     { id: "presences", label: "New presences…", onSelect: () => navigate("/presences") },
@@ -235,6 +234,7 @@ export default function HouseAlters({ size = "full", tokens }) {
       <span className="hal-views"><Segmented label="View" value={view} onChange={onView} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }, { value: "tree", label: "Tree" }]} /></span>
       <span data-tour="alter-view-toggle"><Menu label={`More for ${t.Alters}`} rank="secondary" items={optionsItems} /></span>
       <span data-tour="alter-add-btn"><Button rank={phone ? "primary" : "secondary"} onClick={() => setAddOpen(true)}>{`+ New ${t.alter}`}</Button></span>
+      <span data-tour="alters-add-several"><Button onClick={() => setSeveralOpen(true)}>+ Several</Button></span>
     </div>
   );
 
@@ -243,8 +243,14 @@ export default function HouseAlters({ size = "full", tokens }) {
   if (isLoading) floor = <LoadingBlock label={`Loading ${t.alters}`} kind="cards" />;
   else if (active.length === 0) {
     floor = (
-      <EmptyBlock title={`No ${t.alters} yet`} body={`Add your first ${t.alter}, add several at once, or bring them in from another plural app.`}
-        action={{ label: `+ New ${t.alter}`, onClick: () => setAddOpen(true) }} />
+      <div className="hal-empty">
+        <EmptyBlock title={`No ${t.alters} yet`} body={`Add your first ${t.alter}, type a whole list of names at once, or bring everyone in from another plural app.`}
+          action={{ label: `+ New ${t.alter}`, onClick: () => setAddOpen(true) }} />
+        <div className="hal-empty-doors">
+          <Button onClick={() => setSeveralOpen(true)}>Add several at once</Button>
+          <Button onClick={() => setImportOpen(true)}>Import from another app</Button>
+        </div>
+      </div>
     );
   } else if (visible.length === 0) {
     floor = (

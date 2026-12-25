@@ -10,8 +10,9 @@
 //   Plans  From Planner · Routines.
 //
 // Real data, real actions, through the records' own write paths only:
-// setting front opens SetFrontSheet (setFront.js); a status saves through
-// saveStatusNote (the full grammar, via MentionTextarea); plans start and
+// setting front opens SetFrontSheet, and Add puts one person in through
+// changeFront (setFront.js); a status saves through saveStatusNote and is
+// corrected through updateStatusNote (the full grammar either way); plans start and
 // resolve through resolvePlan.js; routines tick through toggleTemplateDone /
 // addTaskCount. Nothing here writes a record by itself. Which layers show
 // and in what order is a device preference (layerPrefs.js).
@@ -28,7 +29,8 @@ import { useFrontPresence } from "@/lib/useFrontPresence";
 import { useTimelineSources, sliceTimelineDay } from "@/lib/timelineData";
 import { clockOpts } from "@/lib/timeFormat";
 import { getCommandSign } from "@/lib/commandTerms";
-import { saveStatusNote } from "@/lib/checkinEntry";
+import { saveStatusNote, updateStatusNote } from "@/lib/checkinEntry";
+import { changeFront } from "@/lib/setFront";
 import { isLogCommandError } from "@/lib/authoredText";
 import { redactWhispers } from "@/lib/whisperRedact";
 import { useAttentionSlot, ATTENTION } from "@/lib/attentionSlot";
@@ -46,11 +48,15 @@ import { Button } from "@/house/kit/Button";
 import { Panel, PageTabs } from "@/house/kit/Panel";
 import { Row, AlterAvatar } from "@/house/kit/Content";
 import { Checkbox } from "@/house/kit/Choices";
+import { AuthoredField } from "@/house/kit/Field";
+import { AlterPicker } from "@/house/kit/Pickers";
+import { Sheet } from "@/house/kit/Sheet";
 import { EmptyBlock } from "@/house/kit/States";
+import { showToast } from "@/house/kit/Toast";
 import TimeLanes from "@/house/kit/TimeLanes";
 import { hhmmOf } from "@/house/day/dayView";
 import {
-  todayPlanItems, planTitle, guideItem, routineRows, latestStatus,
+  todayPlanItems, planTitle, guideItem, routineRows, latestStatus, earlierStatuses, frontFor,
 } from "@/house/home/homeModel";
 import {
   useDayTimeline, DayTimelinePanel, DayInfoPanel, DayLayersPanel, TimelineOptionsSheet, useDayEditors,
@@ -61,6 +67,12 @@ import "@/house/day/day.css";
 import "@/house/home/home.css";
 
 const timeOf = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOpts() }) : "");
+// The time today; the day too when it was another day.
+const whenOf = (d) => {
+  if (!d) return "";
+  const at = new Date(d);
+  return at.toDateString() === new Date().toDateString() ? timeOf(at) : `${at.toLocaleDateString([], { month: "short", day: "numeric" })}, ${timeOf(at)}`;
+};
 const plain = (s) => redactWhispers(String(s || "")).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
 function useNow(ms = 60000) {
@@ -98,12 +110,32 @@ function usePanelShows(id) {
 }
 
 // ── Panels ─────────────────────────────────────────────────────────────
-function FrontPanel({ onSetFront, onSelect, selected, compact }) {
+function FrontPanel({ onSetFront, onSelect, selected, compact, now }) {
   const terms = useTerms();
   const formatAlter = useAlterLabel();
+  const qc = useQueryClient();
   const { fronters } = useFrontPresence();
+  const [adding, setAdding] = useState(false);
   const show = usePanelShows("home-front");
   const more = fronters.length - show("most");
+  const here = new Set(fronters.map((f) => f.alter.id));
+  const words = (s, i) => {
+    const long = show("long") ? frontFor(s.start_time, now) : "";
+    if (!show("times")) return long ? `for ${long}` : undefined;
+    const since = i === 0 ? `since ${timeOf(s.start_time)}` : `co-${terms.front}, ${timeOf(s.start_time)}`;
+    return long ? `${since} · ${long}` : since;
+  };
+  const add = async (id) => {
+    setAdding(false);
+    if (!id) return;
+    try {
+      await changeFront((cur) => (cur.some((x) => x.alterId === id) ? null : [...cur, { alterId: id, isPrimary: false }]), { queryClient: qc, terms });
+      const alter = (qc.getQueryData(["alters"]) || []).find((a) => a.id === id);
+      showToast({ message: `${alter ? formatAlter(alter) : terms.Alter} is in ${terms.front}.` });
+    } catch (e) {
+      showToast({ tone: "failed", message: `Couldn't add them to ${terms.front}.`, detail: `${e?.message || ""} Nothing was changed.`.trim() });
+    }
+  };
   return (
     <Panel title={`Who's ${terms.fronting}`} el="home-front" className="hh-panel hh-front"
       tools={compact ? <Button rank="quiet" onClick={onSetFront}>{terms.Switch}</Button> : null}>
@@ -112,10 +144,9 @@ function FrontPanel({ onSetFront, onSelect, selected, compact }) {
           {fronters.slice(0, show("most")).map(({ s, alter }, i) => (
             <li key={s.id}>
               <Row lead={show("faces") ? <AlterAvatar alter={alter} size="sm" /> : undefined}
-                title={formatAlter(alter)}
-                subtitle={!show("times") ? undefined : i === 0 ? `since ${timeOf(s.start_time)}` : `co-${terms.front}, ${timeOf(s.start_time)}`}
+                title={formatAlter(alter)} subtitle={words(s, i)}
                 selected={selected === `${s.id}:${alter.id}`}
-                onClick={onSelect ? () => onSelect({ key: `${s.id}:${alter.id}`, label: formatAlter(alter), ref: { type: "session", id: s.id, record: s, alterId: alter.id } }) : undefined} />
+                onClick={() => onSelect({ key: `${s.id}:${alter.id}`, label: formatAlter(alter), ref: { type: "session", id: s.id, record: s, alterId: alter.id } })} />
             </li>
           ))}
           {more > 0 ? <li className="hh-hint">{`and ${more} more`}</li> : null}
@@ -124,24 +155,65 @@ function FrontPanel({ onSetFront, onSelect, selected, compact }) {
         <p className="hh-empty">{`Nobody is set as ${terms.fronting} yet.`}</p>
       )}
       {compact || !show("actions") ? null : (
-        <div className="hh-actions">
-          <Button rank="secondary" onClick={onSetFront}>{fronters.length ? terms.Switch : `Set who's ${terms.fronting}`}</Button>
-          {fronters.length ? <Button rank="secondary" onClick={onSetFront}>Add</Button> : null}
-        </div>
+        <>
+          <div className="hh-actions">
+            <Button rank="secondary" onClick={onSetFront}>{fronters.length ? terms.Switch : `Set who's ${terms.fronting}`}</Button>
+            {fronters.length ? <Button rank="secondary" aria-expanded={adding} onClick={() => setAdding((o) => !o)}>Add</Button> : null}
+          </div>
+          {adding ? <div className="hh-add"><AlterPicker label={`Add to ${terms.front}`} value={null} onChange={add} showNone={false} disabledIds={here} /></div> : null}
+        </>
       )}
     </Panel>
+  );
+}
+
+const STATUS_KEYS = [["mentionLogs"], ["statusNotes"], ["symptomSessions"], ["contactEncounters"], ["emotionCheckIns"]];
+
+// Fixing the words of a status that's already saved. Its time stays.
+function StatusSheet({ note, alters, onClose }) {
+  const terms = useTerms();
+  const qc = useQueryClient();
+  const [text, setText] = useState(note.note || "");
+  const [busy, setBusy] = useState(false);
+  const changed = text.trim() !== String(note.note || "").trim();
+  const save = async () => {
+    setBusy(true);
+    try {
+      if (await updateStatusNote(note, text, { alters, terms })) {
+        for (const key of STATUS_KEYS) qc.invalidateQueries({ queryKey: key });
+        showToast({ message: "Status saved." });
+        onClose();
+      }
+    } catch (e) {
+      showToast({ tone: "failed", message: isLogCommandError(e) ? e.message : "Couldn't save the status.", detail: "Your words are still here." });
+    } finally { setBusy(false); }
+  };
+  return (
+    <Sheet open onClose={onClose} title="Edit status" size="half" holdsTyping={changed}
+      footer={<>
+        <Button rank="secondary" onClick={onClose}>Cancel</Button>
+        <Button rank="primary" busy={busy} disabledReason={!text.trim() ? "Write something first" : !changed ? "Nothing changed yet" : undefined} onClick={save}>Save</Button>
+      </>}>
+      <AuthoredField label={`Status from ${whenOf(note.timestamp)}`} value={text} onChange={setText} alters={alters} rows={3} />
+    </Sheet>
   );
 }
 
 function StatusPanel({ notes, compact }) {
   const terms = useTerms();
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const formatAlter = useAlterLabel();
   const { data: alters = [] } = useQuery({ queryKey: ["alters"], queryFn: () => base44.entities.Alter.list() });
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [openEarlier, setOpenEarlier] = useState(false);
   const latest = latestStatus(notes);
   const sign = getCommandSign();
   const show = usePanelShows("home-status");
+  const earlier = earlierStatuses(notes, show("earlier"));
+  const byOf = (n) => { const a = n?.author_alter_id ? alters.find((x) => x.id === n.author_alter_id) : null; return a ? formatAlter(a) : ""; };
   const save = async () => {
     const raw = draft.trim();
     if (!raw || busy) return;
@@ -152,7 +224,7 @@ function StatusPanel({ notes, compact }) {
       const created = await saveStatusNote(raw, { alters, terms });
       if (!created) return;
       setDraft("");
-      for (const key of [["mentionLogs"], ["statusNotes"], ["symptomSessions"], ["contactEncounters"], ["emotionCheckIns"]]) qc.invalidateQueries({ queryKey: key });
+      for (const key of STATUS_KEYS) qc.invalidateQueries({ queryKey: key });
       toast.success("Status saved");
     } catch (e) {
       if (isLogCommandError(e)) toast.error(e.message);
@@ -160,8 +232,12 @@ function StatusPanel({ notes, compact }) {
     } finally { setBusy(false); }
   };
   return (
-    <Panel title="Status" el="home-status" className="hh-panel hh-status" tools={latest && show("latest") ? <span className="hh-value">{timeOf(latest.timestamp)}</span> : null}>
-      {show("latest") ? <p className={latest ? "hh-status-now" : "hh-empty"}>{latest ? plain(latest.note) : "No status yet. Say how it's going, in a few words."}</p> : null}
+    <Panel title="Status" el="home-status" className="hh-panel hh-status" tools={latest && show("latest") ? <span className="hh-value">{whenOf(latest.timestamp)}</span> : null}>
+      {!show("latest") ? null : latest ? (
+        <div className="hh-status-latest">
+          <Row title={plain(latest.note)} subtitle={byOf(latest) ? `signed ${byOf(latest)}` : undefined} onClick={() => setEditing(latest)} />
+        </div>
+      ) : <p className="hh-empty">No status yet. Say how it&apos;s going, in a few words.</p>}
       {compact || !show("write") ? null : <p className="hh-label house-label">Set a new status</p>}
       {/* Words not saved yet keep the box open. */}
       {show("write") || draft ? <div className="hh-status-field">
@@ -173,6 +249,18 @@ function StatusPanel({ notes, compact }) {
         {draft.trim() ? <Button rank="primary" busy={busy} busyLabel="Saving…" onClick={save}>Save</Button> : null}
       </div> : null}
       {compact || !show("hint") || !show("write") ? null : <p className="hh-hint">{`${sign}feeling logs a check-in · -name signs it`}</p>}
+      {/* A phone keeps them folded, so the panel stays as slim as its board. */}
+      {earlier.length && compact ? <Button rank="quiet" aria-expanded={openEarlier} onClick={() => setOpenEarlier((o) => !o)}>{openEarlier ? "Hide earlier" : "Earlier"}</Button> : null}
+      {earlier.length && (!compact || openEarlier) ? (
+        <div className="hh-earlier">
+          {compact ? null : <p className="hh-label house-label">Earlier</p>}
+          <ul className="hh-list" aria-label="Earlier statuses">
+            {earlier.map((n) => <li key={n.id}><Row title={plain(n.note)} subtitle={[whenOf(n.timestamp), byOf(n)].filter(Boolean).join(" · ")} onClick={() => setEditing(n)} /></li>)}
+          </ul>
+          <Button rank="quiet" onClick={() => navigate("/checkin-log")}>See all</Button>
+        </div>
+      ) : null}
+      {editing ? <StatusSheet key={editing.id} note={editing} alters={alters} onClose={() => setEditing(null)} /> : null}
     </Panel>
   );
 }
@@ -397,7 +485,7 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
   };
   const pageTabs = <PageTabs label="Pages of Home" tabs={tabs} value={page} onChange={setPage} idPrefix="hh-pages" />;
   const panels = {
-    front: <FrontPanel key="front" onSetFront={onSetFront} onSelect={phone ? null : select} selected={shown?.key} compact={phone} />,
+    front: <FrontPanel key="front" onSetFront={onSetFront} onSelect={select} selected={phone ? undefined : shown?.key} compact={phone} now={data.now} />,
     status: <StatusPanel key="status" notes={data.src.statusNotes} compact={phone} />,
     planner: <PlannerPanel key="planner" items={data.planItems} onSelect={select} selected={shown?.key} categories={categories} title={phone ? "Coming up" : "From Planner"} />,
     routines: <RoutinesPanel key="routines" templates={templates} progress={progress} />,
@@ -419,6 +507,11 @@ export default function HouseHome({ size = "full", tokens, onSetFront, lead = nu
           {empty}
           {list.map((id) => (id === "next" ? <NextHoursPanel key="next" /> : panels[id]))}
         </div>
+        {/* A phone has no Info dock: tapping someone in front opens it as a sheet. */}
+        <Sheet open={pick?.ref?.type === "session"} onClose={() => setPick(null)} title={pick ? `Info: ${pick.label}` : "Info"} size="half">
+          {pick?.ref?.type === "session" ? <DayInfoPanel bare pick={pick} tl={tl} editors={editors} onSetFront={onSetFront} onClose={() => setPick(null)} /> : null}
+        </Sheet>
+        {editors.node}
       </HouseScope>
     );
   }

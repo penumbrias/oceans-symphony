@@ -59,6 +59,10 @@
 [data-house] .hh-meta { flex: 0 0 auto; color: var(--house-muted); font-size: var(--house-text-xs); }
 
 [data-house] .hh-status-now { margin: 0 0 var(--house-space-1); overflow-wrap: anywhere; }
+[data-house] .hh-status-latest .hk-row-title { white-space: normal; overflow-wrap: anywhere; }
+[data-house] .hh-earlier { margin-top: var(--house-space-1); }
+[data-house] .hh-earlier .hk-row-title { font-size: var(--house-text-sm); }
+[data-house] .hh-add { margin-top: var(--house-space-2); }
 [data-house] .hh-status-field { display: flex; gap: var(--house-space-2); align-items: flex-start; }
 [data-house] .hh-status-field > :first-child { flex: 1 1 auto; min-width: 0; }
 [data-house] .hh-status-field textarea {

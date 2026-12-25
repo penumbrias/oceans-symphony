@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { User, ListChecks, Link2, Palette, ChevronLeft, Loader2, Plus, ListPlus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useTerms } from "@/lib/useTerms";
+import { useHouseSheet } from "@/lib/houseSwitch";
 import { PS } from "@/lib/profileStyle";
 import { createAlter, refreshAlter } from "@/lib/alterEntry";
 import { registerAlterUpload } from "@/lib/assetFolders";
@@ -71,7 +72,14 @@ function DraftGroupsSection({ groupIds, onChange }) {
   );
 }
 
-export default function AlterEditModal({ open, onClose, initialGroupIds = [] }) {
+// With the new house on, its own sheet (One / Several) opens instead.
+export default function AlterEditModal(props) {
+  const house = useHouseSheet();
+  if (house?.NewAlter) return <house.NewAlter {...props} start="one" />;
+  return <ClassicAlterEditModal {...props} />;
+}
+
+function ClassicAlterEditModal({ open, onClose, initialGroupIds = [] }) {
   const queryClient = useQueryClient();
   const t = useTerms();
   const info = useAlterDraftForm();

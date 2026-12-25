@@ -178,4 +178,19 @@ test("house defaults are the mockups' look; the person's picks win", () => {
   assert.deepEqual(t.failures, []);
 });
 
+test("status and front words: earlier ones newest first, and how long someone has been in front", () => {
+  const notes = [
+    { id: "a", note: "one", timestamp: "2026-12-01T10:00:00Z" },
+    { id: "b", note: "two", timestamp: "2026-12-03T10:00:00Z" },
+    { id: "c", note: "three", timestamp: "2026-12-02T10:00:00Z" },
+    { id: "d", note: "gone", timestamp: "2026-12-04T10:00:00Z", trashed_at: "2026-12-05T10:00:00Z" },
+  ];
+  assert.equal(H.latestStatus(notes).id, "b");
+  assert.deepEqual(H.earlierStatuses(notes, 5).map((n) => n.id), ["c", "a"]);
+  assert.deepEqual(H.earlierStatuses(notes, 0), []);
+  assert.equal(H.frontFor("2026-12-01T10:00:00Z", "2026-12-01T12:05:20Z"), "2h 5m");
+  assert.equal(H.frontFor("2026-12-01T10:00:00Z", "2026-12-01T10:00:30Z"), "");
+  assert.equal(H.frontFor(null), "");
+});
+
 console.log(`\n${passed} passed.`);
