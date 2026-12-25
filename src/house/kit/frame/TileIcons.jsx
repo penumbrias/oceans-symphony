@@ -16,8 +16,9 @@ import "./sprites.css";
 
 function tile(name) {
   const [light, shade] = TILE_ICONS[name];
-  const G = ({ className, style }) => (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" shapeRendering="crispEdges"
+  // `fit`: beside words, without the empty edge a button needs (sprites.css).
+  const G = ({ className, style, fit }) => (
+    <svg aria-hidden="true" focusable="false" viewBox={fit ? "2 2 20 20" : "0 0 24 24"} data-fit={fit ? "" : undefined} shapeRendering="crispEdges"
       className={`hk-tile${className ? ` ${className}` : ""}`} style={{ ...(style || {}), width: undefined, height: undefined, strokeWidth: undefined }}>
       <path className="hk-tile-shade" d={shade} />
       <path d={light} />

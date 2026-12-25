@@ -51,7 +51,7 @@
    whole bar, the logo as the File button, the words and buttons over the
    art in its own deep navy and cream, as on the phone. */
 [data-house] .hf-topbar[data-wave="sprite"] {
-  --hf-art-deep: var(--hb-head-bg, #092236); --hf-art-cream: #EFE9C8;
+  --hf-art-deep: var(--hb-head-bg, var(--hb-wave-sky, #092236)); --hf-art-cream: var(--hb-wave-ink, #EFE9C8);
   min-height: var(--house-target); padding: 0 var(--house-space-2) 0 0;
   background: var(--hf-art-deep); color: var(--hf-art-cream);
   border-bottom: 1px solid var(--house-outline);
@@ -59,8 +59,8 @@
 [data-house] .hf-topbar[data-wave="sprite"] .hk-area-name,
 [data-house] .hf-topbar[data-wave="sprite"] .hk-area-caret { color: var(--hf-art-cream); text-shadow: 1px 1px 0 var(--hf-art-deep); }
 [data-house] .hf-topbar[data-wave="sprite"] .hk-area[data-open],
-[data-house] .hf-topbar[data-wave="sprite"] .hk-area:hover { background: rgb(9 34 54 / 0.8); box-shadow: 0 0 0 1px var(--hf-art-cream); }
-[data-house][data-house-look] .hf-topbar[data-wave="sprite"] .hf-kbd { color: var(--hf-art-cream); border-color: rgb(239 233 200 / 0.5); }
+[data-house] .hf-topbar[data-wave="sprite"] .hk-area:hover { background: color-mix(in srgb, var(--hf-art-deep) 80%, transparent); box-shadow: 0 0 0 1px var(--hf-art-cream); }
+[data-house][data-house-look] .hf-topbar[data-wave="sprite"] .hf-kbd { color: var(--hf-art-cream); border-color: color-mix(in srgb, var(--hf-art-cream) 50%, transparent); }
 [data-house] .hf-areas {
   display: flex; align-items: center; gap: var(--house-space-1);
   flex: 1 1 auto; min-width: 0; overflow: hidden;

@@ -6,7 +6,6 @@
 import { BAR_NUMBERS, BAR_SIDES, BAR_SIZES, barSide, BUTTON_NUMBERS, BUTTON_PRESETS, applyButtonPreset, buttonPresetOf, clampBarSize, FRAME_BARS, FRAME_NAMES, BUTTON_NAMES, frameGet, withFrameNames } from "@/lib/frameLook";
 import { ALL_LOOK_KEYS, LENGTH_KEYS, LOOK_NUMBERS, isSet, pickParts } from "@/lib/elementLook";
 import { EVERY_PANEL, withPanel } from "@/lib/panelLook";
-import { waveColours } from "@/lib/wavePalette";
 import { isSupportPanel } from "@/house/edit/elements";
 
 const SIDES = ["Top", "Right", "Bottom", "Left"];
@@ -28,7 +27,7 @@ const BODY_KEYS = ["font", "fontScale", "fontPx", "fontStyles", "textColor", "te
 const PICTURE_KEYS = ["gradFrom", "gradTo", "gradAngle", "gradFromOpacity", "gradToOpacity", "bgImage", "bgImages", "bgSize", "bgPos", "bgScale", "bgRotate", "bgTime", "blur"];
 const ARRANGE = ["layered", "zLayer", "boxRotate", "snap"];
 const BUTTON_SIZE = ["size", "step", "pixels"];
-const ART = ["wave", "waveEdge", "logoTop", "logoBottom"];
+const ART = ["waveKind", "wave", "waveEdge", "logoTop", "logoBottom"];
 
 function finish(a, no, colours = {}) {
   return {
@@ -48,7 +47,7 @@ export function barAdapter(edit, bar, { wave = "off" } = {}) {
   const p = look[bar], vars = tokens?.vars || {};
   const lim = BAR_SIZES[kind][bar], sides = BAR_SIDES[bar];
   const head = bar === "head", phone = kind === "phone";
-  const art = head && wave === "sprite" ? waveColours(p) : null;
+  const art = head && wave === "sprite" ? edit.waveNow.colours : null;
   const named = bar === "tools" || bar === "rail";
   const noNames = named && !(edit.attrs?.[`data-names-${bar}`] !== undefined);
   const no = {
@@ -62,13 +61,14 @@ export function barAdapter(edit, bar, { wave = "off" } = {}) {
     ...refuse("Not for the bars: Support and the way back live on them", ["css"]),
     ...(sides ? {} : refuse("This bar stays where it is", ["side"])),
     ...(head ? refuse("The logo and the wave fill this bar to its edges", ["padding", ...each("pad"), "valign"]) : refuse("Only the top bar has the wave and the logo", ART)),
-    ...(head && wave !== "off" ? refuse("The wave covers it. Display options, Look, Header wave turns that off", PICTURE_KEYS) : {}),
+    ...(head && wave !== "off" ? refuse("The wave covers it. Wave and logo, below, turns it off", PICTURE_KEYS) : {}),
     ...(head && !phone ? refuse("The menus fill this bar", ["halign"]) : {}),
     ...(head && !art ? refuse("Only the drawn wave has its own edge and logo colours", ["waveEdge", "logoTop", "logoBottom"]) : {}),
-    ...(head && wave === "off" ? refuse("The wave is turned off in Display options, Look", ["wave"]) : {}),
+    ...(head && wave === "off" ? refuse("The wave is off", ["wave"]) : {}),
   };
   const get = (k) => {
     if (k === "thick") return layout[bar] == null ? undefined : Math.round(layout[bar] * 16);
+    if (k === "waveKind") return head ? edit.ownWave || undefined : undefined;
     if (k === "side") return sides ? barSide(layout, bar) : undefined;
     return frameGet(p, bar, k);
   };
@@ -82,8 +82,8 @@ export function barAdapter(edit, bar, { wave = "off" } = {}) {
   return finish({
     id: bar, get,
     set: (patch, key) => edit.change((now) => {
-      const { thick: _thick, side: _side, ...rest } = patch;
-      return { look: Object.keys(rest).length ? withFrameNames(now.look, bar, rest) : now.look, layout: lay(now.layout, patch) };
+      const { thick: _thick, side: _side, waveKind, ...rest } = patch;
+      return { ...("waveKind" in patch ? { wave: waveKind || null } : {}), look: Object.keys(rest).length ? withFrameNames(now.look, bar, rest) : now.look, layout: lay(now.layout, patch) };
     }, key && `${bar}:${key}`),
     range: (k) => {
       if (k === "thick") return [lim[0] * 16, lim[1] * 16, lim[2] * 16, 2, "px"];
@@ -91,11 +91,11 @@ export function barAdapter(edit, bar, { wave = "off" } = {}) {
       if (!own) return usualRange(k);
       return [own[0], own[1], k === "outlineW" ? line : k === "shadowDepth" ? (p?.more?.shadow ? 3 : 0) : own[2], 1, k === "fontScale" ? "%" : "px"];
     },
-    house: { shadow: "hard" },
+    house: { shadow: "hard", waveKind: edit.waveUsual },
     thickLabel: bar === "rail" ? "Width" : "Height",
     sides: sides?.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) })),
-    colourFrom: (k) => (art && (ART.includes(k) || k === "bg") ? "As drawn" : null),
-    ownsMore: !!p || layout[bar] != null || layout[`${bar}Side`] != null,
+    colourFrom: (k) => (!art || !(ART.includes(k) || k === "bg") ? null : edit.waveNow.themed && !/^logo/.test(k) ? "From your theme" : "As drawn"),
+    ownsMore: !!p || (head && !!edit.ownWave) || layout[bar] != null || layout[`${bar}Side`] != null,
   }, no, {
     bg: art?.sky || hex(vars[`--house-bar-${bar}`]) || hex(vars["--house-panel"]), textColor: hex(vars["--house-text"]), borderColor: hex(vars["--house-outline"]),
     shadowColor: hex(vars["--house-outline"]), accent: hex(vars["--house-accent"]), wave: art?.wave, waveEdge: art?.waveEdge, logoTop: art?.logoTop, logoBottom: art?.logoBottom,

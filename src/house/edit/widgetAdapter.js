@@ -16,7 +16,7 @@ const NO = {
   ...refuse("A widget lays out its own items; Between items spaces them", SIDES.map((s) => `item${s}`)),
   ...refuse(PLACE, ["thick", "side"]),
   ...refuse("Only the bars have drawn buttons to size", ["size", "step", "pixels", "ink"]),
-  ...refuse("Only the top bar has the wave and the logo", ["wave", "waveEdge", "logoTop", "logoBottom"]),
+  ...refuse("Only the top bar has the wave and the logo", ["waveKind", "wave", "waveEdge", "logoTop", "logoBottom"]),
 };
 const colour = (v) => (typeof v === "string" && v.startsWith("#") ? v : undefined);
 

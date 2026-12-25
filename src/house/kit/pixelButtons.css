@@ -87,6 +87,11 @@
   [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
   [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
   [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+  [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="tile"])::before {
+    --hk-side: calc(24 * var(--pb-ic)); --hk-box: calc((24 + var(--pb-d)) * var(--pb-ic));
+    border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ic)) / 0 var(--pb-rep);
+  }
+  [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic[data-only="tile"] > .hk-tile { max-width: none; max-height: none; width: calc(24 * var(--pb-ic)); height: calc(24 * var(--pb-ic)); }
 }
 /* Full pixel: the tile needs 52 px (39 at small). Where a page gives less,
    it is the drawn round button, never a squeezed tile. */
@@ -100,6 +105,11 @@
   :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
   :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
   :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="tile"])::before {
+    --hk-side: calc(24 * var(--pb-ic)); --hk-box: calc((24 + var(--pb-d)) * var(--pb-ic));
+    border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ic)) / 0 var(--pb-rep);
+  }
+  :root:has([data-house-pixel][data-full]:not([data-full="s"])) [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic[data-only="tile"] > .hk-tile { max-width: none; max-height: none; width: calc(24 * var(--pb-ic)); height: calc(24 * var(--pb-ic)); }
 }
 /* One screen pixel each (an ordinary monitor): art pixels are 2 px, so a
    tile no longer fits a mouse's 32 px button. */
@@ -114,6 +124,11 @@
     [data-house][data-house-look="pixel"] .hk-iconbtn .hk-only-round { display: block; }
     [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn > * { translate: none; }
     [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic > svg:not(.hk-glyph) { max-width: calc(8 * var(--pb-ap)); max-height: calc(8 * var(--pb-ap)); }
+    [data-house][data-house-look="pixel"] .hk-iconbtn.hk-btn:has(> .hk-ic[data-only="tile"])::before {
+      --hk-side: calc(24 * var(--pb-ic)); --hk-box: calc((24 + var(--pb-d)) * var(--pb-ic));
+      border-image: var(--hk-face) var(--pb-n) fill / calc(var(--pb-s) * var(--pb-ic)) / 0 var(--pb-rep);
+    }
+      [data-house][data-house-look="pixel"] .hk-iconbtn > .hk-ic[data-only="tile"] > .hk-tile { max-width: none; max-height: none; width: calc(24 * var(--pb-ic)); height: calc(24 * var(--pb-ic)); }
   }
 }
 [data-house] .hk-iconbtn > .hk-ic > svg:not(.hk-tile, .hk-glyph) { max-width: 72cqmin; max-height: 72cqmin; }

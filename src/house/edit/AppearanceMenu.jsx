@@ -272,7 +272,7 @@ function Section({ a, title, keys, open, mark, children }) {
 const HEAD = ["headerFont", "headerScale", "headerPx", "headerFontStyles", "headerColor", "headerOpacity", "headerGradFrom", "headerGradTo", "headerGradAngle"];
 const SIZE_KEYS = ["thick", "side", "pixels", "size", "step", "controlScale"];
 const ARRANGE_KEYS = ["layered", "zLayer", "boxRotate", "snap"];
-export const ART_KEYS = ["wave", "waveEdge", "logoTop", "logoBottom"];
+export const ART_KEYS = ["waveKind", "wave", "waveEdge", "logoTop", "logoBottom"];
 
 export default function AppearanceMenu({ a, presets, presetsExtra }) {
   const ownHead = HEAD.some((k) => isSet(a.get(k)));
@@ -372,6 +372,7 @@ export default function AppearanceMenu({ a, presets, presetsExtra }) {
       </Section>
 
       <Section a={a} title="Wave and logo" keys={ART_KEYS}>
+        <Pick a={a} k="waveKind" label="Header wave" house={a.house?.waveKind} options={[{ value: "stepped", label: "Drawn" }, { value: "smooth", label: "Smooth" }, { value: "off", label: "Off" }]} />
         <Colour a={a} k="wave" label="Wave" />
         <Colour a={a} k="waveEdge" label="Wave's edge" />
         <Colour a={a} k="logoTop" label="Logo, top word" />

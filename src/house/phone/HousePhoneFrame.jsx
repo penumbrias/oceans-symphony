@@ -65,6 +65,7 @@ import { QuickNoteSheet } from "@/components/v2/V2Frame";
 import HeaderWave from "@/house/kit/frame/HeaderWave";
 import { SpriteWave } from "@/house/kit/frame/Sprites";
 import { BarButtons, glyphFor } from "@/house/frame/frameButtons";
+import PageTabs, { usePageTabs } from "@/house/frame/PageTabs";
 import FrameStatus from "@/house/frame/FrameStatus";
 import ElementStyles from "@/house/edit/ElementStyles";
 import { HouseElementsContext } from "@/house/edit/elements";
@@ -284,6 +285,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
   useEffect(() => { document.title = documentTitleFor(page.title); }, [page.title]);
   useEffect(() => () => { document.title = APP_NAME; }, []);
 
+  const pageTabs = usePageTabs(here, page.title, { terms, formatAlter });
   const { recent, lastTime, dismissLastTime } = useRecentPages(here);
 
   // ── Sheets (one at a time) ──
@@ -354,8 +356,7 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
   // ── Resprite chrome: Penumbra's sprites, or the classic line icons ──
   // The icon set (Display options → Look → Icons): Tiles, Pixel or Classic.
   const glyph = glyphFor(edit.icons);
-  const waveOff = !!tokens?.paint?.tokens?.waveOff;
-  const waveSmooth = tokens?.paint?.tokens?.waveShape === "smooth";
+  const waveOff = edit.waveKind === "off", waveSmooth = edit.waveKind === "smooth";
   const checkIn = () => {
     if (location.pathname === "/") window.dispatchEvent(new CustomEvent("open-quick-checkin"));
     else navigate("/?action=quick-checkin");
@@ -420,17 +421,20 @@ export default function HousePhoneFrame({ children, mainRef, tail = null }) {
       <div aria-live="polite" role="status" className="hp-sr">{page.title}</div>
 
       <HouseScope {...scope()} as="header" className="hp-head" data-bar="head" data-house-frame-bar="head" data-wave={waveOff ? "off" : waveSmooth ? "smooth" : "sprite"}>
-        {waveOff ? null : waveSmooth ? <HeaderWave /> : <SpriteWave colours={tokens?.highContrast ? null : edit.look.head} />}
+        {waveOff ? null : waveSmooth ? <HeaderWave /> : <SpriteWave colours={edit.waveNow.colours} />}
         {/* The logo is the File menu: every page, search everything, recent pages. */}
         <FileButton label={`File: every page and search (${APP_NAME})`} expanded={sheet === "everything"}
           onClick={() => setSheet((x) => (x === "everything" ? null : "everything"))}>
           {waveOff || waveSmooth ? <img src="/logo.png" alt="" className="hp-logo" /> : null}
         </FileButton>
         {titleIds.length ? null : <span className="hp-titles" />}
-        {headItems.map((id) => (id === titleIds[0] ? <div key="titles" className="hp-titles">{titleIds.map((t) => headPart[t])}</div> : titleIds.includes(id) ? null : headPart[id]))}
+        {headItems.map((id) => (id === titleIds[0] ? <div key="titles" className="hp-titles">{titleIds.map((t) => headPart[t])}</div> : titleIds.includes(id) ? null : headPart[id] || null))}
       </HouseScope>
 
       {edit.toolsSide === "top" ? toolRow : null}
+      {headItems.includes("tabs") && !keyboard ? (
+        <HouseScope {...scope()} className="hp-tabs-scope"><PageTabs {...pageTabs} fit /></HouseScope>
+      ) : null}
 
       <div className="hp-mid" data-rail={edit.railSide}>
       <div ref={railRef} className="hp-rail-wrap">

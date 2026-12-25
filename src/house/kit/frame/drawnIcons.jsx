@@ -43,5 +43,10 @@ const DRAWN = new Map([
   [BookOpen, "book"], [Image, "pictures"], [Images, "pictures"], [Copy, "pages"], [LifeBuoy, "hands"], [HeartHandshake, "hands"], [FolderTree, "branches"],
 ].map(([icon, t, s]) => [icon, { tile: t ? TILES[t] : null, small: s ? SMALLS[s] : null }]));
 
+// A drawing asked for by name is itself.
+for (const t of Object.values(TILES)) DRAWN.set(t, { tile: t, small: null });
+/** Is this one of the owner's own tiles (picked by name), whatever the icon set? */
+export const isTile = (icon) => DRAWN.get(icon)?.tile === icon;
+
 /** { tile, small } for a line icon (either may be null), or null. */
 export const drawnFor = (icon) => DRAWN.get(icon) || null;

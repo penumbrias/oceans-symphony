@@ -29,7 +29,7 @@ import { EVERY_PANEL, homeList, HOME_PAGES, PANEL_FIELDS, panelField, withHomeLi
 import { isSupportPanel } from "@/house/edit/elements";
 import { OffRow } from "@/house/edit/AppearanceMenu";
 
-const HEAD_WORDS = { title: "Page title", area: "Its area", search: "Search", more: "More menu", areas: "Menus" };
+const HEAD_WORDS = { title: "Page title", area: "Its area", search: "Search", more: "More menu", areas: "Menus", tabs: "Page tabs, below" };
 const PAGE_WORDS = { today: "Today", me: "Me", plans: "Plans" };
 export const homePanelNames = (t) => ({ front: `Who's ${t.fronting}`, status: "Status", planner: "Plans", routines: "Routines", guide: "Guide", next: "Next 6 hours", timeline: "Timeline" });
 

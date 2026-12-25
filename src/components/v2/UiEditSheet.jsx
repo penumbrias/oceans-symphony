@@ -47,6 +47,7 @@ import { toast } from "sonner";
 import { IconSlot } from "@/components/shared/LucideByName";
 import { useV2Display } from "@/components/settings/V2DisplaySettings";
 import { V2_TOKEN_DEFS, V2_COMMAND_KEYS, V2_TOP_BAR_ITEMS } from "@/lib/uiV2";
+import { useHouseSwitch } from "@/lib/houseSwitch";
 import { WAVE_COLOR_KEYS, WAVE_COLOR_LABELS, readWaveColorKey } from "@/lib/waveColorKey";
 import { applyTerms } from "@/lib/dailyTaskSystem";
 import { ALL_PAGES, DEFAULT_CONFIG, orderSidebarGroups, pageLabel } from "@/utils/navigationConfig";
@@ -700,6 +701,8 @@ function BarsTab({ v2, alignX }) {
   };
 
   // Wave color: a palette key ("Off" = background), or a custom hex.
+  // The new house keeps the wave's settings with its top bar's.
+  const newHouse = useHouseSwitch();
   const waveKey = readWaveColorKey(settingsRow);
   const waveCustom = settingsRow?.wave_color_custom || "";
 
@@ -774,7 +777,12 @@ function BarsTab({ v2, alignX }) {
           {v2Chrome && <BarShowSwitch barId="wave" label={tr("editSheet.wave")} />}
           {/* The classic header has the wave too ("Off" = the Background
               key); it was only ever reachable from Settings → Appearance. */}
-          {(v2Chrome ? v2.uiV2.bars.wave : true) && (
+          {newHouse ? (
+            <StackedRow label={tr("editSheet.waveColor")}>
+              <button type="button" className="text-xs px-3 py-1.5 rounded-full border border-border/60 text-foreground"
+                onClick={() => window.dispatchEvent(new CustomEvent("house-edit-frame", { detail: { part: "head", tab: "appearance" } }))}>Edit it with the top bar</button>
+            </StackedRow>
+          ) : (v2Chrome ? v2.uiV2.bars.wave : true) && (
             <StackedRow label={tr("editSheet.waveColor")}>
               <div className="flex gap-1.5 flex-wrap items-center">
                 {/* Swatches, not word-pills: the choice IS a colour. The

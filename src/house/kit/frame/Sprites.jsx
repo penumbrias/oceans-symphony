@@ -44,7 +44,7 @@ export const SPRITES = Object.freeze(Object.fromEntries(SPRITE_NAMES.map((n) => 
 // `colours`: the top bar's look (Edit page → Top bar), or nothing for the
 // drawing's own.
 export function SpriteWave({ colours }) {
-  const key = JSON.stringify(waveColours(colours));
+  const key = JSON.stringify(colours || waveColours(null));
   const [logo, tile] = useMemo(() => [logoUrl, tileUrl].map((url) => recolourWave(url, JSON.parse(key))), [key]);
   return (
     <span className="hk-swave" aria-hidden="true">

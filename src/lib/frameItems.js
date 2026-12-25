@@ -20,13 +20,13 @@ const off = (...ids) => ids.map((id) => ({ id, off: true }));
 
 export const HOUSE_ITEMS = Object.freeze({
   phone: {
-    head: on("title", "area", "search", "more"),
+    head: on("title", "area", "search", "more", "tabs"),
     tools: [...on("home", "back", "checkin", "switch", "plan"), ...off("start"), ...on("write", "status", "push"), ...off("look", "help"), ...on("do")],
     rail: on("page:alters", "page:timeline", "page:journals", "page:support", "push", "sep", "every"),
     status: [...on("edit", "saved"), ...off("synced", "next"), ...on("push", "version", "example"), ...off("look")],
   },
   studio: {
-    head: on("areas", "search"),
+    head: on("areas", "search", "tabs"),
     tools: on("home", "checkin", "switch", "plan", "start", "write", "status", "sep", "pages", "side", "look", "help", "push", "do"),
     rail: on("page:alters", "page:timeline", "page:journals", "page:support", "push", "sep", "every"),
     status: on("edit", "saved", "synced", "next", "push", "example", "look", "version"),

@@ -303,6 +303,7 @@ export function translatePaint(settingsRow, opts = {}) {
     // the old wave setting's "Off" (the background key) turns it off.
     waveOff: px.wave ? px.wave === "off" : (!readWaveCustom(row) && readWaveColorKey(row) === "background"),
     waveShape: px.wave === "smooth" ? "smooth" : "stepped",
+    waveOwn: !!readWaveCustom(row), // a wave colour they picked, not the theme's
     // The pixel look's own edges, only when the person set them (null: the
     // house's 1 px line and bevel, square corners).
     line: px.line ?? null,
