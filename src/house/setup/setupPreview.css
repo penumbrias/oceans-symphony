@@ -69,3 +69,7 @@
 [data-house] .sp-col { display: grid; gap: var(--house-space-3); min-width: 0; }
 [data-house] .sp-tools { display: flex; flex-wrap: wrap; gap: var(--house-space-2); }
 [data-house] .sp-level { display: grid; gap: var(--house-space-2); padding-bottom: var(--house-space-3); border-bottom: var(--house-px-line, 1px) solid var(--house-divider); }
+/* On a phone the page runs under the clock and the gesture bar: keep the
+   close button and the last buttons clear of both, as the frame does. */
+[data-house] .sp-head { --sp-safe: min(env(safe-area-inset-top, 0px), 64px); box-sizing: content-box; padding-top: var(--sp-safe); }
+[data-house] .sp-body { padding-bottom: var(--os-sab, env(safe-area-inset-bottom, 0px)); }

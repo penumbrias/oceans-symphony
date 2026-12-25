@@ -25,6 +25,7 @@ export const CHANGELOG = [
       { type: "feature", text: "New house: Home shows how long each person has been in front, adds someone in one tap, and lists earlier statuses you can fix." },
       { type: "improve", text: "New house: journal entries are written on a clean page, with the folder, writer, day and lock beside it." },
       { type: "fix", text: "New house: while writing a journal entry, Info no longer shows the details of a different entry." },
+      { type: "fix", text: "Pixel font: ~ now has its own wavy shape, so ~commands no longer look like -signposts." },
       { type: "feature", text: "New house: every bar, button, panel and widget now has the same edit menu. Content sets what it shows, Appearance sets how it looks." },
       { type: "feature", text: "New house: choose which buttons sit on the tools and the side bar, in what order, with your own names and drawings, and add any page as a button." },
       { type: "feature", text: "New house: Edit page also changes the panels on a page: their name, look and contents, and which panels Home shows." },
