@@ -10,7 +10,7 @@
 //
 // - Penumblob is drawn at whole multiples of the 32 px sprite only: 4x on a
 //   wide screen, 3x on a phone (Small in Display options: 2x), so the pixels stay
-//   square. The backdrop is the top bar's own sky and wave (SpriteWave), so
+//   square. The backdrop is the top bar's own sky and wave (ThemeWave), so
 //   it follows whatever colours the person chose.
 // - `done` on a step comes from a real record, never from pressing Next.
 // - On a phone the stage is full size on the first step only, then small, so
@@ -28,11 +28,10 @@
 import React, { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import Penumblob, { usePenumblobSize } from "@/components/shared/Penumblob";
-import { useHouseElements } from "@/house/edit/elements";
 import HouseIcon from "@/house/tokens/HouseIcon";
 import { Button } from "@/house/kit/Button";
 import { PageTabs, TabPanel } from "@/house/kit/Panel";
-import { SpriteWave } from "@/house/kit/frame/Sprites";
+import ThemeWave from "@/house/frame/ThemeWave";
 import "./stage.css";
 
 // A moon behind the guide, on the same pixels as the sprite: the navy blob
@@ -57,7 +56,6 @@ function PixelMoon({ size }) {
 
 export function GuideStage({ line, sub, cue, phone = false, brief = false, side = false, title, children }) {
   const guide = usePenumblobSize();
-  const colours = useHouseElements()?.frame?.bars?.top;
   const px = 32 * (guide === "small" || brief || side ? 2 : phone ? 3 : 4);
   return (
     <section className="gs-stage" aria-label="Penumblob, your guide" data-phone={phone || undefined} data-brief={brief || undefined} data-side={side || undefined}>
@@ -65,7 +63,7 @@ export function GuideStage({ line, sub, cue, phone = false, brief = false, side 
         <div className="gs-scene" aria-hidden="true">
           <span className="gs-stars" />
           <PixelMoon size={px} />
-          <SpriteWave colours={colours} />
+          <ThemeWave />
           <Penumblob backdrop={false} cue={cue} className="gs-blob" style={{ width: px, height: px }} />
         </div>
       )}

@@ -17,7 +17,7 @@ import {
   Button, IconButton, Panel, RadioGroup, Checkbox, Switch, Segmented, SliderRow, TextField, AuthoredField, ToastHost, showToast,
 } from "@/house/kit";
 import GuideShell, { GuideStage } from "@/house/stage/GuideStage";
-import { SpriteWave } from "@/house/kit/frame/Sprites";
+import ThemeWave from "@/house/frame/ThemeWave";
 import { PIXEL_BODY_FONT, PIXEL_LABEL_FONT } from "@/house/tokens/roles";
 import { DEFAULT_FRONT_LEVELS, NEW_SYSTEM_FRONT_LEVELS, newFrontLevelId } from "@/lib/frontLevels";
 import { applyTerms } from "@/lib/dailyTaskSystem";
@@ -468,7 +468,7 @@ export default function SetupPreview() {
   return (
     <HouseRoot className="sp-root" data-still={st.still || undefined}>
       <header className="sp-head">
-        <SpriteWave />
+        <ThemeWave />
         <h1 className="sp-head-title house-label">Setup</h1>
         <IconButton icon={X} label="Close setup" className="sp-head-close"
           onClick={() => { showToast({ message: "Closed. Setup picks up where you left off." }); navigate("/"); }} />
