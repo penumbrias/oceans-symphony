@@ -55,6 +55,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Pixelify Sans draws ~ as a flat one-pixel line that reads as "-", which
+   makes ~commands and -signposts look the same. This one-glyph face (built
+   from Pixelify Sans under its OFL, internal name "Pixelify Sans Tilde")
+   gives ~ a clear two-row pixel wave; unicode-range limits it to that one
+   character, and being declared after the fontsource faces it wins for ~.
+   (@font-face can't sit above @import, so it lives here.) */
+@font-face { font-family: 'Pixelify Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('./assets/fonts/pixelify-tilde.woff2') format('woff2'); unicode-range: U+007E; }
+@font-face { font-family: 'Pixelify Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('./assets/fonts/pixelify-tilde.woff2') format('woff2'); unicode-range: U+007E; }
+
 /* Hide scrollbars while keeping scroll functionality */
 .overflow-y-auto::-webkit-scrollbar {
   display: none;

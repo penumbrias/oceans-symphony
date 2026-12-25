@@ -20,6 +20,7 @@ export const CHANGELOG = [
   {
     date: "December 25, 2026",
     changes: [
+      { type: "fix", text: "Pixel font: ~ now has its own wavy shape, so ~commands no longer look like -signposts." },
       { type: "feature", text: "New house: every bar, button, panel and widget now has the same edit menu. Content sets what it shows, Appearance sets how it looks." },
       { type: "feature", text: "New house: choose which buttons sit on the tools and the side bar, in what order, with your own names and drawings, and add any page as a button." },
       { type: "feature", text: "New house: Edit page also changes the panels on a page: their name, look and contents, and which panels Home shows." },
