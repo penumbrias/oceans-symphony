@@ -141,6 +141,12 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", fullTourOnly: true,
     }),
 
+    s("welcome", {
+      emoji: "🌅", title: "A new day",
+      body: `In the new house, Home greets you the first time you open it each day: write down sleep, see where things were, add what's missing, then look at today. It stays on the New day tab, and opening by itself can be turned off there.`,
+      route: "/", target: "home-new-day", look: `the New day tab among Home's pages, in the new house`,
+    }),
+
     // ─── Classic-hosted v2 bars (classic look only — v2 has its own) ────────
     ...(!uiV2On ? [
       s("welcome", {

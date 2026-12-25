@@ -7,6 +7,7 @@
 // night even when one was already running.
 //
 //   • startSleep        — begins a night, or returns the one already running.
+//   • logPastSleep      — a whole night written down afterwards.
 //   • endSleep          — sets the wake time (plus whatever the caller
 //                         recorded) and mirrors the night into the planner.
 //   • mirrorSleepActivity — the planner mirror: one logged "Sleep"
@@ -36,6 +37,20 @@ export async function startSleep({ bedtime } = {}) {
   // without it is invisible there.
   const sleep = await base44.entities.Sleep.create({ date: localDay(at), bedtime: at.toISOString() });
   return { sleep, reused: false };
+}
+
+// A night that is already over. `date` files it under a day (the day it
+// began unless the caller says otherwise, as startSleep does); `fields` is
+// anything else recorded (quality, notes, author_alter_ids, dreams…).
+export async function logPastSleep({ date, bedtime, wakeTime, ...fields }) {
+  const bed = new Date(bedtime);
+  const wake = new Date(wakeTime);
+  if (Number.isNaN(bed.getTime()) || Number.isNaN(wake.getTime())) throw new Error("Pick a bedtime and a wake time");
+  const sleep = await base44.entities.Sleep.create({
+    date: date || localDay(bed), bedtime: bed.toISOString(), wake_time: wake.toISOString(), ...fields,
+  });
+  await mirrorSleepActivity(sleep);
+  return sleep;
 }
 
 async function sleepCategory() {

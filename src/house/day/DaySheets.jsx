@@ -16,7 +16,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Heart, Users } from "lucide-react";
+import { CalendarCheck, Heart, Users } from "lucide-react";
 import { useTerms } from "@/lib/useTerms";
 import { useAlterLabel } from "@/lib/useAlterLabel";
 import { useFrontLevels, getSessionLevel, frontLevelLabel } from "@/lib/frontLevels";
@@ -239,7 +239,7 @@ export async function endSessionNow({ session, alterId, refresh, name, terms }) 
 }
 
 // ── Add at a time (the old long-press picker) ─────────────────────────
-export function AddAtSheet({ open, day, time: timeProp, onClose, onFront, onCheckIn }) {
+export function AddAtSheet({ open, day, time: timeProp, onClose, onFront, onCheckIn, onActivity }) {
   const terms = useTerms();
   const [time, setTime] = useState("");
   const [bad, setBad] = useState(false);
@@ -253,6 +253,7 @@ export function AddAtSheet({ open, day, time: timeProp, onClose, onFront, onChec
         <div className="hd-actions hd-stack">
           <Button rank="secondary" icon={Users} block onClick={() => onFront?.(time)} disabledReason={why}>{`Who was ${terms.fronting}`}</Button>
           <Button rank="secondary" icon={Heart} block onClick={() => onCheckIn?.(time)} disabledReason={why}>A check-in: feelings, symptoms, a note</Button>
+          {onActivity ? <Button rank="secondary" icon={CalendarCheck} block onClick={() => onActivity(time)} disabledReason={why}>Something you did</Button> : null}
         </div>
       </div>
     </Sheet>

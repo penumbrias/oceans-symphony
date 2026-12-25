@@ -32,6 +32,9 @@ export const CHANGELOG = [
       { type: "feature", text: "New house: page tabs now work on the phone too. Hide them in Edit page → Top bar → Content." },
       { type: "improve", text: "New house: the header wave follows your theme's colours, and all its settings now sit with the top bar in Edit page." },
       { type: "fix", text: "New house: the edit pencil, the tab close buttons and the icons in the edit menu are no longer oversized." },
+      { type: "feature", text: "New house: a welcome for the first time you open the app each day. Write down sleep, see where things were, add what's missing, then look at today." },
+      { type: "feature", text: "New house: a draft of the new setup to click through, in Settings → Setup. Nothing in it is saved." },
+      { type: "improve", text: "New house: the Timeline's Add can log something you did, at the time it happened." },
     ],
   },
   {

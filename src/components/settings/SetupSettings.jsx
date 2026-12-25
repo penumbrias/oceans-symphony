@@ -7,7 +7,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Circle, RotateCcw, Map } from "lucide-react";
+import { Check, Circle, RotateCcw, Map, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { base44 } from "@/api/base44Client";
 import { Group, LinkRow } from "@/components/shared/SettingRows";
@@ -16,6 +16,7 @@ import { storedOnboarding } from "@/lib/onboardingState";
 import { pickPrimarySystemSettings } from "@/lib/systemSettingsSingleton";
 import { openFullTour } from "@/lib/pageTutorials";
 import { useTerms } from "@/lib/useTerms";
+import { useHouseSwitch } from "@/lib/houseSwitch";
 
 const DoneIcon = ({ className }) => <Check className={`${className} !text-primary`} aria-hidden="true" />;
 const OpenIcon = ({ className }) => <Circle className={`${className} opacity-60`} aria-hidden="true" />;
@@ -27,6 +28,7 @@ function when(iso) {
 export default function SetupSettings() {
   const t = useTerms();
   const navigate = useNavigate();
+  const newHouse = useHouseSwitch();
   const { steps, isFetched, doneCount, total } = useSetupSteps();
   const { data: settingsList = [] } = useQuery({
     queryKey: ["systemSettings"],
@@ -63,6 +65,10 @@ export default function SetupSettings() {
           onClick={() => navigate("/?onboarding=replay")} />
         <LinkRow icon={Map} label="Take the tour" hint="The whole app, one page at a time."
           onClick={() => openFullTour()} />
+        {newHouse ? (
+          <LinkRow icon={Sparkles} label="Try the new setup (draft)" hint="A look at the setup being designed. Nothing in it is saved."
+            onClick={() => navigate("/house/setup-preview")} />
+        ) : null}
       </Group>
     </div>
   );

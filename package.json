@@ -30,6 +30,7 @@
     "check:house": "node scripts/check-house-guard.mjs",
     "test:house-elements": "node scripts/test-house-elements.mjs",
     "test:house-home": "node scripts/test-house-home.mjs",
+    "test:house-newday": "node scripts/test-house-newday.mjs",
     "test:house-support": "node scripts/test-house-support.mjs",
     "test:house-planner": "node scripts/test-house-planner.mjs",
     "test:house-alters": "node scripts/test-house-alters.mjs",
