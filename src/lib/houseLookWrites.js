@@ -53,7 +53,7 @@ export function writeFrameLook(look, opts = {}) {
 // set, only the ones that changed. An empty one clears its key.
 export function writeElements(changed, opts = {}) {
   const ui = {};
-  for (const k of ["frame", "panels", "home", "icons"]) {
+  for (const k of ["frame", "panels", "home", "icons", "wave"]) {
     if (!(k in changed)) continue;
     const v = changed[k];
     ui[k] = isObj(v) ? (Object.keys(v).length ? v : undefined) : v || undefined;

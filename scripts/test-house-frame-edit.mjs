@@ -163,6 +163,17 @@ test("every tile a tool or page asks for is on the sheet", () => {
   }
 });
 
+const { themeWave, headerWave } = await import("../src/house/frame/waveTheme.js");
+test("the wave follows the theme unless a colour was chosen", () => {
+  const t = (o) => ({ roles: { page: "#0A1F14", wave: "#22C55E", text: "#EFFFF4" }, paint: { tokens: { swatches: { drawn: false }, ...o } } });
+  assert.equal(themeWave(t({ swatches: { drawn: true } })), null); // Night: as drawn
+  assert.equal(themeWave({ ...t({}), highContrast: true }), null);
+  assert.equal(themeWave(t({})).sky, "#0A1F14");
+  assert.equal(themeWave(t({ waveOwn: "#22C55E" })).wave, "#22C55E"); // their own, exactly
+  const bar = headerWave(t({}), { wave: "#FF00AA", bg: "#101010" }).colours; // the top bar's own win
+  assert.deepEqual([bar.wave.toUpperCase(), bar.sky.toUpperCase()], ["#FF00AA", "#101010"]);
+});
+
 test("Support is never caught by the edit mode", () => {
   assert.match(read("src/house/frame/useFrameEdit.js"), /closest\?\.\('a\[href="\/grounding"\]'\)/);
 });

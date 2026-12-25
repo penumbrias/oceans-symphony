@@ -23,17 +23,18 @@ const hexOf = (c) => `#${c.map((n) => Math.round(n).toString(16).padStart(2, "0"
 /**
  * The five colours for a top bar's look ({ bg, wave, waveEdge, logoTop,
  * logoBottom }, all optional). The bar's background is the sky; an edge
- * nobody picked sits between the sky and the wave, as it is drawn.
+ * nobody picked sits between the sky and the wave, as it is drawn. `theme`
+ * holds the theme's own for whatever nobody picked (src/house/frame/waveTheme.js).
  */
-export function waveColours(head) {
-  const h = head || {};
+export function waveColours(head, theme) {
+  const h = head || {}, t = theme || {};
   const pick = (v, art) => (rgb(v) ? hexOf(rgb(v)) : art);
-  const sky = pick(h.bg, WAVE_ART.sky);
-  const wave = pick(h.wave, WAVE_ART.wave);
+  const sky = pick(h.bg, pick(t.sky, WAVE_ART.sky));
+  const wave = pick(h.wave, pick(t.wave, WAVE_ART.wave));
   const moved = sky !== WAVE_ART.sky || wave !== WAVE_ART.wave;
   const a = rgb(sky), b = rgb(wave);
   const between = moved ? hexOf(a.map((n, i) => n + (b[i] - n) * 0.55)) : WAVE_ART.waveEdge;
-  return { sky, waveEdge: pick(h.waveEdge, between), wave, logoTop: pick(h.logoTop, WAVE_ART.logoTop), logoBottom: pick(h.logoBottom, WAVE_ART.logoBottom) };
+  return { sky, waveEdge: pick(h.waveEdge, between), wave, logoTop: pick(h.logoTop, pick(t.logoTop, WAVE_ART.logoTop)), logoBottom: pick(h.logoBottom, pick(t.logoBottom, WAVE_ART.logoBottom)) };
 }
 
 function crc32(bytes, from, to) {

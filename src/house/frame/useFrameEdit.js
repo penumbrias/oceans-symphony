@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { frameLayoutFor, HOUSE_LAYOUT_EVENT, loadLayout, saveFrameLayout } from "@/house/frame/dockPrefs";
 import { writeElements } from "@/lib/houseLookWrites";
+import { headerWave } from "@/house/frame/waveTheme";
 import { isSupportPanel, makePanelList } from "@/house/edit/elements";
 import { showToast } from "@/house/kit/Toast";
 import {
@@ -49,6 +50,9 @@ export default function useFrameEdit(base, kind) {
   const savedPanels = base?.paint?.tokens?.panels || NO_LOOK;
   const savedHome = base?.paint?.tokens?.home || NO_LOOK;
   const savedIcons = base?.paint?.tokens?.icons || null;
+  // The wave's kind: what they chose, else what is showing (an old "Off" counts).
+  const savedWave = base?.paint?.overrides?.pixel?.wave || null;
+  const usualWave = base?.paint?.tokens?.waveOff ? "off" : base?.paint?.tokens?.waveShape || "stepped";
   const listRef = useRef(null);
   if (!listRef.current) listRef.current = makePanelList();
   const [draft, setDraft] = useState(null);
@@ -60,13 +64,15 @@ export default function useFrameEdit(base, kind) {
   const panels = draft ? draft.now.panels : savedPanels;
   const home = draft ? draft.now.home : savedHome;
   const icons = draft ? draft.now.icons : savedIcons;
+  const waveUsual = savedWave ? "stepped" : usualWave;
+  const waveKind = draft ? draft.now.wave || waveUsual : usualWave;
 
-  const start = useCallback((part) => {
-    setDraft((d) => d || startFrameEdit(savedLook, savedLayout, { panels: savedPanels, home: savedHome, icons: savedIcons }));
-    setPicked(typeof part === "string" ? { part, at: Date.now() } : null);
-  }, [savedLook, savedLayout, savedPanels, savedHome, savedIcons]);
+  const start = useCallback((part, tab) => {
+    setDraft((d) => d || startFrameEdit(savedLook, savedLayout, { panels: savedPanels, home: savedHome, icons: savedIcons, wave: savedWave }));
+    setPicked(typeof part === "string" ? { part, tab, at: Date.now() } : null);
+  }, [savedLook, savedLayout, savedPanels, savedHome, savedIcons, savedWave]);
   useEffect(() => {
-    const on = () => start();
+    const on = (e) => start(e.detail?.part, e.detail?.tab);
     window.addEventListener(FRAME_EDIT_EVENT, on);
     return () => window.removeEventListener(FRAME_EDIT_EVENT, on);
   }, [start]);
@@ -80,7 +86,7 @@ export default function useFrameEdit(base, kind) {
     try {
       const changed = {};
       if (!sameFrame(now.look, was.look)) changed.frame = now.look;
-      for (const k of ["panels", "home", "icons"]) if (!sameFrame(now[k], was[k])) changed[k] = now[k];
+      for (const k of ["panels", "home", "icons", "wave"]) if (!sameFrame(now[k], was[k])) changed[k] = now[k];
       if (Object.keys(changed).length) {
         const r = await writeElements(changed, { queryClient: qc });
         if (!r) throw new Error("the settings couldn't be reached");
@@ -106,13 +112,14 @@ export default function useFrameEdit(base, kind) {
     ? { ...layout, ...Object.fromEntries(Object.entries(NAMES_AT).map(([bar, n]) => [bar, Math.max(n, barSize(layout, kind, bar))])) }
     : layout), [layout, names, kind]);
 
+  const waveNow = useMemo(() => headerWave(base, look.head), [base, look.head]);
   const tokens = useMemo(() => {
-    const vars = frameVars(look, seen, kind, { colours: !base?.highContrast });
+    const vars = { ...frameVars(look, seen, kind, { colours: !base?.highContrast }), ...(waveNow.themed ? { "--hb-wave-sky": waveNow.colours.sky } : {}), "--hb-wave-ink": waveNow.ink };
     // The buttons' own look is drawn into the button pictures (roles.js);
     // while editing they are drawn again from the draft.
     const buttons = draft && base?.buttonVars ? base.buttonVars(look.buttons) : null;
     return Object.keys(vars).length || buttons ? { ...base, vars: { ...base.vars, ...buttons, ...vars } } : base;
-  }, [base, look, seen, kind, draft]);
+  }, [base, look, seen, kind, draft, waveNow]);
 
   // What the stylesheet needs to know beyond the values themselves.
   const attrs = useMemo(() => {
@@ -149,7 +156,7 @@ export default function useFrameEdit(base, kind) {
   const elements = useMemo(() => ({ panels, home, editing, register: listRef.current.register }), [panels, home, editing]);
 
   return {
-    panels, home, icons, elements, panelList: listRef.current, colours: !base?.highContrast,
+    panels, home, icons, elements, waveKind, waveUsual, waveNow, ownWave: draft ? draft.now.wave : savedWave, panelList: listRef.current, colours: !base?.highContrast,
     kind, tokens, attrs, layout, look, editing, saving, picked, capture, start, change, cancel, done,
     changed: frameEditChanged(draft),
     canUndo: !!draft?.past.length, canRedo: !!draft?.future.length,

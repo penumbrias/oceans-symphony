@@ -24,6 +24,9 @@ export const CHANGELOG = [
       { type: "feature", text: "New house: choose which buttons sit on the tools and the side bar, in what order, with your own names and drawings, and add any page as a button." },
       { type: "feature", text: "New house: Edit page also changes the panels on a page: their name, look and contents, and which panels Home shows." },
       { type: "feature", text: "New house: save a look as a preset, choose which parts of it to use, and change several elements at once." },
+      { type: "feature", text: "New house: page tabs now work on the phone too. Hide them in Edit page → Top bar → Content." },
+      { type: "improve", text: "New house: the header wave follows your theme's colours, and all its settings now sit with the top bar in Edit page." },
+      { type: "fix", text: "New house: the edit pencil, the tab close buttons and the icons in the edit menu are no longer oversized." },
     ],
   },
   {

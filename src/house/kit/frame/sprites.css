@@ -21,6 +21,8 @@
 .hk-ic { align-items: center; justify-content: center; }
 .hk-tile, .hk-glyph { display: block; flex: 0 0 auto; fill: currentColor; overflow: visible; }
 .hk-tile { width: calc(24 * var(--pb-ap, 1.25px)); height: calc(24 * var(--pb-ap, 1.25px)); }
+/* Beside words, or in a small button: the same drawing on finer pixels. */
+.hk-tile[data-fit] { width: calc(20 * var(--pb-ic, 1px)); height: calc(20 * var(--pb-ic, 1px)); }
 .hk-glyph { width: calc(11 * var(--pb-ap, 1.25px)); height: calc(11 * var(--pb-ap, 1.25px)); }
 .hk-tile-shade { fill: var(--hk-shade, color-mix(in srgb, currentColor 58%, var(--house-panel, #112a3e))); }
 .hk-tool .hk-tile { width: var(--ht-s); height: var(--ht-s); }

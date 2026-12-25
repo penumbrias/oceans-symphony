@@ -137,7 +137,7 @@ export default function FrameEditor({ edit, rootRef, wave = "off", page = null }
   const rects = useBarRects(rootRef, JSON.stringify([edit.layout, edit.look]));
   const [listOpen, setListOpen] = useState(true);
   const [target, setTarget] = useState(edit.picked?.part || "rail");
-  const [tab, setTab] = useState("content");
+  const [tab, setTab] = useState(edit.picked?.tab || "content");
   const [several, setSeveral] = useState([]);
   const [asking, setAsking] = useState(false);
   const panelRef = useRef(null);
@@ -194,9 +194,9 @@ export default function FrameEditor({ edit, rootRef, wave = "off", page = null }
     if (target.startsWith("p:")) { const next = { ...now.panels }; delete next[target.slice(2)]; return { panels: next }; }
     const look = { ...now.look }; delete look[target];
     const layout = { ...now.layout }; delete layout[target]; delete layout[`${target}Side`];
-    return { look, layout };
+    return { look, layout, ...(target === "head" ? { wave: null } : {}) };
   });
-  const any = [edit.look, edit.layout, edit.panels, edit.home].some((o) => Object.keys(o).length);
+  const any = edit.ownWave || [edit.look, edit.layout, edit.panels, edit.home].some((o) => Object.keys(o).length);
   const name = options.find((o) => o.id === target)?.label;
 
   return (
@@ -221,7 +221,7 @@ export default function FrameEditor({ edit, rootRef, wave = "off", page = null }
             <div className="fe-foot">
               {page ? <Button onClick={async () => { if (!edit.changed || await edit.done()) { edit.cancel(); page.open(); } }}>{edit.changed ? `Save, then edit ${page.title}` : `Edit ${page.title} itself`}</Button> : null}
               {target === "several" ? null : <Button rank="quiet" onClick={resetOne} disabledReason={a.owns ? undefined : "Nothing here is changed yet"}>{`Reset ${name}`}</Button>}
-              <Button rank="quiet" onClick={() => edit.change({ look: {}, layout: {}, panels: {}, home: {} })}
+              <Button rank="quiet" onClick={() => edit.change({ look: {}, layout: {}, panels: {}, home: {}, wave: null })}
                 disabledReason={any ? undefined : "Everything is the house's own already"}>Reset everything here</Button>
             </div>
           </div>

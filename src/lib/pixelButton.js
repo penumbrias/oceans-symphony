@@ -158,6 +158,7 @@ export function pixelButtonVars(c, b = {}, { dpr = 1, textScale = 1, round = nul
     "--pb-ap": `${full ? fullPixel(full === "l" ? "m" : full, dpr, textScale) : artPixel(32, dpr, textScale)}px`,
     "--ht-ap": `${full ? fullPixel(full, dpr, textScale) : artPixel(b.size ?? 32, dpr, textScale)}px`,
     "--pb-low": `${full ? fullPixel("s", dpr, textScale) : artPixel(32, dpr, textScale)}px`,
+    "--pb-ic": `${Math.round((Math.max(1, Math.floor(dpr * Math.max(1, textScale || 1) + 1e-6)) / (dpr > 0 ? dpr : 1)) * 10000) / 10000}px`, // icons beside words
     ...(full ? { "--pb-full": full } : {}),
     "--pb-d": String(shape.shadow),
     "--pb-rep": shape.lineStyle === "dashed" || shape.lineStyle === "dotted" ? "round" : "stretch",

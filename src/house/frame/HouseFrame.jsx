@@ -35,7 +35,6 @@
 
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   Search, PanelLeft, PanelRight, SlidersHorizontal, PanelsTopLeft,
   PlayCircle, Map as MapIcon, ShoppingCart, Boxes, LogOut, Eye, Compass, Pencil,
@@ -61,7 +60,7 @@ import { Sheet } from "@/house/kit/Sheet";
 import { ToastHost } from "@/house/kit/Toast";
 import { TreeView, RowText } from "@/house/kit/TreeList";
 import { KitPopover } from "@/house/kit/KitLayer";
-import OpenTabs from "@/house/kit/frame/OpenTabs";
+import PageTabs, { usePageTabs } from "@/house/frame/PageTabs";
 import DockResizer from "@/house/kit/frame/DockResizer";
 import AreaMenus from "@/house/kit/frame/AreaMenus";
 import HeaderWave from "@/house/kit/frame/HeaderWave";
@@ -79,8 +78,7 @@ import { QuickNoteSheet } from "@/components/v2/V2Frame";
 import DockPanels, { useFreshPageHelp } from "@/house/frame/DockPanels";
 import { signingWords } from "@/house/frame/signing";
 import { DOCK_LIMITS, HOUSE_LAYOUT_EVENT, dockFor, layoutPageKey, loadLayout, saveDock, clampDockSize } from "@/house/frame/dockPrefs";
-import { documentTitleFor, resolvePageTitle, APP_NAME } from "@/house/frame/pageTitle";
-import { HOUSE_TABS_KEY, readTabs, followTo, openTab, selectTab, closeTab } from "@/house/frame/openTabs";
+import { documentTitleFor, APP_NAME } from "@/house/frame/pageTitle";
 import { usePreviewOn, useAttributionPolicy, usePageTitle } from "@/house/frame/useFrameData";
 import "@/house/kit/kit.css";
 import "@/house/kit/panels.css";
@@ -142,17 +140,6 @@ function useLayout() {
     return () => { window.removeEventListener(HOUSE_LAYOUT_EVENT, on); window.removeEventListener("storage", onStorage); };
   }, []);
   return layout;
-}
-
-function useOpenTabState(here) {
-  const [state, setState] = useState(() => {
-    let raw = null;
-    try { raw = localStorage.getItem(HOUSE_TABS_KEY); } catch { /* blocked */ }
-    return readTabs(raw, here);
-  });
-  const write = (next) => { try { localStorage.setItem(HOUSE_TABS_KEY, JSON.stringify(next)); } catch { /* runtime state only */ } return next; };
-  useEffect(() => { setState((s) => write(followTo(s, here))); }, [here]);
-  return [state, (fn) => setState((s) => write(fn(s)))];
 }
 
 // ── Header: the sprite wave · logo = File · area menus · Search ──────
@@ -349,11 +336,8 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
   useEffect(() => { if (isSupportRoute(location.pathname)) announceSupportJump(); }, [location.pathname]);
 
   // ── Open-page tabs ──
-  const [tabs, setTabs] = useOpenTabState(here);
-  const tabTitle = (path) => (path === here ? page.title : null);
-  const tabNames = useTabNames(tabs.tabs, { terms, formatAlter });
-  const tabList = tabs.tabs.map((t) => ({ id: t.id, path: t.path, title: tabTitle(t.path) || tabNames[t.id] || "Page" }));
-  const openInTab = (path) => { setTabs((s) => openTab(s, path)); navigate(path); };
+  const pageTabs = usePageTabs(here, page.title, { terms, formatAlter });
+  const { tabs, openInTab } = pageTabs;
 
   // ── Who is in front, for the rail's Switch tool: what the person's
   // "Entries belong to" setting does with them (signing.js). ──
@@ -405,8 +389,8 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
   const limL = DOCK_LIMITS[size].left;
   const limR = DOCK_LIMITS[size].right;
   // ── Resprite chrome: Penumbra's sprites, or the classic icons ──
-  const waveOff = !!tokens?.paint?.tokens?.waveOff;
-  const wave = waveOff ? "off" : tokens?.paint?.tokens?.waveShape === "smooth" ? "smooth" : "sprite";
+  const headItems = shownItems(edit.look.head, "head", "studio");
+  const wave = edit.waveKind === "stepped" ? "sprite" : edit.waveKind;
   // The icon set (Display options → Look → Icons): Tiles, Pixel or Classic.
   const glyph = glyphFor(edit.icons);
   const fileMenu = (
@@ -449,21 +433,13 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
       <div aria-live="polite" role="status" className="hf-sr">{page.title}</div>
 
       <HouseScope {...scope()} as="header" className="hf-top">
-        <TopBar items={shownItems(edit.look.head, "head", "studio")} waveLook={tokens?.highContrast ? null : edit.look.head} size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
+        <TopBar items={headItems} waveLook={edit.waveNow.colours} size={size} groups={groups} currentPath={location.pathname} onGo={(p) => navigate(p)} onNewTab={openInTab}
           onPages={toggleLeft} pagesOpen={leftDocked} searchOpen={searchOpen} setSearchOpen={setSearchOpen}
           wave={wave} fileOpen={fileOpen} setFileOpen={setFileOpen} fileMenu={fileMenu} />
         {/* The tool row (the Resprite format): the quick tools, then this
             page's tools, then Do at the far end. */}
         {edit.toolsSide === "top" ? toolRow : null}
-        <OpenTabs tabs={tabList} current={tabs.active}
-          onSelect={(t) => { setTabs((s) => selectTab(s, t.id)); if (t.path !== here) navigate(t.path); }}
-          onClose={(t) => {
-            let goTo = null;
-            setTabs((s) => { const r = closeTab(s, t.id); goTo = r.goTo; return r.state; });
-            setTimeout(() => { if (goTo && goTo !== here) navigate(goTo); }, 0);
-          }}
-          onNew={() => openInTab("/")}
-          max={size === "compact" ? 4 : 8} />
+{headItems.some((i) => i.id === "tabs") ? <PageTabs {...pageTabs} max={size === "compact" ? 4 : 8} /> : null}
       </HouseScope>
 
       <div className="hf-body" data-rail={edit.railSide}>
@@ -614,27 +590,4 @@ export default function HouseFrame({ children, mainRef, tail = null }) {
     </HouseSheets>
     </HouseElementsContext.Provider>
   );
-}
-
-// Names for the tabs that aren't on screen, from the same resolver as the
-// page title. Profiles are named from the shared caches when they're loaded;
-// otherwise by their kind (tabs are bookmarks, not live pages).
-function useTabNames(tabs, { terms, formatAlter }) {
-  const qc = useQueryClient();
-  return useMemo(() => {
-    const records = {
-      alters: qc.getQueryData(["alters"]) || [],
-      groups: qc.getQueryData(["groups"]) || [],
-      contacts: qc.getQueryData(["contacts"]) || [],
-      innerWorldLocations: qc.getQueryData(["innerWorldLocations"]) || [],
-    };
-    const out = {};
-    for (const t of tabs) {
-      const at = String(t.path).indexOf("?");
-      const p = at < 0 ? t.path : t.path.slice(0, at);
-      const q = at < 0 ? "" : t.path.slice(at);
-      out[t.id] = resolvePageTitle(p, { search: q, terms, formatAlter, records }).title;
-    }
-    return out;
-  }, [tabs, terms, formatAlter, qc]);
 }

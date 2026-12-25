@@ -36,6 +36,13 @@ test("Support, the way back and the more menu can't be hidden", () => {
   }
   assert.ok(shownItems({ items: { phone: [{ id: "more", off: true }] } }, "head", "phone").some((i) => i.id === "more"));
 });
+test("the open pages' tabs can be shown or hidden on both kinds of screen", () => {
+  for (const kind of ["phone", "studio"]) {
+    assert.ok(shownItems({}, "head", kind).some((i) => i.id === "tabs"));
+    assert.ok(!shownItems({ items: { [kind]: [{ id: "tabs", off: true }] } }, "head", kind).some((i) => i.id === "tabs"));
+  }
+  assert.match(read("src/house/phone/HousePhoneFrame.jsx"), /<PageTabs/);
+});
 test("a bar's list keeps its order, names and hidden buttons, per kind of screen", () => {
   const list = [{ id: "write", name: "Diary" }, { id: "home" }, { id: "checkin", off: true }, { id: "page:todo" }, { id: "home" }, { id: "<b>" }];
   const look = readFrameLook(withItems({}, "tools", "phone", list));

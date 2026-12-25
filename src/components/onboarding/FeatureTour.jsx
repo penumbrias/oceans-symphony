@@ -261,6 +261,11 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
       route: "/", target: ["house-file"], look: `the logo at the left of the wave header`,
     }),
     s("dashboard", {
+      emoji: "🗂️", title: "Keep several pages open",
+      body: `In the new house, the pages you have open sit in tabs near the top, on a phone too. + opens another and × closes one. To hide the row, tap Edit page, then the top bar, and use Content.`,
+      route: "/", target: ["house-page-tabs", "house-file"], look: `the row of tabs under the bars at the top`,
+    }),
+    s("dashboard", {
       emoji: "📐", title: "Edit the page around you",
       body: `In the new house, tap Edit page, then tap any bar or panel to open its menu. Drag the bright lines to resize a bar, or use its arrow button to move it. Nothing is saved until Done.`,
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
@@ -287,7 +292,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("dashboard", {
       emoji: "🌊", title: "Colour the header wave",
-      body: `In the new house, tap Edit page and tap the top bar. Appearance, Wave and logo colours the wave, its edge and the two words; Background sets the sky.`,
+      body: `In the new house, tap Edit page and tap the top bar. The wave follows your theme until you change it: Appearance, Wave and logo has its shape, colours and an off switch; Background sets the sky.`,
       route: "/", target: ["house-edit-page"], look: `Edit page, at the bottom left`,
     }),
     s("dashboard", {
@@ -1531,7 +1536,7 @@ export function buildSteps(t, alterId = null, tourAlterWasCreated = false, uiV2O
     }),
     s("settings", {
       emoji: "🎨", title: "The look, in one place",
-      body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges, the header wave and Penumblob's size. Each ${t.alter} keeps their own colour.`,
+      body: `Look holds the house's paint. Theme picks the Resprite cream or the dark Night look; tap any colour square to change one, and set fonts, edges and Penumblob's size. Each ${t.alter} keeps their own colour.`,
       route: "/settings#display", target: ["settings-look", "settings-display-inspector"], look: `the Look section`,
     }),
     s("settings", {

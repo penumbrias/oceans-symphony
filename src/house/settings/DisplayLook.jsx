@@ -30,14 +30,12 @@ import ColorPicker from "@/components/shared/ColorPicker";
 import { useTheme } from "@/lib/ThemeContext";
 import { useTerms } from "@/lib/useTerms";
 import { useT } from "@/lib/i18n";
-import { writeUiLook, writeHouseSwatch, writeFrameLook, writeWaveColour, writeLookReset, restoreLook } from "@/lib/houseLookWrites";
+import { writeUiLook, writeHouseSwatch, writeWaveColour, writeLookReset, restoreLook } from "@/lib/houseLookWrites";
 import { usePixelLook } from "@/lib/uiLook";
 import { pickPrimarySystemSettings } from "@/lib/systemSettingsSingleton";
 import { readPixelLook } from "@/lib/pixelLook";
 import { houseLookFromRow } from "@/house/tokens/roles";
 import { themeColours, readDevicePaint, HOUSE_DEFAULT_THEME, HOUSE_THEMES, houseThemeShowing } from "@/house/paint/translate";
-import { withFrameLook } from "@/lib/frameLook";
-import { WAVE_ART } from "@/lib/wavePalette";
 import { useFontOptions } from "@/lib/useFontOptions";
 import {
   getAccessibilitySettings, setAccessibilityFontFamily, setAccessibilityHeadingFont,
@@ -48,7 +46,7 @@ import { resolveUserStyles } from "@/lib/widgetLook";
 import { FRAME_EDIT_EVENT } from "@/house/frame/useFrameEdit";
 import {
   LOOK_SWATCHES, LOOK_SLIDERS, swatchTarget, swatchShown, swatchIsOwn, themeDraft,
-  waveChoice, lookResetPatch, houseBodyOptions, houseHeadingOptions, isUnchosenBody,
+  lookResetPatch, houseBodyOptions, houseHeadingOptions, isUnchosenBody,
   HOUSE_BODY_DEFAULT_ID, HOUSE_HEADING_DEFAULT_ID,
 } from "@/house/settings/lookModel";
 
@@ -216,13 +214,6 @@ function LookTab({ onTab }) {
   };
 
   const homeField = useBoardField();
-  const lookChoice = waveChoice(paint);
-  // The header wave's colour is the top bar's own (Edit page → Top bar →
-  // Wave), so this row edits that one. The "wave" square above is the
-  // theme's wave colour, which the smooth wave uses until this is set.
-  const frameLook = paint?.tokens?.frame || {};
-  const ownWave = frameLook.head?.wave;
-  const setHeaderWave = (hex) => settle(() => writeFrameLook(withFrameLook(frameLook, "head", "wave", hex), opts));
 
   // ── Theme: Resprite (cream, the house's own) or Night ──
   // A theme is paint only; the layout never changes with it. Picking one
@@ -326,17 +317,11 @@ function LookTab({ onTab }) {
         <span className="hst-lk-hint">size, place, outline, shadow, corners, spacing and colours</span>
       </LookRow>
 
+      {/* The wave's settings live with the rest of the top bar's (owner,
+          2026-12-25); this only opens them. */}
       <LookRow label="Header wave">
-        <Segmented label="Header wave" value={lookChoice} onChange={(v) => writePixel({ wave: v })}
-          options={[{ value: "off", label: "Off" }, { value: "stepped", label: "Stepped" }, { value: "smooth", label: "Smooth" }]} />
-        <span className="hst-lk-sw hst-lk-sw--one">
-          <HousePopups>
-            <ColorPicker compact caption={false} label="Wave colour" value={ownWave || (lookChoice === "stepped" ? WAVE_ART.wave : swatchShown("wave", paint, roles)) || "#6D73B0"}
-              onChange={setHeaderWave}
-              onClear={ownWave ? () => setHeaderWave("") : undefined} />
-          </HousePopups>
-        </span>
-        <span className="hst-lk-hint">its edge, sky and logo colours are in Edit page, Top bar</span>
+        <Button onClick={() => window.dispatchEvent(new CustomEvent(FRAME_EDIT_EVENT, { detail: { part: "head", tab: "appearance" } }))}>Edit it with the top bar</Button>
+        <span className="hst-lk-hint">drawn, smooth or off, and its colours. It follows your theme until you pick some</span>
       </LookRow>
 
       <LookRow label="Penumblob">
