@@ -68,3 +68,4 @@
 @media (min-width: 1100px) { [data-house] .sp-split { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); align-items: start; } }
 [data-house] .sp-col { display: grid; gap: var(--house-space-3); min-width: 0; }
 [data-house] .sp-tools { display: flex; flex-wrap: wrap; gap: var(--house-space-2); }
+[data-house] .sp-level { display: grid; gap: var(--house-space-2); padding-bottom: var(--house-space-3); border-bottom: var(--house-px-line, 1px) solid var(--house-divider); }

@@ -19,6 +19,9 @@ import {
 import GuideShell, { GuideStage } from "@/house/stage/GuideStage";
 import { SpriteWave } from "@/house/kit/frame/Sprites";
 import { PIXEL_BODY_FONT, PIXEL_LABEL_FONT } from "@/house/tokens/roles";
+import { DEFAULT_FRONT_LEVELS, NEW_SYSTEM_FRONT_LEVELS, newFrontLevelId } from "@/lib/frontLevels";
+import { applyTerms } from "@/lib/dailyTaskSystem";
+import { isValidCommandSign } from "@/lib/commandTerms";
 import "@/house/setup/setupPreview.css";
 
 const SLOT = "[Your line here]";
@@ -32,6 +35,7 @@ const CHAPTERS = [
   { id: "read", label: "Comfortable to read" },
   { id: "look", label: "Your look" },
   { id: "words", label: "Your words" },
+  { id: "levels", label: "Fronting levels", termLabel: (t) => `${t.Fronting} levels` },
   { id: "who", label: "Who's here" },
   { id: "talk", label: "Talking to the app" },
   { id: "walk", label: "A walk through the house" },
@@ -45,8 +49,9 @@ const LINE_FOR = {
   read: "Says you can make the text easier to read, now or any time.",
   look: "Says you can choose how the house looks; your pictures and colours always stay yours.",
   words: "Says every word can be your own.",
+  levels: "Says levels can describe how close to the front someone is, in your own words.",
   who: "Says you can list who you know of, even roughly, and add more later.",
-  talk: "Shows that you can talk to the app with ~, - and @.",
+  talk: "Shows that you can talk to the app with symbols, and that the symbols can be your own.",
   walk: "Offers a short walk around the house, or to skip it.",
   done: "Says setup is done and where to find it again.",
 };
@@ -184,36 +189,100 @@ function Who({ st, set, words }) {
   );
 }
 
-// A tiny reading of what the practice line would do (draft only; the real
-// chapter runs prepareAuthoredText and saves a real check-in).
-export function readPractice(text) {
+const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// A tiny reading of what the practice line would do with the person's own
+// symbols (draft only; the real chapter runs prepareAuthoredText and saves a
+// real check-in).
+export function readPractice(text, { sign = "~", replace = "-", add = "+" } = {}) {
   const s = String(text || "");
   const out = [];
-  for (const m of s.matchAll(/~feel(?:ing)?\s+([\p{L}-]+)/giu)) out.push({ kind: "feeling", value: m[1] });
-  for (const m of s.matchAll(/(?:^|\s)-([\p{L}\p{N}_]+)/gu)) out.push({ kind: "signpost", value: m[1] });
+  for (const m of s.matchAll(new RegExp(`${esc(sign)}feel(?:ing)?\\s+([\\p{L}-]+)`, "giu"))) out.push({ kind: "feeling", value: m[1] });
+  for (const m of s.matchAll(new RegExp(`(?:^|\\s)${esc(replace)}([\\p{L}\\p{N}_]+)`, "gu"))) out.push({ kind: "signpost", value: m[1] });
+  for (const m of s.matchAll(new RegExp(`(?:^|\\s)${esc(add)}([\\p{L}\\p{N}_]+)`, "gu"))) out.push({ kind: "cosign", value: m[1] });
   for (const m of s.matchAll(/(?:^|\s)@([\p{L}\p{N}_]+)/gu)) out.push({ kind: "mention", value: m[1] });
   return out;
 }
 
+// Why a symbol can't be used, or null when it can (the same rules as
+// Settings → Terminology → Commands: one character, not a letter, digit or
+// space, not a reserved symbol, and the three symbols all different).
+export function symbolProblem(ch, others) {
+  if (!ch) return "Pick one symbol";
+  if (others.includes(ch)) return "Each job needs its own symbol";
+  if (ch.length !== 1 || /[\w\s]/.test(ch)) return "One symbol, not a letter, number or space";
+  if (!isValidCommandSign(ch, { signpostAdd: "", signpostReplace: "" })) return `${ch} already means something else`;
+  return null;
+}
+
+export function practiceSigns(st) {
+  const ok = (ch, others, fb) => (symbolProblem(ch, others) ? fb : ch);
+  return {
+    sign: ok(st.sign, [st.replace, st.add], "~"),
+    replace: ok(st.replace, [st.sign, st.add], "-"),
+    add: ok(st.add, [st.sign, st.replace], "+"),
+  };
+}
+
 function Talk({ st, set, words }) {
-  const read = readPractice(st.talk);
+  const signs = practiceSigns(st);
+  const read = readPractice(st.talk, signs);
   return (
-    <Panel title="Talking to the app">
+    <>
+      <Panel title="Your symbols">
+        <div className="sp-stack">
+          <TextField label="Run a command" hint={`${signs.sign}feeling calm logs a feeling`} value={st.sign} maxLength={1}
+            error={symbolProblem(st.sign, [st.replace, st.add]) || undefined} onChange={(v) => set({ sign: v.trim() })} />
+          <TextField label="Sign who wrote it" hint={`${signs.replace}River means River wrote this`} value={st.replace} maxLength={1}
+            error={symbolProblem(st.replace, [st.sign, st.add]) || undefined} onChange={(v) => set({ replace: v.trim() })} />
+          <TextField label="Add a co-writer" hint={`${signs.add}Ash adds Ash as well`} value={st.add} maxLength={1}
+            error={symbolProblem(st.add, [st.sign, st.replace]) || undefined} onChange={(v) => set({ add: v.trim() })} />
+          <p className="sp-p house-text-sm house-muted">Your own command words (for example "mood" for feeling) can be added later in Settings, Terminology, Commands.</p>
+        </div>
+      </Panel>
+      <Panel title="Try it">
+        <div className="sp-stack">
+          <AuthoredField label="Practice line" value={st.talk} onChange={(v) => set({ talk: v })} rows={3} toolbar={false}
+            placeholder={`${signs.sign}feeling calm ${signs.replace}River`} />
+          <ul className="sp-read" aria-live="polite">
+            {read.length === 0 ? <li className="house-muted">Type {signs.sign}feeling calm to see what happens.</li> : null}
+            {read.map((r, i) => (
+              <li key={i}>
+                {r.kind === "feeling" ? <>Logs the feeling <b>{r.value}</b></> : null}
+                {r.kind === "signpost" ? <>Signed by <b>{r.value}</b></> : null}
+                {r.kind === "cosign" ? <>Also written by <b>{r.value}</b></> : null}
+                {r.kind === "mention" ? <>Lets <b>{r.value}</b> know</> : null}
+              </li>
+            ))}
+          </ul>
+          <Button rank="secondary" disabledReason={NOT_SAVED}>Save my first feeling</Button>
+          <p className="sp-p house-text-sm house-muted">Everyone in {words.wFront} gets the credit unless you sign it.</p>
+        </div>
+      </Panel>
+    </>
+  );
+}
+
+// Fronting levels: start from the new-system set, rename, add, remove, and
+// say which ones count as being in front.
+function Levels({ st, set, t }) {
+  const levels = st.levels;
+  const put = (i, patch) => set({ levels: levels.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
+  return (
+    <Panel title={`${t.Fronting} levels`}>
       <div className="sp-stack">
-        <AuthoredField label="Try it" value={st.talk} onChange={(v) => set({ talk: v })} rows={3} toolbar={false}
-          placeholder="~feeling calm -River" hint="~ runs a command, -name signs who wrote it, @name lets them know." />
-        <ul className="sp-read" aria-live="polite">
-          {read.length === 0 ? <li className="house-muted">Type ~feeling calm to see what happens.</li> : null}
-          {read.map((r, i) => (
-            <li key={i}>
-              {r.kind === "feeling" ? <>Logs the feeling <b>{r.value}</b></> : null}
-              {r.kind === "signpost" ? <>Signed by <b>{r.value}</b></> : null}
-              {r.kind === "mention" ? <>Lets <b>{r.value}</b> know</> : null}
-            </li>
-          ))}
-        </ul>
-        <Button rank="secondary" disabledReason={NOT_SAVED}>Save my first feeling</Button>
-        <p className="sp-p house-text-sm house-muted">Everyone in {words.wFront} gets the credit unless you sign it.</p>
+        <Segmented label="Start from" showLabel value={st.levelsPreset}
+          onChange={(v) => set({ levelsPreset: v, levels: (v === "two" ? DEFAULT_FRONT_LEVELS : NEW_SYSTEM_FRONT_LEVELS).map((l) => ({ ...l, label: applyTerms(l.label, t) })) })}
+          options={[{ value: "three", label: "Three levels" }, { value: "two", label: `${t.Front} and co-${t.front}` }]} />
+        {levels.map((l, i) => (
+          <div key={l.id} className="sp-level">
+            <TextField label={`Level ${i + 1}`} value={l.label} maxLength={40} onChange={(v) => put(i, { label: v })} />
+            <Switch label={`Counts as ${t.fronting}`} checked={l.counts_as_front} onChange={(v) => put(i, { counts_as_front: v })} />
+            <Button rank="quiet" onClick={() => set({ levels: levels.filter((_, j) => j !== i) })}
+              disabledReason={levels.length <= 1 ? "Keep at least one level" : undefined}>Remove {l.label || "this level"}</Button>
+          </div>
+        ))}
+        <Button rank="secondary" onClick={() => set({ levels: [...levels, { id: newFrontLevelId(), label: "", counts_as_front: false }] })}>Add a level</Button>
       </div>
     </Panel>
   );
@@ -302,6 +371,18 @@ function Preview({ id, st, words }) {
       </Panel>
     );
   }
+  if (id === "levels") {
+    return (
+      <Panel title="Preview">
+        <ul className="sp-who">
+          {st.levels.map((l) => (
+            <li key={l.id}><span className="sp-dot" data-unsure={!l.counts_as_front || undefined} /><b>River</b>&nbsp;· {l.label || "(no name yet)"}</li>
+          ))}
+        </ul>
+        <p className="sp-p sp-pad house-text-sm house-muted">Filled squares count as {words.wFront}; outlined ones are close by but not in it.</p>
+      </Panel>
+    );
+  }
   if (id === "who") {
     const list = parseWho(st.who);
     return (
@@ -343,6 +424,8 @@ export default function SetupPreview() {
     backup: "auto", lock: false, understood: false, font: "pixel", size: 100, still: false, contrast: false,
     colours: "night", buttons: "smooth", icons: "tiles", wordsPreset: "default",
     wAlter: t.alter, wSystem: t.system, wFront: t.front, who: "", talk: "", stop: 0,
+    sign: "~", replace: "-", add: "+", levelsPreset: "three",
+    levels: NEW_SYSTEM_FRONT_LEVELS.map((l) => ({ ...l, label: applyTerms(l.label, t) })),
   }));
   const set = (patch) => setSt((s) => ({ ...s, ...patch }));
   const words = { wAlter: st.wAlter || t.alter, wSystem: st.wSystem || t.system, wFront: st.wFront || t.front };
@@ -355,10 +438,10 @@ export default function SetupPreview() {
   const isDone = (id) => {
     if (id === "notice") return st.understood;
     if (id === "who") return parseWho(st.who).length > 0;
-    if (id === "talk") return readPractice(st.talk).some((r) => r.kind === "feeling");
+    if (id === "talk") return readPractice(st.talk, practiceSigns(st)).some((r) => r.kind === "feeling");
     return visited.has(id) && id !== current;
   };
-  const steps = CHAPTERS.map((c) => ({ id: c.id, label: c.label, done: isDone(c.id) }));
+  const steps = CHAPTERS.map((c) => ({ id: c.id, label: c.termLabel ? c.termLabel(t) : c.label, done: isDone(c.id) }));
 
   const go = (id) => {
     setVisited((v) => new Set(v).add(current));
@@ -375,11 +458,12 @@ export default function SetupPreview() {
     read: <Readable st={st} set={set} />,
     look: <Look st={st} set={set} />,
     words: <Words st={st} set={set} t={t} />,
+    levels: <Levels st={st} set={set} t={t} />,
     who: <Who st={st} set={set} words={words} />,
     talk: <Talk st={st} set={set} words={words} />,
     walk: <Walk st={st} set={set} />,
   }[current];
-  const hasPreview = ["read", "look", "words", "who"].includes(current);
+  const hasPreview = ["read", "look", "words", "levels", "who"].includes(current);
 
   return (
     <HouseRoot className="sp-root" data-still={st.still || undefined}>
